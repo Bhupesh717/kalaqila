@@ -1,12 +1,18 @@
+"use client";
+
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, Gem, Smile, Sparkles, Truck } from "lucide-react";
+import { useSiteSettings } from "@/components/providers/site-settings-provider";
 import spotlightKidsImg from "@/public/home/spotlight-kids.jpg";
 import spotlightFamilyImg from "@/public/home/spotlight-family.jpg";
 import homeIntroImg from "@/public/home/home-intro.png";
 import fashionCtaImg from "@/public/sub-header.png";
 
 export function HomeIntroSection() {
+  const { settings } = useSiteSettings();
+  const brand = settings.brand_name || "KiddieQuick";
+
   return (
     <section className="border-y border-border bg-popover/60 py-14 sm:py-20">
       <div className="container mx-auto px-4 sm:px-6">
@@ -14,7 +20,7 @@ export function HomeIntroSection() {
           <div className="lg:col-span-7">
             <span className="inline-flex items-center gap-2 rounded-full border border-accent/25 bg-accent/5 px-3.5 py-1 text-[10px] font-semibold uppercase tracking-[0.25em] text-accent">
               <Sparkles size={12} />
-              Welcome to KiddieQuick
+              Welcome to {brand}
             </span>
 
             <h2 className="mt-4 font-serif text-3xl sm:text-4xl lg:text-5xl leading-[1.15] text-primary">
@@ -25,7 +31,7 @@ export function HomeIntroSection() {
             </h2>
 
             <p className="mt-5 text-sm sm:text-base leading-relaxed text-muted-foreground">
-              At KiddieQuick, we believe family dressing should feel joyful,
+              At {brand}, we believe family dressing should feel joyful,
               effortless, and skin-friendly. From ultra-soft baba suits and
               playful twirl frocks for energetic little ones to crisp breathable
               linen shirts, polos, and elegant celebratory Indian kurtas &amp;
@@ -200,11 +206,14 @@ export function HomeSpotlightsSection() {
 }
 
 export function HomeStoryCtaSection() {
+  const { settings } = useSiteSettings();
+  const brand = settings.brand_name || "KiddieQuick";
+
   return (
     <section className="relative overflow-hidden border-t border-border py-10 text-white">
       <Image
         src={fashionCtaImg}
-        alt="KiddieQuick Fashion Lifestyle"
+        alt="Fashion Lifestyle"
         fill
         placeholder="blur"
         sizes="100vw"
@@ -214,14 +223,14 @@ export function HomeStoryCtaSection() {
 
       <div className="relative container mx-auto max-w-2xl px-4 text-center sm:px-6">
         <p className="text-[10px] uppercase tracking-[0.3em] text-amber-300 font-semibold">
-          Founded in 2025 · KiddieQuick
+          Founded in 2025 · {brand}
         </p>
         <h2 className="mt-3 font-serif text-3xl sm:text-4xl lg:text-5xl text-white leading-tight">
           Smart, Vibrant Fashion for Little Ones &amp; Families
         </h2>
         <p className="mt-4 text-xs sm:text-sm leading-relaxed text-stone-200">
           From softest newborn rompers to festive frocks, casual tees, and
-          stylish men &amp; women apparel, KiddieQuick brings you joyful,
+          stylish men &amp; women apparel, {brand} brings you joyful,
           skin-safe clothing everyday.
         </p>
         <div className="mt-8 flex flex-wrap justify-center gap-3">

@@ -12,6 +12,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import type { FormEvent } from "react";
+import { useSiteSettings } from "@/components/providers/site-settings-provider";
 
 export function NewsletterVisualColumn() {
   return (
@@ -155,6 +156,7 @@ export function NewsletterCouponSuccess({
   onCopy: () => void;
   onContinue: () => void;
 }) {
+  const { settings } = useSiteSettings();
   return (
     <div className="space-y-5 text-center py-2 animate-in fade-in duration-300">
       <div className="mx-auto flex size-12 items-center justify-center rounded-full bg-emerald-100 text-emerald-700">
@@ -163,7 +165,7 @@ export function NewsletterCouponSuccess({
 
       <div>
         <span className="text-[10px] font-bold uppercase tracking-[0.22em] text-emerald-700">
-          Welcome to the KiddieQuick Family!
+          Welcome to the {settings.brand_name || "KiddieQuick"} Family!
         </span>
         <h3 className="mt-1 font-serif text-2xl font-bold text-primary sm:text-3xl">
           Here is Your 10% Discount

@@ -2,8 +2,10 @@
 
 import { useState, type FormEvent } from "react";
 import { ArrowRight } from "lucide-react";
+import { useSiteSettings } from "@/components/providers/site-settings-provider";
 
 export function SiteFooterNewsletter() {
+  const { settings } = useSiteSettings();
   const [newsletterEmail, setNewsletterEmail] = useState("");
   const [newsletterLoading, setNewsletterLoading] = useState(false);
   const [newsletterStatus, setNewsletterStatus] = useState<{
@@ -74,7 +76,7 @@ export function SiteFooterNewsletter() {
               Stay Connected
             </span>
             <h3 className="mt-1.5 font-serif text-2xl font-bold text-primary sm:text-3xl">
-              Join the KiddieQuick Family
+              Join the {settings.brand_name || "KiddieQuick"} Family
             </h3>
             <p className="mt-2 text-xs leading-5 text-muted-foreground">
               Subscribe for exclusive previews of upcoming kids, men &amp; women

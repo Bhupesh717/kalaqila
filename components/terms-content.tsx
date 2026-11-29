@@ -1,6 +1,9 @@
 "use client";
 
+import { useMemo } from "react";
 import Link from "next/link";
+import { useSiteSettings } from "@/components/providers/site-settings-provider";
+import type { WebsiteSettings } from "@/src/lib/api/services/settings-service";
 import {
   FileText,
   Scale,
@@ -22,7 +25,17 @@ import { LegalPolicyLayout, type PolicySectionItem } from "@/components/legal-po
 
 type SectionItem = PolicySectionItem;
 
-const SECTIONS: SectionItem[] = [
+function getTermsSections(settings: WebsiteSettings): SectionItem[] {
+  const brand = settings.brand_name || "KiddieQuick";
+  const email = settings.support_email || "hello@kiddiequick.in";
+  const phone = settings.support_phone || "+91 (882) 470-0162";
+  const cleanPhone = phone.replace(/[^0-9+]/g, "");
+  const addressStr =
+    [settings.address, settings.city, settings.state, settings.pincode, "India"]
+      .filter(Boolean)
+      .join(", ") || "10/523 Malviya Nagar Road, Jaipur 302017, Rajasthan, India";
+
+  return [
   {
     id: "introduction",
     title: "1. Introduction",
@@ -32,7 +45,7 @@ const SECTIONS: SectionItem[] = [
     content: (
       <div className="space-y-4 text-sm leading-relaxed text-muted-foreground">
         <p>
-          Welcome to <strong className="text-foreground">KiddieQuick LLP</strong> (&ldquo;we,&rdquo; &ldquo;us,&rdquo; &ldquo;our&rdquo;). By accessing or using our e-commerce platform, you agree to comply with these Terms of Use. Please review these terms carefully.
+          Welcome to <strong className="text-foreground">{brand} LLP</strong> (&ldquo;we,&rdquo; &ldquo;us,&rdquo; &ldquo;our&rdquo;). By accessing or using our e-commerce platform, you agree to comply with these Terms of Use. Please review these terms carefully.
         </p>
       </div>
     ),
@@ -217,10 +230,10 @@ const SECTIONS: SectionItem[] = [
             <div className="min-w-0">
               <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Email Support</p>
               <a
-                href="mailto:hello@kiddiequick.in"
+                href={`mailto:${email}`}
                 className="text-sm font-semibold text-accent hover:underline break-all"
               >
-                hello@kiddiequick.in
+                {email}
               </a>
             </div>
           </div>
@@ -232,10 +245,10 @@ const SECTIONS: SectionItem[] = [
             <div className="min-w-0">
               <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Phone Support</p>
               <a
-                href="tel:+918824700162"
+                href={`tel:${cleanPhone}`}
                 className="text-sm font-semibold text-accent hover:underline"
               >
-                +91 (882) 470-0162
+                {phone}
               </a>
             </div>
           </div>
@@ -247,7 +260,7 @@ const SECTIONS: SectionItem[] = [
             <div className="min-w-0">
               <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Registered Address</p>
               <p className="text-xs text-foreground font-medium">
-                10/523 Malviya Nagar Road, Jaipur 302017, Rajasthan, India
+                {addressStr}
               </p>
             </div>
           </div>
@@ -255,12 +268,16 @@ const SECTIONS: SectionItem[] = [
       </div>
     ),
   },
-];
+  ];
+}
 
 export function TermsContent() {
+  const { settings } = useSiteSettings();
+  const sections = useMemo(() => getTermsSections(settings), [settings]);
+
   return (
     <LegalPolicyLayout
-      sections={SECTIONS}
+      sections={sections}
       metaIcon={Scale}
       navSubtitle="Terms Navigation"
       helpHeading="Questions About Our Terms?"

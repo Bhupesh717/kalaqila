@@ -7,6 +7,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { BlogCoverImage } from "@/components/storefront/blog-cover-image";
 import type { StoreBanner } from "@/src/lib/store/banners";
 import heroBanner from "@/public/Majisavesh_Banner.png";
+import { useSiteSettings } from "@/components/providers/site-settings-provider";
 
 const DEFAULT_BANNER_ALT =
   "KiddieQuick — Smart Kids, Men & Women Wear. Modern Indian & Western Collections";
@@ -44,6 +45,9 @@ function BannerImage({
 }
 
 export function HeroBanner({ banners }: { banners: StoreBanner[] }) {
+  const { settings } = useSiteSettings();
+  const brand = settings.brand_name || "KiddieQuick";
+  const tagline = settings.tagline || "Smart Kids, Men & Women Fashion";
   const [activeIndex, setActiveIndex] = useState(0);
   const [paused, setPaused] = useState(false);
 
@@ -65,11 +69,11 @@ export function HeroBanner({ banners }: { banners: StoreBanner[] }) {
   if (count === 1) {
     return (
       <section
-        aria-label="KiddieQuick featured banner"
+        aria-label={`${brand} featured banner`}
         className="w-full bg-background"
       >
         <h1 className="sr-only">
-          KiddieQuick — Smart Kids, Men &amp; Women Fashion | Daily &amp; Festive Collections
+          {brand} — {tagline} | Daily &amp; Festive Collections
         </h1>
         <Link
           href="/collection"
@@ -83,14 +87,14 @@ export function HeroBanner({ banners }: { banners: StoreBanner[] }) {
 
   return (
     <section
-      aria-label="KiddieQuick featured banners"
+      aria-label={`${brand} featured banners`}
       aria-roledescription="carousel"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
       className="relative w-full bg-background"
     >
       <h1 className="sr-only">
-        KiddieQuick — Smart Kids, Men &amp; Women Fashion | Daily &amp; Festive Collections
+        {brand} — {tagline} | Daily &amp; Festive Collections
       </h1>
 
       <div className="relative mx-auto aspect-video w-full max-w-[1672px] overflow-hidden bg-secondary">

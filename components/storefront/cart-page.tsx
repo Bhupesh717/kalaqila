@@ -9,9 +9,13 @@ import {
 } from "@/src/lib/store/catalog";
 import { BlogCoverImage } from "@/components/storefront/blog-cover-image";
 import { useCart } from "@/components/storefront/cart-provider";
+import { useSiteSettings } from "@/components/providers/site-settings-provider";
 import { SiteFooter, SiteHeader } from "@/components/site-shell";
 
 export function CartPage() {
+  const { settings } = useSiteSettings();
+  const freeThreshold = Number(settings.free_shipping_threshold) || FREE_SHIPPING_THRESHOLD;
+  const defaultFee = Number(settings.default_shipping_fee) || STANDARD_SHIPPING_FEE;
   const {
     items,
     selectedTotal,
@@ -28,9 +32,9 @@ export function CartPage() {
   );
   const allSelected = items.length > 0 && selectedItems.length === items.length;
   const shippingFee =
-    selectedTotal === 0 || selectedTotal >= FREE_SHIPPING_THRESHOLD
+    selectedTotal === 0 || selectedTotal >= freeThreshold
       ? 0
-      : STANDARD_SHIPPING_FEE;
+      : defaultFee;
 
   return (
     <main className="min-h-screen bg-background text-foreground">
@@ -179,7 +183,7 @@ export function CartPage() {
               <strong>{formatPrice(selectedTotal + shippingFee)}</strong>
             </div>
             <p className="mt-3 text-[10px] leading-5 text-muted-foreground">
-              Free shipping on domestic orders above Rs 2,000.
+              Free shipping on domestic orders above Rs {freeThreshold.toLocaleString("en-IN")}.
             </p>
             {selectedItems.length > 0 ? (
               <Link

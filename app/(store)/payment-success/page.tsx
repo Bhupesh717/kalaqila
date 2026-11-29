@@ -6,6 +6,7 @@ import Link from "next/link";
 import { CheckCircle2, Loader2, PackageCheck } from "lucide-react";
 import { PageIntro, SiteFooter, SiteHeader } from "@/components/site-shell";
 import { formatPrice } from "@/src/lib/store/catalog";
+import { useSiteSettings } from "@/components/providers/site-settings-provider";
 import {
   paymentApiService,
   type PaymentOrderSummary,
@@ -148,13 +149,16 @@ function PaymentSuccessContent() {
 }
 
 export default function PaymentSuccessPage() {
+  const { settings } = useSiteSettings();
+  const brand = settings.brand_name || "KiddieQuick";
+
   return (
     <main className="min-h-screen bg-background text-foreground">
       <SiteHeader />
       <PageIntro
-        eyebrow="KiddieQuick · Order Confirmed"
+        eyebrow={`${brand} · Order Confirmed`}
         title="Thank You for Your Order"
-        copy="Your payment is verified and your KiddieQuick order is confirmed."
+        copy={`Your payment is verified and your ${brand} order is confirmed.`}
       />
       <Suspense
         fallback={

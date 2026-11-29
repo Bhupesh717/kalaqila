@@ -4,17 +4,19 @@ import { useEffect, useRef, type FormEvent } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ChevronDown, Heart, Search, ShoppingBag, X } from "lucide-react";
+import { useSiteSettings } from "@/components/providers/site-settings-provider";
 
 export function SiteHeaderBrand() {
+  const { settings } = useSiteSettings();
   return (
     <Link
       href="/"
       className="inline-flex shrink-0 items-center gap-1.5 sm:gap-2.5"
-      aria-label="KiddieQuick home"
+      aria-label={`${settings.brand_name || "KiddieQuick"} home`}
     >
       <Image
         src="/logo.png"
-        alt="KiddieQuick Logo"
+        alt="Logo"
         width={619}
         height={624}
         priority
@@ -24,7 +26,7 @@ export function SiteHeaderBrand() {
         <div className="flex items-center gap-1">
           <Image
             src="/KiddieQuick-Logo.svg"
-            alt="KiddieQuick"
+            alt={settings.brand_name || "KiddieQuick"}
             width={704}
             height={121}
             priority
@@ -32,7 +34,7 @@ export function SiteHeaderBrand() {
           />
         </div>
         <span className="text-[7.5px] sm:text-[9px] font-medium uppercase tracking-[0.12em] sm:tracking-[0.18em] text-muted-foreground leading-none mt-0.5">
-          Kids · Men · Women Wear
+          {settings.tagline || "Kids · Men · Women Wear"}
         </span>
       </div>
     </Link>

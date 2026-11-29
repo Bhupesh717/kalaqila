@@ -15,18 +15,20 @@ export function ModuleDetailDialog({
   onClose: () => void;
 }) {
   return (
-    <div
-      role="presentation"
-      className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/50 p-5"
-      onMouseDown={(event) => {
+    <dialog
+      open
+      aria-modal="true"
+      aria-labelledby="module-detail-title"
+      className="fixed inset-0 z-50 m-0 flex h-dvh w-screen max-w-none max-h-none items-center justify-center overflow-y-auto border-0 bg-black/50 p-5"
+      onClick={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
+      onKeyDown={(event) => {
+        if (event.key === "Escape") onClose();
+      }}
     >
-      <dialog
-        open
-        aria-modal="true"
-        aria-labelledby="module-detail-title"
-        className="relative my-auto w-full max-w-md border-0 bg-popover p-6 shadow-xl"
+      <div
+        className="relative my-auto w-full max-w-md border border-border bg-popover p-6 shadow-xl"
       >
         <div className="flex items-start justify-between gap-3">
           <div>
@@ -65,8 +67,8 @@ export function ModuleDetailDialog({
             Done
           </button>
         </div>
-      </dialog>
-    </div>
+      </div>
+    </dialog>
   );
 }
 
@@ -94,18 +96,20 @@ export function ModuleCreateDialog({
   onSubmit: (event: FormEvent<HTMLFormElement>) => void;
 }) {
   return (
-    <div
-      role="presentation"
-      className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/50 p-5"
-      onMouseDown={(event) => {
+    <dialog
+      open
+      aria-modal="true"
+      aria-labelledby="module-create-title"
+      className="fixed inset-0 z-50 m-0 flex h-dvh w-screen max-w-none max-h-none items-center justify-center overflow-y-auto border-0 bg-black/50 p-5"
+      onClick={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
+      onKeyDown={(event) => {
+        if (event.key === "Escape") onClose();
+      }}
     >
-      <dialog
-        open
-        aria-modal="true"
-        aria-labelledby="module-create-title"
-        className="relative my-auto w-full max-w-md border-0 bg-popover p-6 shadow-xl"
+      <div
+        className="relative my-auto w-full max-w-md border border-border bg-popover p-6 shadow-xl"
       >
         <div className="flex items-start justify-between gap-3">
           <div>
@@ -164,7 +168,7 @@ export function ModuleCreateDialog({
             </button>
           </div>
         </form>
-      </dialog>
-    </div>
+      </div>
+    </dialog>
   );
 }

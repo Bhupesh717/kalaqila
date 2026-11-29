@@ -7,6 +7,7 @@ import { type ProductVariant, type StoreProduct } from "@/src/lib/store/catalog"
 import { BlogCoverImage } from "@/components/storefront/blog-cover-image";
 import { BlogRichContent } from "@/components/storefront/blog-rich-content";
 import { ProductCard } from "@/components/storefront/product-card";
+import { useSiteSettings } from "@/components/providers/site-settings-provider";
 
 export function ProductDetailGallery({
   gallery,
@@ -88,6 +89,7 @@ export function ProductVariantSelector({
   onSelectColor: (color: string) => void;
   onSelectSize: (size: string) => void;
 }) {
+  const { settings } = useSiteSettings();
   return (
     <>
       {availableColors.length > 0 && (
@@ -209,6 +211,7 @@ export function ProductPurchaseSection({
   onBuyNow: () => void;
   onToggleWishlist: () => void;
 }) {
+  const { settings } = useSiteSettings();
   return (
     <>
       <div className="mb-6 flex items-center gap-2 rounded-md border border-border bg-background p-3 text-xs">
@@ -295,11 +298,11 @@ export function ProductPurchaseSection({
       <div className="mt-6 grid grid-cols-2 gap-3 border-y border-border py-4 text-[11px] text-muted-foreground">
         <p className="flex items-start gap-2">
           <Truck size={16} className="shrink-0 text-accent" />
-          Free shipping across India on orders above Rs. 2,000
+          Free shipping across India on orders above Rs. {Number(settings.free_shipping_threshold || 1999).toLocaleString("en-IN")}
         </p>
         <p className="flex items-start gap-2">
           <ShieldCheck size={16} className="shrink-0 text-accent" />
-          100% Genuine KiddieQuick Brand Quality Guaranteed
+          100% Genuine {settings.brand_name || "KiddieQuick"} Brand Quality Guaranteed
         </p>
       </div>
 

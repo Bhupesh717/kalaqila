@@ -4,8 +4,13 @@ import Image from "next/image";
 import Link from "next/link";
 import { Loader2, Mail, ShieldCheck } from "lucide-react";
 import type { FormEvent } from "react";
+import { useSiteSettings } from "@/components/providers/site-settings-provider";
 
 export function StoreLoginBrandPanel() {
+  const { settings } = useSiteSettings();
+  const brand = settings.brand_name || "KiddieQuick";
+  const city = settings.city || "Jaipur";
+
   return (
     <section className="relative hidden flex-col justify-between overflow-hidden bg-primary p-10 text-primary-foreground lg:flex">
       <Link
@@ -14,13 +19,13 @@ export function StoreLoginBrandPanel() {
       >
         <Image
           src="/logo.png"
-          alt="KiddieQuick Logo"
+          alt="Logo"
           width={619}
           height={624}
           className="size-10 object-contain"
         />
         <span className="font-serif text-xl font-bold tracking-tight">
-          KiddieQuick
+          {brand}
         </span>
       </Link>
       <div className="max-w-md">
@@ -36,7 +41,7 @@ export function StoreLoginBrandPanel() {
         </p>
       </div>
       <p className="text-[10px] uppercase tracking-[0.2em] text-amber-200/90">
-        KiddieQuick · Jaipur, India
+        {brand} · {city}, India
       </p>
       <div
         aria-hidden="true"

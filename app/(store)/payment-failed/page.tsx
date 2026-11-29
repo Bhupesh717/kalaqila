@@ -7,6 +7,7 @@ import { AlertCircle, Loader2, RefreshCw } from "lucide-react";
 import { PageIntro, SiteFooter, SiteHeader } from "@/components/site-shell";
 import { UpiQrPaymentModal } from "@/components/storefront/upi-qr-payment-modal";
 import { formatPrice } from "@/src/lib/store/catalog";
+import { useSiteSettings } from "@/components/providers/site-settings-provider";
 import {
   paymentApiService,
   type PaymentOrderSummary,
@@ -166,13 +167,17 @@ function PaymentFailedContent() {
 }
 
 export default function PaymentFailedPage() {
+  const { settings } = useSiteSettings();
+  const brand = settings.brand_name || "KiddieQuick";
+  const city = settings.city || "Jaipur";
+
   return (
     <main className="min-h-screen bg-background text-foreground">
       <SiteHeader />
       <PageIntro
-        eyebrow="KiddieQuick · Payment Status"
+        eyebrow={`${brand} · Payment Status`}
         title="Payment Incomplete"
-        copy="Retry your UPI payment safely or reach out to our Jaipur concierge for help."
+        copy={`Retry your UPI payment safely or reach out to our ${city} concierge for help.`}
       />
       <Suspense
         fallback={

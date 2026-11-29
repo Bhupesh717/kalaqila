@@ -475,7 +475,7 @@ function OrderCustomerAndSummaryGrid({ order }: { order: AdminOrderDetail }) {
           </div>
         </div>
       </div>
-    </div>
+    </dialog>
   );
 }
 
@@ -515,18 +515,17 @@ export function OrderDetailDialog({
   onClose: () => void;
 }) {
   return (
-    <div
-      role="presentation"
-      className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/60 p-3 sm:p-5 backdrop-blur-xs"
+    <dialog
+      open
+      aria-modal="true"
+      aria-labelledby="order-detail-title"
+      className="fixed inset-0 z-50 m-0 flex h-dvh w-screen max-w-none max-h-none items-center justify-center overflow-y-auto border-0 bg-black/60 p-3 sm:p-5 backdrop-blur-xs"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget && !updatingStatus) onClose();
       }}
     >
-      <dialog
-        open
-        aria-modal="true"
-        aria-labelledby="order-detail-title"
-        className="relative my-auto flex max-h-[92vh] w-full max-w-4xl flex-col overflow-hidden border-0 bg-white shadow-2xl"
+      <div
+        className="relative my-auto flex max-h-[92vh] w-full max-w-4xl flex-col overflow-hidden border border-border bg-white shadow-2xl"
       >
         <div className="flex items-start justify-between gap-4 border-b border-border bg-stone-50/70 p-5 sm:p-6">
           <div>
@@ -615,8 +614,8 @@ export function OrderDetailDialog({
             Done
           </button>
         </div>
-      </dialog>
-    </div>
+      </div>
+    </dialog>
   );
 }
 
@@ -634,18 +633,17 @@ export function OrderCancelDialog({
   onConfirm: () => void;
 }) {
   return (
-    <div
-      role="presentation"
-      className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/60 p-4"
+    <dialog
+      open
+      aria-modal="true"
+      aria-labelledby="cancel-dialog-title"
+      className="fixed inset-0 z-50 m-0 flex h-dvh w-screen max-w-none max-h-none items-center justify-center overflow-y-auto border-0 bg-black/60 p-4"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget && !busy) onClose();
       }}
     >
-      <dialog
-        open
-        aria-modal="true"
-        aria-labelledby="cancel-dialog-title"
-        className="relative my-auto w-full max-w-sm border-0 bg-white p-6 shadow-2xl"
+      <div
+        className="relative my-auto w-full max-w-sm border border-border bg-white p-6 shadow-2xl"
       >
         <div className="flex items-center gap-3 text-rose-600">
           <XCircle size={22} />
@@ -688,7 +686,7 @@ export function OrderCancelDialog({
             {busy ? "Cancelling..." : "Confirm Cancel"}
           </button>
         </div>
-      </dialog>
-    </div>
+      </div>
+    </dialog>
   );
 }

@@ -124,11 +124,11 @@ export function SiteFooterColumns({
             <Link
               href="/"
               className="inline-flex items-center gap-3"
-              aria-label="KiddieQuick home"
+              aria-label={`${settings.brand_name || "KiddieQuick"} home`}
             >
               <Image
                 src="/logo.png"
-                alt="KiddieQuick Logo"
+                alt="Logo"
                 width={619}
                 height={624}
                 priority
@@ -138,7 +138,7 @@ export function SiteFooterColumns({
                 <div className="flex items-center gap-2">
                   <Image
                     src="/KiddieQuick-Logo.svg"
-                    alt="KiddieQuick"
+                    alt={settings.brand_name || "KiddieQuick"}
                     width={704}
                     height={121}
                     priority
@@ -146,7 +146,7 @@ export function SiteFooterColumns({
                   />
                 </div>
                 <p className=" text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
-                  Kids · Men · Women Wear
+                  {settings.tagline || "Kids · Men · Women Wear"}
                 </p>
               </div>
             </Link>

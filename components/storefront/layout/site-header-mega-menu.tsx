@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { ArrowRight, ShieldCheck, Sparkles, Truck } from "lucide-react";
 import type { NavGroup } from "@/components/storefront/layout/nav-types";
+import { useSiteSettings } from "@/components/providers/site-settings-provider";
 
 export function SiteHeaderMegaMenu({
   open,
@@ -17,6 +18,7 @@ export function SiteHeaderMegaMenu({
   onMouseEnter: () => void;
   onMouseLeave: () => void;
 }) {
+  const { settings } = useSiteSettings();
   if (!open) return null;
 
   return (
@@ -99,11 +101,11 @@ export function SiteHeaderMegaMenu({
           </span>
           <span className="flex items-center gap-1.5">
             <Truck size={14} className="text-accent" />
-            Free shipping across India on orders over Rs. 2,000
+            Free shipping across India on orders over Rs. {Number(settings.free_shipping_threshold || 1999).toLocaleString("en-IN")}
           </span>
           <span className="flex items-center gap-1.5">
             <ShieldCheck size={14} className="text-accent" />
-            100% Genuine KiddieQuick Brand Quality
+            100% Genuine {settings.brand_name || "KiddieQuick"} Brand Quality
           </span>
         </div>
       </div>

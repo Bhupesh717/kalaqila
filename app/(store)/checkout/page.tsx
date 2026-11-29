@@ -9,6 +9,7 @@ import { CheckoutSuccessCard } from "@/components/storefront/checkout/checkout-s
 import { CheckoutShippingForm } from "@/components/storefront/checkout/checkout-shipping-form";
 import { CheckoutOrderSummary } from "@/components/storefront/checkout/checkout-order-summary";
 import { useCheckoutForm } from "@/src/lib/hooks/use-checkout-form";
+import { useSiteSettings } from "@/components/providers/site-settings-provider";
 
 function CheckoutEmptyState({ isBuyNow }: { isBuyNow: boolean }) {
   return (
@@ -36,12 +37,13 @@ function CheckoutForm() {
   const searchParams = useSearchParams();
   const isBuyNow = searchParams.get("buyNow") === "1";
   const form = useCheckoutForm(isBuyNow);
+  const { settings } = useSiteSettings();
 
   return (
     <main className="min-h-screen bg-background text-foreground">
       <SiteHeader />
       <PageIntro
-        eyebrow="KiddieQuick · Secure Checkout"
+        eyebrow={`${settings.brand_name || "KiddieQuick"} · Secure Checkout`}
         title={form.completedOrder ? "Thank you" : "A few details"}
         copy={
           form.completedOrder

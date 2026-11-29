@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { Check, HelpCircle, Loader2, Search, Truck } from "lucide-react";
 import type { AccountOrder } from "@/src/lib/api/services/account-service";
+import { useSiteSettings } from "@/components/providers/site-settings-provider";
 
 const INR_FORMATTER = new Intl.NumberFormat("en-IN");
 
@@ -21,12 +22,14 @@ const STEP_INDEX_BY_STATUS: Record<string, number> = {
 };
 
 function TrackingTimeline({ order }: { order: AccountOrder }) {
+  const { settings } = useSiteSettings();
+  const brand = settings.brand_name || "KiddieQuick";
   const status = order.orderStatus.toLowerCase();
   const currentStepIndex = STEP_INDEX_BY_STATUS[status] ?? 0;
 
   const steps = [
     { id: "placed", title: "Order Placed", desc: order.formattedDate },
-    { id: "confirmed", title: "Confirmed & Prepared", desc: "Order verified by KiddieQuick" },
+    { id: "confirmed", title: "Confirmed & Prepared", desc: `Order verified by ${brand}` },
     {
       id: "shipped",
       title: "Packed & Dispatched",
@@ -88,6 +91,7 @@ export function AccountTrackTab({
   onTrackingPhoneChange: (val: string) => void;
   onPerformTracking: () => void;
 }) {
+  const { settings } = useSiteSettings();
   return (
     <div className="mt-8 space-y-8">
       <div className="rounded-2xl border border-border bg-card p-6 shadow-sm">
@@ -245,7 +249,7 @@ export function AccountTrackTab({
               href="/contact"
               className="font-semibold text-accent underline underline-offset-2 hover:text-accent/80"
             >
-              Contact KiddieQuick Support →
+              Contact {settings.brand_name || "KiddieQuick"} Support →
             </Link>
           </div>
         </div>

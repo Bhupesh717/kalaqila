@@ -1,6 +1,9 @@
+"use client";
+
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, Clock, Gem, Mail, MapPin, Phone, Sparkles } from "lucide-react";
+import { useSiteSettings } from "@/components/providers/site-settings-provider";
 import heroPortrait from "@/public/about/about-hero.jpg";
 import kundanImg from "@/public/products/kundan-haar.png";
 import pillarKidsImg from "@/public/about/pillar-kids.jpg";
@@ -293,6 +296,13 @@ export function AboutProcessSection() {
 }
 
 export function AboutQuoteAndSupportSection() {
+  const { settings } = useSiteSettings();
+  const brand = settings.brand_name || "KiddieQuick";
+  const addressStr = [settings.address, settings.city, settings.state, settings.pincode, "India"].filter(Boolean).join(", ");
+  const phone = settings.whatsapp_number || settings.support_phone || "+91 (882) 470-0161";
+  const cleanPhone = phone.replace(/[^0-9+]/g, "");
+  const email = settings.support_email || "hello@kiddiequick.in";
+
   return (
     <>
       <section className="bg-primary px-5 py-16 text-center text-primary-foreground sm:py-20">
@@ -306,7 +316,7 @@ export function AboutQuoteAndSupportSection() {
             to everyday moments and celebrations alike.”
           </blockquote>
           <p className="mt-6 text-[10px] font-semibold uppercase tracking-[0.3em] text-amber-200/90">
-            House of KiddieQuick · Smart Living &amp; Dressing
+            House of {brand} · Smart Living &amp; Dressing
           </p>
         </div>
       </section>
@@ -348,7 +358,7 @@ export function AboutQuoteAndSupportSection() {
                 <strong className="block text-primary">
                   Headquarters &amp; Hub
                 </strong>
-                Jaipur, Rajasthan 302001, India
+                {addressStr}
               </span>
             </p>
             <p className="flex items-start gap-2.5">
@@ -364,14 +374,18 @@ export function AboutQuoteAndSupportSection() {
                 <strong className="block text-primary">
                   Concierge &amp; WhatsApp
                 </strong>
-                +91 (882) 470-0161
+                <a href={`tel:${cleanPhone}`} className="hover:text-primary transition">
+                  {phone}
+                </a>
               </span>
             </p>
             <p className="flex items-start gap-2.5">
               <Mail size={15} className="mt-0.5 shrink-0 text-accent" />
               <span>
                 <strong className="block text-primary">Email</strong>
-                hello@kiddiequick.in
+                <a href={`mailto:${email}`} className="hover:text-primary transition">
+                  {email}
+                </a>
               </span>
             </p>
           </div>

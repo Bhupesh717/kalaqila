@@ -1,5 +1,9 @@
 "use client";
 
+import { useMemo } from "react";
+import { useSiteSettings } from "@/components/providers/site-settings-provider";
+import type { WebsiteSettings } from "@/src/lib/api/services/settings-service";
+
 import {
   FileText,
   Database,
@@ -21,52 +25,62 @@ import { LegalPolicyLayout, type PolicySectionItem } from "@/components/legal-po
 
 type SectionItem = PolicySectionItem;
 
-const SUPPORT_CHANNELS = [
-  {
-    id: "email",
-    label: "Email Support",
-    value: "hello@kiddiequick.in",
-    href: "mailto:hello@kiddiequick.in",
-    icon: Mail,
-    breakAll: true,
-  },
-  {
-    id: "phone",
-    label: "Phone Support",
-    value: "+91 (882) 470-0161",
-    href: "tel:+918824700161",
-    icon: Phone,
-    breakAll: false,
-  },
-  {
-    id: "address",
-    label: "Registered Address",
-    value: "10/523 Malviya Nagar Road, Jaipur 302017, Rajasthan, India",
-    href: null,
-    icon: MapPin,
-    breakAll: false,
-  },
-] as const;
+function getPrivacySections(settings: WebsiteSettings): SectionItem[] {
+  const brand = settings.brand_name || "KiddieQuick";
+  const email = settings.support_email || "hello@kiddiequick.in";
+  const phone = settings.support_phone || "+91 98765 43210";
+  const cleanPhone = phone.replace(/[^0-9+]/g, "");
+  const addressStr =
+    [settings.address, settings.city, settings.state, settings.pincode, "India"]
+      .filter(Boolean)
+      .join(", ") || "10/523 Malviya Nagar Road, Jaipur 302017, Rajasthan, India";
 
-const SECTIONS: SectionItem[] = [
-  {
-    id: "introduction",
-    title: "1. Introduction",
-    shortTitle: "Introduction",
-    icon: FileText,
-    badge: "Overview",
-    content: (
-      <div className="space-y-4 text-sm leading-relaxed text-muted-foreground">
-        <p>
-          <strong className="text-foreground">KiddieQuick LLP</strong> (&ldquo;we,&rdquo; &ldquo;our,&rdquo; or &ldquo;us&rdquo;) is committed to protecting your privacy and ensuring the security of your personal information. This Privacy Policy outlines how we collect, use, and safeguard your data when you visit our e-commerce website, KiddieQuick LLP, and make purchases through our platform.
-        </p>
-        <p>
-          We prioritize transparency and will keep you informed of any updates to this Privacy Policy as we continue to enhance our e-commerce services. By using our website, you agree to the collection and use of information in accordance with this Privacy Policy.
-        </p>
-      </div>
-    ),
-  },
-  {
+  const supportChannels = [
+    {
+      id: "email",
+      label: "Email Support",
+      value: email,
+      href: `mailto:${email}`,
+      icon: Mail,
+      breakAll: true,
+    },
+    {
+      id: "phone",
+      label: "Phone Support",
+      value: phone,
+      href: `tel:${cleanPhone}`,
+      icon: Phone,
+      breakAll: false,
+    },
+    {
+      id: "address",
+      label: "Registered Address",
+      value: addressStr,
+      href: null,
+      icon: MapPin,
+      breakAll: false,
+    },
+  ];
+
+  return [
+    {
+      id: "introduction",
+      title: "1. Introduction",
+      shortTitle: "Introduction",
+      icon: FileText,
+      badge: "Overview",
+      content: (
+        <div className="space-y-4 text-sm leading-relaxed text-muted-foreground">
+          <p>
+            <strong className="text-foreground">{brand} LLP</strong> (&ldquo;we,&rdquo; &ldquo;our,&rdquo; or &ldquo;us&rdquo;) is committed to protecting your privacy and ensuring the security of your personal information. This Privacy Policy outlines how we collect, use, and safeguard your data when you visit our e-commerce website, {brand}, and make purchases through our platform.
+          </p>
+          <p>
+            We prioritize transparency and will keep you informed of any updates to this Privacy Policy as we continue to enhance our e-commerce services. By using our website, you agree to the collection and use of information in accordance with this Privacy Policy.
+          </p>
+        </div>
+      ),
+    },
+    {
     id: "information-we-collect",
     title: "2. Information We Collect",
     shortTitle: "Information We Collect",
@@ -382,7 +396,7 @@ const SECTIONS: SectionItem[] = [
           If you have any questions or concerns about our Privacy Policy or data handling practices, please contact us via our official support channels:
         </p>
         <div className="mt-3 grid gap-3 rounded-xl border border-border bg-background p-4 sm:p-5">
-          {SUPPORT_CHANNELS.map((channel) => {
+          {supportChannels.map((channel) => {
             const ChannelIcon = channel.icon;
             return (
               <div key={channel.id} className="flex items-center gap-3">
@@ -415,12 +429,16 @@ const SECTIONS: SectionItem[] = [
       </div>
     ),
   },
-];
+  ];
+}
 
 export function PrivacyContent() {
+  const { settings } = useSiteSettings();
+  const sections = useMemo(() => getPrivacySections(settings), [settings]);
+
   return (
     <LegalPolicyLayout
-      sections={SECTIONS}
+      sections={sections}
       metaIcon={ShieldCheck}
       navSubtitle="Quick Navigation"
       helpHeading="Need Privacy Assistance?"

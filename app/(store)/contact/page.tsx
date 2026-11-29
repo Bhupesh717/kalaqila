@@ -8,8 +8,10 @@ import {
   ContactSuccessCard,
 } from "@/components/storefront/contact-views";
 import { validateContactField } from "@/src/lib/store/contact-form";
+import { useSiteSettings } from "@/components/providers/site-settings-provider";
 
 export default function ContactPage() {
+  const { settings } = useSiteSettings();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
@@ -131,7 +133,7 @@ export default function ContactPage() {
       <SiteHeader />
       <PageIntro
         eyebrow="We would love to hear from you"
-        title="Contact KiddieQuick"
+        title={`Contact ${settings.brand_name || "KiddieQuick"}`}
         copy="Questions about sizing, orders, fabric, or styling? Our team is here to help."
       />
       <section className="mx-auto grid max-w-6xl gap-12 px-5 py-12 pb-20 md:grid-cols-[.8fr_1.2fr] lg:px-8">

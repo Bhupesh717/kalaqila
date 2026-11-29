@@ -3,6 +3,7 @@
 import { useEffect, useState, type ComponentType, type MouseEvent, type ReactNode } from "react";
 import Link from "next/link";
 import { ChevronRight, List, Mail } from "lucide-react";
+import { useSiteSettings } from "@/components/providers/site-settings-provider";
 
 export interface PolicySectionItem {
   id: string;
@@ -87,6 +88,9 @@ function PolicyTocSidebar({
   helpDescription: string;
   onSelect: (e: MouseEvent<HTMLAnchorElement>, id: string) => void;
 }) {
+  const { settings } = useSiteSettings();
+  const email = settings.support_email || "hello@kiddiequick.in";
+
   return (
     <aside className="sticky top-24 z-10 hidden lg:col-span-4 lg:block">
       <div className="flex max-h-[calc(100vh-7.5rem)] flex-col rounded-2xl border border-border bg-card p-5 shadow-sm">
@@ -116,11 +120,11 @@ function PolicyTocSidebar({
             <p className="font-semibold text-primary">{helpHeading}</p>
             <p className="mt-0.5 text-[10px] text-muted-foreground">{helpDescription}</p>
             <a
-              href="mailto:hello@kiddiequick.in"
+              href={`mailto:${email}`}
               className="mt-2 inline-flex items-center gap-1.5 text-[11px] font-semibold text-accent hover:underline"
             >
               <Mail size={12} />
-              <span>hello@kiddiequick.in</span>
+              <span>{email}</span>
             </a>
           </div>
         </div>

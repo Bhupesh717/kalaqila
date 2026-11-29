@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import type { CustomerUser } from "@/src/lib/api/customer-auth";
 import type { NavGroup } from "@/components/storefront/layout/nav-types";
+import { useSiteSettings } from "@/components/providers/site-settings-provider";
 
 type SiteHeaderMobileDrawerProps = {
   open: boolean;
@@ -39,6 +40,7 @@ export function SiteHeaderMobileDrawer({
   onClose,
   onLogout,
 }: SiteHeaderMobileDrawerProps) {
+  const { settings } = useSiteSettings();
   if (!open) return null;
 
   return (
@@ -114,7 +116,7 @@ export function SiteHeaderMobileDrawer({
             className="flex items-center justify-between rounded-lg bg-accent/10 px-3 py-2.5 text-xs font-bold text-accent"
           >
             <span className="flex items-center gap-2">
-              <User size={16} /> Sign In to KiddieQuick
+              <User size={16} /> Sign In to {settings.brand_name || "KiddieQuick"}
             </span>
             <ArrowRight size={14} />
           </Link>

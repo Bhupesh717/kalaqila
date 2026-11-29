@@ -1,3 +1,5 @@
+"use client";
+
 import {
   ArrowRight,
   Gem,
@@ -7,6 +9,7 @@ import {
   Sparkles,
   Truck,
 } from "lucide-react";
+import { useSiteSettings } from "@/components/providers/site-settings-provider";
 
 const WHY_CHOOSE_US = [
   {
@@ -52,15 +55,18 @@ export function WhyChooseUsSection({
 }: {
   description: string;
 }) {
+  const { settings } = useSiteSettings();
+  const brand = settings.brand_name || "KiddieQuick";
+
   return (
     <section className="border-t border-border bg-stone-50/70 py-16 sm:py-24">
       <div className="container mx-auto px-4 sm:px-6">
         <div className="mx-auto max-w-2xl text-center">
           <p className="text-[10px] font-semibold uppercase tracking-[0.3em] text-accent">
-            The KiddieQuick Difference
+            The {brand} Difference
           </p>
           <h2 className="mt-3 font-serif text-3xl text-primary sm:text-5xl">
-            Why Choose KiddieQuick
+            Why Choose {brand}
           </h2>
           <p className="mt-4 text-sm leading-7 text-muted-foreground">
             {description}

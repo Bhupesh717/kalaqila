@@ -2,6 +2,8 @@
 
 import { useState, useMemo } from "react";
 import Link from "next/link";
+import { useSiteSettings } from "@/components/providers/site-settings-provider";
+import type { WebsiteSettings } from "@/src/lib/api/services/settings-service";
 import {
   Search,
   ChevronDown,
@@ -23,7 +25,16 @@ interface FaqItem {
   category: "orders" | "returns" | "sizing" | "payments" | "account";
 }
 
-const FAQ_DATA: FaqItem[] = [
+function getFaqData(settings: WebsiteSettings): FaqItem[] {
+  const brand = settings.brand_name || "KiddieQuick";
+  const email = settings.support_email || "hello@kiddiequick.in";
+  const phone = settings.support_phone || "+91 98765 43210";
+  const cleanPhone = phone.replace(/[^0-9+]/g, "");
+  const freeThresh = Number(settings.free_shipping_threshold) || 1999;
+  const shipFee = Number(settings.default_shipping_fee) || 99;
+  const city = settings.city || "Jaipur";
+
+  return [
   // Orders & Delivery
   {
     category: "orders",
@@ -44,10 +55,10 @@ const FAQ_DATA: FaqItem[] = [
     answer: (
       <div>
         <p>
-          We offer <strong className="text-foreground">FREE standard shipping across India</strong> on all orders above Rs. 2,000. For orders below Rs. 2,000, a nominal shipping charge of Rs. 99 applies.
+          We offer <strong className="text-foreground">FREE standard shipping across India</strong> on all orders above ₹{freeThresh.toLocaleString("en-IN")}. For orders below ₹{freeThresh.toLocaleString("en-IN")}, a nominal shipping charge of ₹{shipFee} applies.
         </p>
         <p className="mt-2">
-          Orders are typically dispatched from our Jaipur fulfillment hub within 24–48 hours. Delivery takes 3–5 business days depending on your location and pin code.
+          Orders are typically dispatched from our {city} fulfillment hub within 24–48 hours. Delivery takes 3–5 business days depending on your location and pin code.
         </p>
       </div>
     ),
@@ -67,12 +78,12 @@ const FAQ_DATA: FaqItem[] = [
     answer: (
       <p>
         Orders can be modified or cancelled within 2 hours of placement, before they are packed and handed over to our logistics partner. To request a change or cancellation, please reach out immediately to our support team at{" "}
-        <a href="mailto:hello@kiddiequick.in" className="text-accent underline font-semibold">
-          hello@kiddiequick.in
+        <a href={`mailto:${email}`} className="text-accent underline font-semibold">
+          {email}
         </a>{" "}
         or WhatsApp/Call at{" "}
-        <a href="tel:+918824700161" className="text-accent underline font-semibold">
-          +91 (882) 470-0161
+        <a href={`tel:${cleanPhone}`} className="text-accent underline font-semibold">
+          {phone}
         </a>
         .
       </p>
@@ -115,8 +126,8 @@ const FAQ_DATA: FaqItem[] = [
           My Account &gt; Orders
         </Link>{" "}
         section and click &ldquo;Request Return / Exchange&rdquo; next to the item, or message our customer concierge team with your Order ID at{" "}
-        <a href="mailto:hello@kiddiequick.in" className="text-accent underline font-semibold">
-          hello@kiddiequick.in
+        <a href={`mailto:${email}`} className="text-accent underline font-semibold">
+          {email}
         </a>
         . We will arrange a doorstep reverse pickup from your address.
       </p>
@@ -188,8 +199,8 @@ const FAQ_DATA: FaqItem[] = [
     answer: (
       <p>
         In rare instances of banking network disruption where money is deducted but an order confirmation was not generated, the amount is automatically reversed by your bank within 24 to 48 hours. If you need confirmation, please email us your transaction ID at{" "}
-        <a href="mailto:hello@kiddiequick.in" className="text-accent underline font-semibold">
-          hello@kiddiequick.in
+        <a href={`mailto:${email}`} className="text-accent underline font-semibold">
+          {email}
         </a>
         .
       </p>
@@ -202,7 +213,7 @@ const FAQ_DATA: FaqItem[] = [
     question: "How do I sign in without remembering passwords?",
     answer: (
       <p>
-        KiddieQuick uses secure, frictionless <strong>Email OTP Authentication</strong>. Enter your registered email address on our Login page, and you will receive an instant 6-digit one-time password in your inbox. No passwords to remember or reset!
+        {brand} uses secure, frictionless <strong>Email OTP Authentication</strong>. Enter your registered email address on our Login page, and you will receive an instant 6-digit one-time password in your inbox. No passwords to remember or reset!
       </p>
     ),
   },
@@ -211,16 +222,17 @@ const FAQ_DATA: FaqItem[] = [
     question: "How can I contact customer support?",
     answer: (
       <div>
-        <p>Our dedicated support team in Jaipur is available Monday to Saturday, 9:30 AM to 7:00 PM IST:</p>
+        <p>Our dedicated support team in {city} is available Monday to Saturday, 9:30 AM to 7:00 PM IST:</p>
         <ul className="mt-2 list-disc pl-5 space-y-1">
-          <li><strong>Email:</strong> <a href="mailto:hello@kiddiequick.in" className="text-accent underline font-semibold">hello@kiddiequick.in</a></li>
-          <li><strong>Phone / WhatsApp:</strong> <a href="tel:+918824700161" className="text-accent underline font-semibold">+91 (882) 470-0161</a></li>
+          <li><strong>Email:</strong> <a href={`mailto:${email}`} className="text-accent underline font-semibold">{email}</a></li>
+          <li><strong>Phone / WhatsApp:</strong> <a href={`tel:${cleanPhone}`} className="text-accent underline font-semibold">{phone}</a></li>
           <li><strong>Contact Form:</strong> Available 24/7 on our <Link href="/contact" className="text-accent underline font-semibold">Contact Page</Link></li>
         </ul>
       </div>
     ),
   },
-];
+  ];
+}
 
 const CATEGORIES = [
   { id: "all", label: "All Questions", icon: HelpCircle },
@@ -232,12 +244,15 @@ const CATEGORIES = [
 ] as const;
 
 export function FaqContent() {
+  const { settings } = useSiteSettings();
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [expandedIndex, setExpandedIndex] = useState<number | null>(0); // First item open by default
 
+  const faqData = useMemo(() => getFaqData(settings), [settings]);
+
   const filteredFaqs = useMemo(() => {
-    return FAQ_DATA.filter((item) => {
+    return faqData.filter((item) => {
       const matchesCategory =
         selectedCategory === "all" || item.category === selectedCategory;
       const matchesSearch =
@@ -245,7 +260,7 @@ export function FaqContent() {
         item.question.toLowerCase().includes(searchQuery.toLowerCase().trim());
       return matchesCategory && matchesSearch;
     });
-  }, [selectedCategory, searchQuery]);
+  }, [faqData, selectedCategory, searchQuery]);
 
   const toggleExpand = (idx: number) => {
     setExpandedIndex((prev) => (prev === idx ? null : idx));
@@ -382,7 +397,7 @@ export function FaqContent() {
               Still Have Questions?
             </h3>
             <p className="mt-2 max-w-lg text-xs leading-relaxed text-muted-foreground">
-              Can&rsquo;t find what you&rsquo;re looking for? Our dedicated team in Jaipur is happy to assist with sizing, custom requirements, or order updates.
+              Can&rsquo;t find what you&rsquo;re looking for? Our dedicated team in {settings.city || "Jaipur"} is happy to assist with sizing, custom requirements, or order updates.
             </p>
           </div>
 
@@ -394,13 +409,15 @@ export function FaqContent() {
               <Mail size={15} />
               <span>Contact Support</span>
             </Link>
-            <a
-              href="tel:+918824700161"
-              className="inline-flex items-center gap-2 rounded-xl border border-border bg-card px-5 py-3 text-xs font-semibold text-foreground transition hover:border-accent hover:text-accent"
-            >
-              <Phone size={15} />
-              <span>+91 (882) 470-0161</span>
-            </a>
+            {settings.support_phone && (
+              <a
+                href={`tel:${settings.support_phone.replace(/[^0-9+]/g, "")}`}
+                className="inline-flex items-center gap-2 rounded-xl border border-border bg-card px-5 py-3 text-xs font-semibold text-foreground transition hover:border-accent hover:text-accent"
+              >
+                <Phone size={15} />
+                <span>{settings.support_phone}</span>
+              </a>
+            )}
           </div>
         </div>
       </div>

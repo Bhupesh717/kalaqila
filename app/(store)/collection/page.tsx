@@ -10,6 +10,7 @@ import {
   useCollectionCatalog,
   type CollectionSort,
 } from "@/src/lib/hooks/use-collection-catalog";
+import { useSiteSettings } from "@/components/providers/site-settings-provider";
 
 function CollectionCatalog() {
   const {
@@ -140,12 +141,13 @@ function CollectionCatalog() {
 }
 
 export default function CollectionPage() {
+  const { settings } = useSiteSettings();
   return (
     <main className="min-h-screen bg-background text-foreground">
       <SiteHeader />
       <PageIntro
         eyebrow="Curated Catalog"
-        title="KiddieQuick Collection"
+        title={`${settings.brand_name || "KiddieQuick"} Collection`}
         copy="Discover our signature range of smart apparel for Kids, Men, and Women, crafted with bio-washed, skin-friendly fabrics."
       />
       <Suspense
