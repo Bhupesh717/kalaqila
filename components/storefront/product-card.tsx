@@ -3,12 +3,10 @@
 import Link from "next/link";
 import { Heart, ShoppingBag } from "lucide-react";
 import { formatPrice, type StoreProduct } from "@/src/lib/store/catalog";
-import { BlogCoverImage } from "@/components/storefront/blog-cover-image";
 import { useCart } from "@/components/storefront/cart-provider";
+import { ProductCardMedia } from "@/components/storefront/product-card-media";
 
-export function ProductCard({ product }: { product: StoreProduct }) {
-  const { addItem, openCart, isWishlisted, toggleWishlist } = useCart();
-  const liked = isWishlisted(product.id);
+function getCardPricing(product: StoreProduct) {
   const discountPercent =
     product.compareAtPrice && product.compareAtPrice > product.price
       ? Math.round(
@@ -16,61 +14,58 @@ export function ProductCard({ product }: { product: StoreProduct }) {
             100,
         )
       : null;
-  const outOfStock = product.stock <= 0;
-
-  const gallery = Array.from(
-    new Set([product.image, ...(product.images ?? [])].filter(Boolean)),
-  );
-  const primaryImage = gallery[0] ?? product.image;
-  const hoverImage = gallery[1] ?? null;
-
-  const firstVariant = product.variants?.[0];
   const variantPrices =
     product.variants?.map((v) => v.price).filter(Boolean) ?? [];
   const minPrice =
     variantPrices.length > 0 ? Math.min(...variantPrices) : product.price;
   const maxPrice =
     variantPrices.length > 0 ? Math.max(...variantPrices) : product.price;
-  const hasPriceRange = minPrice !== maxPrice;
+
+  return {
+    discountPercent,
+    minPrice,
+    hasPriceRange: minPrice !== maxPrice,
+  };
+}
+
+export function ProductCard({ product }: { product: StoreProduct }) {
+  const { addItem, openCart, isWishlisted, toggleWishlist } = useCart();
+  const liked = isWishlisted(product.id);
+  const outOfStock = product.stock <= 0;
+  const { discountPercent, minPrice, hasPriceRange } = getCardPricing(product);
+
+  const gallery = Array.from(
+    new Set([product.image, ...(product.images ?? [])].filter(Boolean)),
+  );
+  const primaryImage = gallery[0] ?? product.image;
+  const hoverImage = gallery[1] ?? null;
+  const firstVariant = product.variants?.[0];
+
+  function handleQuickAdd() {
+    if (firstVariant) {
+      addItem(product.id, 1, {
+        size: firstVariant.size,
+        color: firstVariant.color,
+        sku: firstVariant.sku,
+        variantId: firstVariant.id,
+        price: firstVariant.price,
+        stock: firstVariant.stock,
+      });
+    } else {
+      addItem(product.id, 1);
+    }
+    openCart();
+  }
 
   return (
     <article className="group min-w-0">
       <div className="relative aspect-[3/4] overflow-hidden bg-secondary">
-        <Link
-          href={`/products/${product.slug}`}
-          aria-label={`View ${product.name}`}
-          className={`relative block size-full ${
-            hoverImage ? "[perspective:1200px]" : ""
-          }`}
-        >
-          {hoverImage ? (
-            <div className="relative size-full [transform-style:preserve-3d] transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:[transform:rotateY(180deg)] motion-reduce:transition-none">
-              <div className="absolute inset-0 overflow-hidden [backface-visibility:hidden]">
-                <BlogCoverImage
-                  src={primaryImage}
-                  alt={product.name}
-                  sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
-                  className="object-cover"
-                />
-              </div>
-              <div className="absolute inset-0 overflow-hidden [backface-visibility:hidden] [transform:rotateY(180deg)]">
-                <BlogCoverImage
-                  src={hoverImage}
-                  alt={`${product.name} alternate view`}
-                  sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
-                  className="object-cover"
-                />
-              </div>
-            </div>
-          ) : (
-            <BlogCoverImage
-              src={primaryImage}
-              alt={product.name}
-              sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
-              className="object-cover transition duration-500 group-hover:scale-[1.035]"
-            />
-          )}
-        </Link>
+        <ProductCardMedia
+          slug={product.slug}
+          name={product.name}
+          primaryImage={primaryImage}
+          hoverImage={hoverImage}
+        />
 
         <div className="pointer-events-none absolute left-3 top-3 z-10 flex flex-col items-start gap-1">
           <span className="bg-popover/95 px-2 py-1 text-[9px] uppercase tracking-[0.15em] text-foreground">
@@ -98,21 +93,7 @@ export function ProductCard({ product }: { product: StoreProduct }) {
         <button
           type="button"
           disabled={outOfStock}
-          onClick={() => {
-            if (firstVariant) {
-              addItem(product.id, 1, {
-                size: firstVariant.size,
-                color: firstVariant.color,
-                sku: firstVariant.sku,
-                variantId: firstVariant.id,
-                price: firstVariant.price,
-                stock: firstVariant.stock,
-              });
-            } else {
-              addItem(product.id, 1);
-            }
-            openCart();
-          }}
+          onClick={handleQuickAdd}
           className="absolute inset-x-0 bottom-0 z-10 flex translate-y-0 items-center justify-center gap-2 bg-accent/95 py-3 text-[10px] font-semibold uppercase tracking-[0.18em] text-white transition hover:bg-accent disabled:cursor-not-allowed disabled:bg-muted-foreground md:translate-y-full md:group-hover:translate-y-0 md:focus-visible:translate-y-0"
         >
           <ShoppingBag size={14} />

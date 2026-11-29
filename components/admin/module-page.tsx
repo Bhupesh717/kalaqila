@@ -1,11 +1,13 @@
 "use client";
 
 import { useEffect, useMemo, useState, type FormEvent } from "react";
-import { Plus, Search, X } from "lucide-react";
+import { Plus, Search } from "lucide-react";
+import { TablePagination } from "@/components/admin/table-pagination";
+import { useTablePagination } from "@/components/admin/use-table-pagination";
 import {
-  TablePagination,
-  useTablePagination,
-} from "@/components/admin/table-pagination";
+  ModuleCreateDialog,
+  ModuleDetailDialog,
+} from "@/components/admin/module-dialogs";
 
 export type ModuleField = {
   key?: string;
@@ -26,12 +28,7 @@ type ModulePageProps = {
   onCreate?: (values: Record<string, string>) => Promise<void> | void;
 };
 
-const positiveStatuses = new Set([
-  "active",
-  "published",
-  "delivered",
-  "growing",
-]);
+const positiveStatuses = new Set(["active", "published", "delivered", "growing"]);
 const warningStatuses = new Set(["processing", "shipped", "draft"]);
 const mutedStatuses = new Set(["expired", "disabled"]);
 
@@ -94,10 +91,7 @@ export function ModulePage({
 
   function openCreateDialog() {
     setFormError("");
-    const defaults = columns.map(
-      (_, index) => createFields?.[index]?.defaultValue ?? "",
-    );
-    setFormValues(defaults);
+    setFormValues(columns.map((_, index) => createFields?.[index]?.defaultValue ?? ""));
     setCreating(true);
   }
 
@@ -121,8 +115,7 @@ export function ModulePage({
         setSaving(false);
       }
     } else {
-      const nextRow = columns.map((_, index) => formValues[index]?.trim() || "—");
-      setRows([nextRow, ...rows]);
+      setRows([columns.map((_, index) => formValues[index]?.trim() || "—"), ...rows]);
       setCreating(false);
     }
   }
@@ -167,7 +160,9 @@ export function ModulePage({
             />
           </label>
           <span className="text-xs text-muted-foreground">
-            {loading ? "Loading..." : `${filteredRows.length} ${filteredRows.length === 1 ? "record" : "records"}`}
+            {loading
+              ? "Loading..."
+              : `${filteredRows.length} ${filteredRows.length === 1 ? "record" : "records"}`}
           </span>
         </div>
 
@@ -199,19 +194,13 @@ export function ModulePage({
                   {row.map((cell, cellIndex) => {
                     const colKey = columns[cellIndex] ?? `col-${cellIndex}`;
                     const badgeClass =
-                      cellIndex === row.length - 1
-                        ? getStatusBadgeClass(cell)
-                        : null;
+                      cellIndex === row.length - 1 ? getStatusBadgeClass(cell) : null;
                     return (
                       <td
                         key={colKey}
                         className={`px-5 py-4 ${cellIndex === 0 ? "font-medium text-primary" : ""}`}
                       >
-                        {badgeClass ? (
-                          <span className={badgeClass}>{cell}</span>
-                        ) : (
-                          cell
-                        )}
+                        {badgeClass ? <span className={badgeClass}>{cell}</span> : cell}
                       </td>
                     );
                   })}
@@ -220,16 +209,16 @@ export function ModulePage({
             </tbody>
           </table>
         </div>
+
         {loading && (
-          <p className="p-8 text-center text-sm text-muted-foreground">
-            Loading records...
-          </p>
+          <p className="p-8 text-center text-sm text-muted-foreground">Loading records...</p>
         )}
         {!loading && !filteredRows.length && (
           <p className="p-8 text-center text-sm text-muted-foreground">
             {search ? `No records match "${search}".` : "No records found."}
           </p>
         )}
+
         <TablePagination
           page={pagination.page}
           pageSize={pagination.pageSize}
@@ -244,147 +233,27 @@ export function ModulePage({
       </div>
 
       {selectedRow && (
-        <div
-          role="presentation"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-5"
-          onMouseDown={(event) => {
-            if (event.target === event.currentTarget) setSelectedRow(null);
-          }}
-        >
-          <dialog
-            open
-            aria-modal="true"
-            aria-labelledby="module-detail-title"
-            className="m-0 w-full max-w-md border-0 bg-popover p-6 shadow-xl"
-          >
-            <div className="flex items-start justify-between gap-3">
-              <div>
-                <p className="text-[10px] uppercase tracking-[0.2em] text-accent">
-                  {title}
-                </p>
-                <h2
-                  id="module-detail-title"
-                  className="mt-1 font-serif text-2xl text-primary"
-                >
-                  {selectedRow[0]}
-                </h2>
-              </div>
-              <button
-                type="button"
-                onClick={() => setSelectedRow(null)}
-                aria-label="Close record details"
-                className="p-1.5"
-              >
-                <X size={18} />
-              </button>
-            </div>
-            <dl className="mt-5 divide-y divide-border border-y border-border">
-              {columns.map((column, index) => (
-                <div
-                  key={column}
-                  className="flex justify-between gap-4 py-3 text-sm"
-                >
-                  <dt className="text-muted-foreground">{column}</dt>
-                  <dd className="text-right font-medium text-primary">
-                    {selectedRow[index] ?? "—"}
-                  </dd>
-                </div>
-              ))}
-            </dl>
-            <div className="mt-5 flex justify-end">
-              <button
-                type="button"
-                onClick={() => setSelectedRow(null)}
-                className="bg-primary px-5 py-2.5 text-[10px] uppercase tracking-wider text-white"
-              >
-                Done
-              </button>
-            </div>
-          </dialog>
-        </div>
+        <ModuleDetailDialog
+          title={title}
+          columns={columns}
+          selectedRow={selectedRow}
+          onClose={() => setSelectedRow(null)}
+        />
       )}
 
       {creating && (
-        <div
-          role="presentation"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-5"
-          onMouseDown={(event) => {
-            if (event.target === event.currentTarget) setCreating(false);
-          }}
-        >
-          <dialog
-            open
-            aria-modal="true"
-            aria-labelledby="module-create-title"
-            className="m-0 w-full max-w-md border-0 bg-popover p-6 shadow-xl"
-          >
-            <div className="flex items-start justify-between gap-3">
-              <div>
-                <p className="text-[10px] uppercase tracking-[0.2em] text-accent">
-                  {title}
-                </p>
-                <h2
-                  id="module-create-title"
-                  className="mt-1 font-serif text-2xl text-primary"
-                >
-                  {action}
-                </h2>
-              </div>
-              <button
-                type="button"
-                onClick={() => setCreating(false)}
-                aria-label="Close form"
-                className="p-1.5"
-              >
-                <X size={18} />
-              </button>
-            </div>
-            {formError && (
-              <div className="mt-3 border border-accent/30 bg-accent/10 p-2.5 text-xs text-accent">
-                {formError}
-              </div>
-            )}
-            <form
-              onSubmit={handleCreateSubmit}
-              className="mt-5 flex flex-col gap-4"
-            >
-              {columns.map((column, index) => (
-                <label key={column} className="text-xs">
-                  {createFields?.[index]?.label ?? column}
-                  <input
-                    required
-                    value={formValues[index] ?? ""}
-                    onChange={(event) =>
-                      setFormValues((current) =>
-                        current.map((val, i) =>
-                          i === index ? event.target.value : val,
-                        ),
-                      )
-                    }
-                    placeholder={createFields?.[index]?.placeholder ?? column}
-                    className="mt-1.5 w-full border border-input bg-white px-3 py-2.5 text-sm outline-none focus:border-accent"
-                  />
-                </label>
-              ))}
-              <div className="mt-2 flex justify-end gap-3">
-                <button
-                  type="button"
-                  onClick={() => setCreating(false)}
-                  className="border border-input px-4 py-2.5 text-[10px] uppercase tracking-wider"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={saving}
-                  className="bg-accent px-5 py-2.5 text-[10px] font-semibold uppercase tracking-wider text-white disabled:opacity-50"
-                >
-                  {saving ? "Saving..." : "Save changes"}
-                </button>
-              </div>
-            </form>
-          </dialog>
-        </div>
+        <ModuleCreateDialog
+          title={title}
+          action={action}
+          columns={columns}
+          createFields={createFields}
+          formValues={formValues}
+          formError={formError}
+          saving={saving}
+          onFormValuesChange={setFormValues}
+          onClose={() => setCreating(false)}
+          onSubmit={handleCreateSubmit}
+        />
       )}
     </section>
   );

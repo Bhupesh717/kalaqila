@@ -1,0 +1,102 @@
+"use client";
+
+import Link from "next/link";
+import { Check } from "lucide-react";
+import { formatPrice } from "@/src/lib/store/catalog";
+import type { CartItem } from "@/components/storefront/cart-provider";
+
+export type CompletedOrder = {
+  reference: string;
+  customerName: string;
+  city: string;
+  stateName: string;
+  pinCode: string;
+  paymentMethod: string;
+  items: CartItem[];
+  subtotal: number;
+  discount: number;
+  shipping: number;
+  total: number;
+};
+
+export function CheckoutSuccessCard({
+  completedOrder,
+}: {
+  completedOrder: CompletedOrder;
+}) {
+  return (
+    <section className="mx-auto max-w-3xl border border-border bg-white p-7 sm:p-10">
+      <div className="text-center">
+        <span className="mx-auto flex size-14 items-center justify-center rounded-full bg-success/10 text-success">
+          <Check />
+        </span>
+        <p className="mt-4 text-[10px] font-semibold uppercase tracking-[0.22em] text-accent">
+          Order reference {completedOrder.reference}
+        </p>
+        <h2 className="mt-2 font-serif text-3xl">
+          Thank you, {completedOrder.customerName}
+        </h2>
+        <p className="mt-2 text-sm text-muted-foreground">
+          Order confirmed for {completedOrder.city}, {completedOrder.stateName}{" "}
+          – {completedOrder.pinCode} ({completedOrder.paymentMethod}). Payment
+          verified successfully.
+        </p>
+      </div>
+
+      <div className="mt-8 border-t border-border pt-6">
+        <h3 className="text-[10px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">
+          Order Summary
+        </h3>
+        <div className="mt-4 space-y-3">
+          {completedOrder.items.map(({ lineKey, product, quantity }) => (
+            <div
+              key={lineKey}
+              className="flex items-center justify-between text-sm"
+            >
+              <span>
+                {product.name}{" "}
+                <span className="text-xs text-muted-foreground">
+                  (Qty {quantity})
+                </span>
+              </span>
+              <span>{formatPrice(product.price * quantity)}</span>
+            </div>
+          ))}
+        </div>
+        <div className="mt-4 space-y-2 border-t border-border pt-4 text-xs text-muted-foreground">
+          <div className="flex justify-between">
+            <span>Subtotal</span>
+            <span>{formatPrice(completedOrder.subtotal)}</span>
+          </div>
+          {completedOrder.discount > 0 && (
+            <div className="flex justify-between text-success">
+              <span>Promo savings</span>
+              <span>−{formatPrice(completedOrder.discount)}</span>
+            </div>
+          )}
+          <div className="flex justify-between">
+            <span>Shipping</span>
+            <span>
+              {completedOrder.shipping === 0
+                ? "Free"
+                : formatPrice(completedOrder.shipping)}
+            </span>
+          </div>
+          <div className="flex justify-between border-t border-border pt-2 text-sm font-semibold text-foreground">
+            <span>Total</span>
+            <span>{formatPrice(completedOrder.total)}</span>
+          </div>
+        </div>
+      </div>
+
+      <div className="mt-8 text-center">
+        <Link
+          href="/collection"
+          className="inline-block bg-primary px-6 py-3 text-[10px] uppercase tracking-[0.18em] text-white transition hover:bg-primary/90"
+        >
+          Continue shopping
+        </Link>
+      </div>
+    </section>
+  );
+}

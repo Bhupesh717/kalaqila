@@ -10,41 +10,12 @@ import {
   AlertTriangle,
   Clock,
 } from "lucide-react";
-import { getAuthHeaders, getAdminUser } from "@/src/lib/api/auth-token";
+import { getAdminUser } from "@/src/lib/api/auth-token";
+import {
+  dashboardApiService,
+  type DashboardData,
+} from "@/src/lib/api/services/dashboard-service";
 import { formatPrice } from "@/src/lib/store/catalog";
-
-type DashboardData = {
-  stats: {
-    grossSales?: number;
-    formattedGrossSales?: string;
-    grossSalesGrowth?: string;
-    totalOrders?: number;
-    ordersCount?: number;
-    ordersGrowth?: string;
-    totalCustomers?: number;
-    customersCount?: number;
-    customersGrowth?: string;
-    lowStockCount?: number;
-  };
-  salesSeries: Array<{ label: string; amount: string; pct: number }>;
-  recentOrders: Array<{
-    id: string;
-    reference: string;
-    customerName?: string;
-    customerEmail?: string;
-    total: number;
-    orderStatus?: string;
-    formattedDate?: string;
-    paymentMethod?: string;
-  }>;
-  lowStockProducts: Array<{
-    id: string;
-    name: string;
-    category: string;
-    price: number;
-    stock: number;
-  }>;
-};
 
 const initialEmptyData: DashboardData = {
   stats: {
@@ -102,15 +73,11 @@ export default function AdminPage() {
       }
     });
 
-    fetch("/api/admin/dashboard", {
-      headers: getAuthHeaders(false),
-      cache: "no-store",
-    })
-      .then((res) => (res.ok ? res.json().catch(() => null) : null))
-      .then((payload) => {
-        if (!active) return;
-        if (payload?.success && payload?.data) {
-          setData(payload.data);
+    dashboardApiService
+      .getOverview()
+      .then((overview) => {
+        if (active && overview) {
+          setData(overview);
         }
       })
       .catch((err) => {

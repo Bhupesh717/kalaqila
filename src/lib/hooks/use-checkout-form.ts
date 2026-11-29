@@ -1,0 +1,476 @@
+import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import {
+  FREE_SHIPPING_THRESHOLD,
+  STANDARD_SHIPPING_FEE,
+  computePromoDiscount,
+  type PromoCodeRule,
+} from "@/src/lib/store/catalog";
+import {
+  checkoutFormSchema,
+  type CheckoutFieldErrors,
+  type CheckoutFieldName,
+} from "@/src/lib/store/checkout-validation";
+import { useCart, type CartItem } from "@/components/storefront/cart-provider";
+import {
+  paymentApiService,
+  type CheckoutInitiationResponse,
+  type PaymentOrderSummary,
+} from "@/src/lib/api/services/payment-service";
+import { getCustomerToken, getCustomerUser } from "@/src/lib/api/customer-auth";
+import {
+  storefrontApiService,
+  type IndianStateOption,
+} from "@/src/lib/api/services/storefront-service";
+import { accountApiService } from "@/src/lib/api/services/account-service";
+import {
+  CheckoutApiError,
+  createCheckoutOrder,
+  fetchIndiaCitiesByState,
+  lookupCheckoutPincode,
+  validateCheckoutCoupon,
+} from "@/src/lib/api/services/checkout-service";
+import type { CompletedOrder } from "@/components/storefront/checkout/checkout-success-card";
+
+export type PendingCheckoutPayment = {
+  upiIntentUrl: string;
+  custRefNum: string;
+  orderReference: string;
+  amount: number;
+  orderPayload: PaymentOrderSummary;
+};
+
+export function useCheckoutForm(isBuyNow: boolean) {
+  const { items, selectedTotal, clearSelectedItems } = useCart();
+  const [buyNowItem, setBuyNowItem] = useState<CartItem | null>(null);
+
+  useEffect(() => {
+    if (!isBuyNow) return;
+    try {
+      const stored = window.sessionStorage.getItem("kiddiequick_buynow_item");
+      if (!stored) return;
+      const parsed = JSON.parse(stored) as CartItem;
+      if (parsed?.product) setBuyNowItem(parsed);
+    } catch {
+      // ignore storage errors
+    }
+  }, [isBuyNow]);
+
+  const activeItems: CartItem[] = useMemo(
+    () => (isBuyNow && buyNowItem ? [buyNowItem] : items.filter((i) => i.selected)),
+    [isBuyNow, buyNowItem, items],
+  );
+
+  const activeSubtotal: number = useMemo(() => {
+    if (isBuyNow && buyNowItem) {
+      return (buyNowItem.unitPrice || buyNowItem.product.price) * buyNowItem.quantity;
+    }
+    return selectedTotal;
+  }, [isBuyNow, buyNowItem, selectedTotal]);
+
+  const [fullName, setFullName] = useState("");
+  const [email, setEmail] = useState("");
+  const [address, setAddress] = useState("");
+  const [stateCode, setStateCode] = useState("");
+  const stateNameRef = useRef("");
+  const [city, setCity] = useState("");
+  const [pinCode, setPinCode] = useState("");
+  const [phone, setPhone] = useState("");
+
+  const [states, setStates] = useState<IndianStateOption[]>([]);
+  const [cities, setCities] = useState<string[]>([]);
+  const [loadingCities, setLoadingCities] = useState(false);
+
+  const [lookingUpPin, setLookingUpPin] = useState(false);
+  const [pinVerifiedInfo, setPinVerifiedInfo] = useState("");
+  const [pinLookupError, setPinLookupError] = useState("");
+  const [serverOrderError, setServerOrderError] = useState("");
+  const [submittingOrder, setSubmittingOrder] = useState(false);
+  const [validatingPromo, setValidatingPromo] = useState(false);
+  const [fieldErrors, setFieldErrors] = useState<CheckoutFieldErrors>({});
+
+  const [promoInput, setPromoInput] = useState("");
+  const [appliedPromo, setAppliedPromo] = useState<PromoCodeRule | null>(null);
+  const [promoFeedback, setPromoFeedback] = useState<{
+    ok: boolean;
+    message: string;
+  } | null>(null);
+
+  const [completedOrder, setCompletedOrder] = useState<CompletedOrder | null>(null);
+  const unpaidOrderIdRef = useRef<string | null>(null);
+  const [pendingPayment, setPendingPayment] =
+    useState<PendingCheckoutPayment | null>(null);
+  const pinLookupAbortRef = useRef<AbortController | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    storefrontApiService
+      .getIndianStates()
+      .then((list) => {
+        if (!cancelled && list.length > 0) setStates(list);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  useEffect(() => () => pinLookupAbortRef.current?.abort(), []);
+
+  async function verifyPinCode(nextPin: string) {
+    pinLookupAbortRef.current?.abort();
+
+    if (nextPin.length !== 6) {
+      setPinVerifiedInfo("");
+      setPinLookupError("");
+      setLookingUpPin(false);
+      return;
+    }
+
+    if (!/^[1-9][0-9]{5}$/.test(nextPin)) {
+      setPinVerifiedInfo("");
+      setPinLookupError("PIN code must be 6 digits and cannot start with 0.");
+      setLookingUpPin(false);
+      return;
+    }
+
+    const controller = new AbortController();
+    pinLookupAbortRef.current = controller;
+    setLookingUpPin(true);
+    setPinLookupError("");
+    setPinVerifiedInfo("");
+
+    try {
+      const matched = await lookupCheckoutPincode(nextPin, controller.signal);
+      if (controller.signal.aborted) return;
+
+      if (matched.stateCode) {
+        setStateCode(matched.stateCode);
+        stateNameRef.current = matched.stateName;
+      }
+      if (matched.cities?.length > 0) setCities(matched.cities);
+      if (matched.city) setCity(matched.city);
+      setPinVerifiedInfo(
+        matched.office
+          ? `${matched.office}, ${matched.stateName}`
+          : `${matched.city}, ${matched.stateName}`,
+      );
+      setFieldErrors((prev) => ({
+        ...prev,
+        pinCode: undefined,
+        stateCode: undefined,
+        stateName: undefined,
+        city: undefined,
+      }));
+    } catch (error) {
+      if (controller.signal.aborted) return;
+      setPinVerifiedInfo("");
+      setPinLookupError(
+        error instanceof Error ? error.message : "Could not verify PIN code.",
+      );
+    } finally {
+      if (!controller.signal.aborted) setLookingUpPin(false);
+    }
+  }
+
+  // Auto-prefill details for signed-in customers
+  useEffect(() => {
+    let active = true;
+    const user = getCustomerUser();
+    if (!user) return;
+
+    const applyUserBasics = () => {
+      if (user.name) setFullName((prev) => prev || user.name);
+      if (user.email) setEmail((prev) => prev || user.email);
+      if (user.phone) setPhone((prev) => prev || user.phone || "");
+    };
+
+    if (!getCustomerToken()) {
+      Promise.resolve().then(() => {
+        if (active) applyUserBasics();
+      });
+      return () => {
+        active = false;
+      };
+    }
+
+    accountApiService
+      .getAddresses()
+      .then((addrs) => {
+        if (!active) return;
+        applyUserBasics();
+        const defaultAddr = addrs.find((a) => a.isDefault) || addrs[0];
+        if (!defaultAddr) return;
+        if (defaultAddr.addressLine) setAddress((prev) => prev || defaultAddr.addressLine || "");
+        if (defaultAddr.city) setCity((prev) => prev || defaultAddr.city || "");
+        if (defaultAddr.stateName && !stateNameRef.current) {
+          stateNameRef.current = defaultAddr.stateName;
+        }
+        if (defaultAddr.stateCode) setStateCode((prev) => prev || defaultAddr.stateCode || "");
+        if (defaultAddr.phone) setPhone((prev) => prev || defaultAddr.phone || "");
+        if (defaultAddr.pincode) {
+          setPinCode((prev) => prev || defaultAddr.pincode || "");
+          if (/^[1-9][0-9]{5}$/.test(defaultAddr.pincode)) {
+            void verifyPinCode(defaultAddr.pincode);
+          }
+        }
+      })
+      .catch(() => {});
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  async function handleStateChange(nextCode: string) {
+    const selectedState = states.find((item) => item.code === nextCode);
+    setStateCode(nextCode);
+    stateNameRef.current = selectedState?.name ?? "";
+    setCity("");
+    setCities([]);
+    setFieldErrors((prev) => ({
+      ...prev,
+      stateCode: undefined,
+      stateName: undefined,
+      city: undefined,
+    }));
+    if (!nextCode) return;
+
+    setLoadingCities(true);
+    try {
+      setCities(await fetchIndiaCitiesByState(nextCode));
+    } catch {
+      // Ignore network errors cleanly
+    } finally {
+      setLoadingCities(false);
+    }
+  }
+
+  function validateSingleField(name: CheckoutFieldName, overrideValue?: string) {
+    const candidate = {
+      fullName,
+      email,
+      address,
+      stateCode,
+      stateName: stateNameRef.current,
+      city,
+      pinCode,
+      phone,
+      ...(overrideValue !== undefined ? { [name]: overrideValue } : {}),
+    };
+    const parsed = checkoutFormSchema.safeParse(candidate);
+    if (parsed.success) {
+      setFieldErrors((prev) => ({ ...prev, [name]: undefined }));
+      return;
+    }
+    const matchingIssue = parsed.error.issues.find((issue) => issue.path[0] === name);
+    setFieldErrors((prev) => ({ ...prev, [name]: matchingIssue?.message }));
+  }
+
+  const discount = computePromoDiscount(activeSubtotal, appliedPromo);
+  const discountedSubtotal = Math.max(0, activeSubtotal - discount);
+  const shippingFee =
+    activeSubtotal === 0 || discountedSubtotal >= FREE_SHIPPING_THRESHOLD
+      ? 0
+      : STANDARD_SHIPPING_FEE;
+  const grandTotal = discountedSubtotal + shippingFee;
+
+  async function applyPromoCode() {
+    const normalized = promoInput.trim().toUpperCase();
+    if (!normalized) {
+      setAppliedPromo(null);
+      setPromoFeedback(null);
+      return;
+    }
+    setValidatingPromo(true);
+    setPromoFeedback(null);
+    try {
+      const result = await validateCheckoutCoupon(normalized, activeSubtotal);
+      if (!result.ok || !result.coupon) {
+        setAppliedPromo(null);
+        setPromoFeedback({ ok: false, message: result.message });
+        return;
+      }
+      setAppliedPromo({
+        code: result.coupon.code,
+        type: result.coupon.discountType === "fixed" ? "fixed" : "percentage",
+        value: result.coupon.discountValue,
+        label: result.coupon.label || `${result.coupon.discountValue}% off offer`,
+        active: true,
+      });
+      setPromoFeedback({ ok: true, message: result.message });
+    } catch {
+      setPromoFeedback({
+        ok: false,
+        message: "Unable to validate coupon with server right now.",
+      });
+    } finally {
+      setValidatingPromo(false);
+    }
+  }
+
+  function handlePaymentConfirmed(order: PaymentOrderSummary) {
+    setPendingPayment(null);
+    unpaidOrderIdRef.current = null;
+    setCompletedOrder({
+      reference: order.reference || `KQ-${order.id}`,
+      customerName: order.customerName,
+      city: order.city,
+      stateName: order.stateName,
+      pinCode: order.pinCode,
+      paymentMethod: order.paymentMethod || "UPI / QR",
+      items: activeItems,
+      subtotal: order.subtotal,
+      discount: order.discount,
+      shipping: order.shipping,
+      total: order.total,
+    });
+    if (isBuyNow) {
+      try {
+        window.sessionStorage.removeItem("kiddiequick_buynow_item");
+      } catch {
+        // ignore
+      }
+    } else {
+      clearSelectedItems();
+    }
+  }
+
+  async function submitOrder(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!activeItems.length) return;
+    setServerOrderError("");
+
+    const parsed = checkoutFormSchema.safeParse({
+      fullName,
+      email,
+      address,
+      stateCode,
+      stateName: stateNameRef.current,
+      city,
+      pinCode,
+      phone,
+    });
+
+    const nextErrors: CheckoutFieldErrors = {};
+    if (!parsed.success) {
+      for (const issue of parsed.error.issues) {
+        const key = issue.path[0] as CheckoutFieldName | undefined;
+        if (key && !nextErrors[key]) nextErrors[key] = issue.message;
+      }
+    }
+    if (pinLookupError) nextErrors.pinCode = pinLookupError;
+
+    if (Object.keys(nextErrors).length > 0 || !parsed.success) {
+      setFieldErrors(nextErrors);
+      event.currentTarget.querySelector<HTMLElement>("[aria-invalid='true']")?.focus();
+      return;
+    }
+
+    if (!pinVerifiedInfo) {
+      setLookingUpPin(true);
+      try {
+        await lookupCheckoutPincode(parsed.data.pinCode);
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : "Unable to verify PIN code right now.";
+        setPinLookupError(msg);
+        setFieldErrors((prev) => ({ ...prev, pinCode: msg }));
+        return;
+      } finally {
+        setLookingUpPin(false);
+      }
+    }
+
+    setSubmittingOrder(true);
+    try {
+      const initData: CheckoutInitiationResponse = unpaidOrderIdRef.current
+        ? await paymentApiService.retryOrderPayment(unpaidOrderIdRef.current)
+        : await createCheckoutOrder({
+            ...parsed.data,
+            paymentMethod: "UPI / QR",
+            promoCode: appliedPromo?.code,
+            items: activeItems.map((item) => ({
+              id: item.product.id,
+              name: item.product.name,
+              price: item.unitPrice ?? item.product.price,
+              quantity: item.quantity,
+              size: item.size,
+              color: item.color || "Standard",
+              sku: item.sku,
+              variant_id: item.variantId,
+              image: item.product.image,
+            })),
+          });
+
+      const order = initData.order;
+      unpaidOrderIdRef.current = order.id;
+
+      if (initData.upiIntentUrl) {
+        setPendingPayment({
+          upiIntentUrl: initData.upiIntentUrl,
+          custRefNum: initData.custRefNum || initData.order_no,
+          orderReference: order.reference || `#KQ-${order.id}`,
+          amount: order.total,
+          orderPayload: order,
+        });
+      } else {
+        handlePaymentConfirmed(order);
+      }
+    } catch (err) {
+      if (err instanceof CheckoutApiError && err.fieldErrors) {
+        setFieldErrors((prev) => ({ ...prev, ...err.fieldErrors }));
+      }
+      setServerOrderError(
+        err instanceof Error
+          ? err.message
+          : "Unable to initiate payment. Please try again.",
+      );
+    } finally {
+      setSubmittingOrder(false);
+    }
+  }
+
+  return {
+    activeItems,
+    activeSubtotal,
+    fullName,
+    setFullName,
+    email,
+    setEmail,
+    address,
+    setAddress,
+    stateCode,
+    city,
+    setCity,
+    pinCode,
+    setPinCode,
+    phone,
+    setPhone,
+    states,
+    cities,
+    loadingCities,
+    lookingUpPin,
+    pinVerifiedInfo,
+    pinLookupError,
+    serverOrderError,
+    setServerOrderError,
+    submittingOrder,
+    validatingPromo,
+    fieldErrors,
+    promoInput,
+    setPromoInput,
+    appliedPromo,
+    promoFeedback,
+    discount,
+    shippingFee,
+    grandTotal,
+    completedOrder,
+    pendingPayment,
+    setPendingPayment,
+    verifyPinCode,
+    handleStateChange,
+    validateSingleField,
+    applyPromoCode,
+    handlePaymentConfirmed,
+    submitOrder,
+  };
+}

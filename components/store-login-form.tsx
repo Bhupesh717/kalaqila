@@ -1,11 +1,16 @@
 "use client";
 
-import { useState, useEffect, type FormEvent } from "react";
+import { useState, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, Check, Loader2, Mail, ShieldCheck } from "lucide-react";
+import { ArrowLeft, Check, Mail } from "lucide-react";
 import { setCustomerToken, setCustomerUser } from "@/src/lib/api/customer-auth";
+import {
+  StoreLoginBrandPanel,
+  StoreLoginEmailStep,
+  StoreLoginVerifyStep,
+} from "@/components/storefront/store-login-views";
 
 export function StoreLoginForm() {
   const router = useRouter();
@@ -117,43 +122,7 @@ export function StoreLoginForm() {
 
   return (
     <main className="grid min-h-screen bg-background text-foreground lg:grid-cols-[1.05fr_.95fr]">
-      <section className="relative hidden min-h-screen flex-col justify-between overflow-hidden bg-primary p-12 text-primary-foreground lg:flex">
-        <Link
-          href="/"
-          className="inline-flex items-center gap-3 rounded-md bg-background px-4 py-2.5 shadow-sm"
-          aria-label="KiddieQuick home"
-        >
-          <Image
-            src="/logo.png"
-            alt="KiddieQuick Logo"
-            width={619}
-            height={624}
-            className="size-10 object-contain"
-          />
-          <span className="font-serif text-xl font-bold tracking-tight text-primary">
-            KiddieQuick
-          </span>
-        </Link>
-        <div className="relative z-10 max-w-lg">
-          <p className="text-[10px] uppercase tracking-[0.32em] text-amber-200/90">
-            Everyday Comfort & Festive Elegance
-          </p>
-          <h1 className="mt-5 font-serif text-6xl leading-[1.02]">
-            Your world of <em className="text-amber-200/90">style & joy.</em>
-          </h1>
-          <p className="mt-6 max-w-md text-sm leading-7 text-amber-200/90">
-            Sign in to revisit your favourites, track your orders and discover
-            our newest collections for kids, boys, girls, men & women.
-          </p>
-        </div>
-        <p className="text-[10px] uppercase tracking-[0.2em] text-amber-200/90">
-          KiddieQuick · Jaipur, India
-        </p>
-        <div
-          aria-hidden="true"
-          className="absolute -bottom-24 -right-16 size-96 rounded-full border border-amber-300/20"
-        />
-      </section>
+      <StoreLoginBrandPanel />
       <section className="flex min-h-screen items-center justify-center px-6 py-12">
         <div className="w-full max-w-md">
           <div className="flex items-center justify-between gap-4">
@@ -195,123 +164,29 @@ export function StoreLoginForm() {
             </p>
           </div>
           {!sent ? (
-            <form onSubmit={sendCode} className="mt-8 flex flex-col gap-5">
-              <label
-                className="flex flex-col gap-2 text-xs font-medium text-foreground/90"
-                htmlFor="store-email"
-              >
-                Email address
-                <input
-                  id="store-email"
-                  type="email"
-                  required
-                  autoComplete="email"
-                  value={email}
-                  onChange={(event) => setEmail(event.target.value)}
-                  placeholder="you@example.com"
-                  className="h-12 border border-border bg-white px-4 text-sm outline-none transition focus:border-accent focus:ring-2 focus:ring-accent/15"
-                />
-              </label>
-              <button
-                type="submit"
-                disabled={loading}
-                className="flex h-12 items-center justify-center gap-2 bg-accent text-[10px] font-semibold uppercase tracking-[0.2em] text-white transition hover:bg-accent/90 disabled:opacity-60"
-              >
-                {loading ? (
-                  <>
-                    Sending code <Loader2 size={14} className="animate-spin" />
-                  </>
-                ) : (
-                  <>
-                    Send sign-in code <Mail size={14} />
-                  </>
-                )}
-              </button>
-            </form>
+            <StoreLoginEmailStep
+              email={email}
+              loading={loading}
+              onEmailChange={setEmail}
+              onSubmit={sendCode}
+            />
           ) : (
-            <form onSubmit={verifyCode} className="mt-8 flex flex-col gap-5">
-              <div className="rounded-lg border border-orange-200/80 bg-orange-50/70 p-3.5 text-xs text-slate-700">
-                <div className="flex items-start gap-2.5">
-                  <Mail size={16} className="mt-0.5 shrink-0 text-orange-600" />
-                  <div className="flex-1">
-                    <p className="font-semibold text-slate-900">
-                      Verification code sent
-                    </p>
-                    <p className="mt-0.5 text-slate-600">
-                      We sent a 6-digit code to{" "}
-                      <strong className="text-slate-900">{email}</strong>.
-                    </p>
-                    <div className="mt-2.5 flex items-center gap-3">
-                      <button
-                        type="button"
-                        disabled={loading || resendCooldown > 0}
-                        onClick={() => sendCode()}
-                        className="font-medium text-orange-700 underline underline-offset-4 hover:text-orange-900 disabled:text-slate-400 disabled:no-underline"
-                      >
-                        {resendCooldown > 0
-                          ? `Resend code in ${resendCooldown}s`
-                          : "Resend code"}
-                      </button>
-                      <span className="text-slate-300">•</span>
-                      <button
-                        type="button"
-                        disabled={loading || verified}
-                        onClick={() => {
-                          setSent(false);
-                          setCode("");
-                          setError("");
-                          setResendCooldown(0);
-                        }}
-                        className="text-slate-500 underline underline-offset-4 hover:text-slate-800"
-                      >
-                        Use another email
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <label
-                className="flex flex-col gap-2 text-xs font-medium text-foreground/90"
-                htmlFor="store-code"
-              >
-                Six-digit code
-                <input
-                  id="store-code"
-                  inputMode="numeric"
-                  autoComplete="one-time-code"
-                  pattern="[0-9]{6}"
-                  maxLength={6}
-                  required
-                  value={code}
-                  onChange={(event) =>
-                    setCode(event.target.value.replace(/\D/g, ""))
-                  }
-                  placeholder="000000"
-                  className="h-12 border border-border bg-white px-4 text-center font-mono text-lg tracking-[0.5em] outline-none transition focus:border-accent focus:ring-2 focus:ring-accent/15"
-                />
-              </label>
-              <button
-                type="submit"
-                disabled={loading || verified}
-                className="flex h-12 items-center justify-center gap-2 bg-accent text-[10px] font-semibold uppercase tracking-[0.2em] text-white transition hover:bg-accent/90 disabled:opacity-60"
-              >
-                {loading ? (
-                  <>
-                    Verifying <Loader2 size={15} className="animate-spin" />
-                  </>
-                ) : verified ? (
-                  <>
-                    Redirecting...{" "}
-                    <Loader2 size={15} className="animate-spin" />
-                  </>
-                ) : (
-                  <>
-                    Verify code <ShieldCheck size={15} />
-                  </>
-                )}
-              </button>
-            </form>
+            <StoreLoginVerifyStep
+              email={email}
+              code={code}
+              loading={loading}
+              verified={verified}
+              resendCooldown={resendCooldown}
+              onCodeChange={setCode}
+              onResend={() => sendCode()}
+              onChangeEmail={() => {
+                setSent(false);
+                setCode("");
+                setError("");
+                setResendCooldown(0);
+              }}
+              onSubmit={verifyCode}
+            />
           )}
 
           {error && (

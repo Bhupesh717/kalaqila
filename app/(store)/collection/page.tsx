@@ -8,6 +8,7 @@ import { ProductCard } from "@/components/storefront/product-card";
 import { useCart } from "@/components/storefront/cart-provider";
 import { type StoreProduct } from "@/src/lib/store/catalog";
 import { productApiService } from "@/src/lib/api/services/product-service";
+import { storefrontApiService } from "@/src/lib/api/services/storefront-service";
 
 function CollectionCatalog() {
   const searchParams = useSearchParams();
@@ -31,11 +32,11 @@ function CollectionCatalog() {
         setLoading(false);
       });
 
-    fetch("/api/categories")
-      .then((res) => (res.ok ? res.json().catch(() => null) : null))
-      .then((payload) => {
-        if (payload?.success && Array.isArray(payload.data)) {
-          setCategoryList(payload.data);
+    storefrontApiService
+      .getCategories()
+      .then((cats) => {
+        if (Array.isArray(cats)) {
+          setCategoryList(cats);
         }
       })
       .catch(() => {});

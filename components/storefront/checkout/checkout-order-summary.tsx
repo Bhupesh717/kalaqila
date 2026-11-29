@@ -1,0 +1,166 @@
+"use client";
+
+import { Tag } from "lucide-react";
+import { formatPrice, type PromoCodeRule } from "@/src/lib/store/catalog";
+import { BlogCoverImage } from "@/components/storefront/blog-cover-image";
+import type { CartItem } from "@/components/storefront/cart-provider";
+
+type CheckoutOrderSummaryProps = {
+  isBuyNow: boolean;
+  activeItems: CartItem[];
+  activeSubtotal: number;
+  discount: number;
+  shippingFee: number;
+  grandTotal: number;
+  promoInput: string;
+  appliedPromo: PromoCodeRule | null;
+  promoFeedback: { ok: boolean; message: string } | null;
+  validatingPromo: boolean;
+  serverOrderError: string;
+  lookingUpPin: boolean;
+  submittingOrder: boolean;
+  onPromoInputChange: (val: string) => void;
+  onApplyPromo: () => void;
+};
+
+export function CheckoutOrderSummary({
+  isBuyNow,
+  activeItems,
+  activeSubtotal,
+  discount,
+  shippingFee,
+  grandTotal,
+  promoInput,
+  appliedPromo,
+  promoFeedback,
+  validatingPromo,
+  serverOrderError,
+  lookingUpPin,
+  submittingOrder,
+  onPromoInputChange,
+  onApplyPromo,
+}: CheckoutOrderSummaryProps) {
+  return (
+    <aside className="h-fit border border-border bg-white p-5">
+      <div className="flex items-center justify-between border-b border-border pb-3">
+        <h2 className="font-serif text-xl">Your order</h2>
+        {isBuyNow && (
+          <span className="rounded bg-accent/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-accent">
+            Buy Now
+          </span>
+        )}
+      </div>
+      <div className="mt-4 flex flex-col gap-4">
+        {activeItems.map(
+          ({ lineKey, product, size, color, unitPrice, quantity }) => (
+            <div key={lineKey} className="flex gap-3">
+              <div className="relative size-14 shrink-0 overflow-hidden bg-secondary">
+                <BlogCoverImage
+                  src={product.image}
+                  alt={product.name}
+                  sizes="56px"
+                  className="object-cover"
+                />
+              </div>
+              <div className="min-w-0 flex-1">
+                <p className="font-serif text-sm font-medium text-primary">
+                  {product.name}
+                </p>
+                <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-[10px] text-muted-foreground">
+                  {color && (
+                    <span className="font-medium text-primary">{color}</span>
+                  )}
+                  {size && size !== "standard" && <span>· Size: {size}</span>}
+                  <span>· Qty {quantity}</span>
+                </div>
+              </div>
+              <span className="text-xs font-semibold text-accent">
+                {formatPrice((unitPrice || product.price) * quantity)}
+              </span>
+            </div>
+          ),
+        )}
+      </div>
+
+      <div className="mt-5 border-t border-border pt-4">
+        <label
+          htmlFor="checkout-promo-code"
+          className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground"
+        >
+          <Tag size={12} /> Promo code
+        </label>
+        <div className="mt-2 flex gap-2">
+          <input
+            id="checkout-promo-code"
+            value={promoInput}
+            onChange={(event) => onPromoInputChange(event.target.value)}
+            placeholder="WELCOME10"
+            className="min-w-0 flex-1 border border-input px-3 py-2 text-xs uppercase"
+          />
+          <button
+            type="button"
+            disabled={validatingPromo}
+            onClick={onApplyPromo}
+            className="border border-primary px-3 py-2 text-[10px] font-semibold uppercase tracking-wider text-primary hover:bg-secondary disabled:opacity-50"
+          >
+            {validatingPromo ? "..." : "Apply"}
+          </button>
+        </div>
+        {promoFeedback && (
+          <p
+            className={`mt-2 text-[11px] ${
+              promoFeedback.ok ? "text-success" : "text-accent"
+            }`}
+          >
+            {promoFeedback.message}
+          </p>
+        )}
+      </div>
+
+      <div className="mt-5 flex justify-between border-t border-border pt-4 text-sm">
+        <span>Subtotal</span>
+        <strong>{formatPrice(activeSubtotal)}</strong>
+      </div>
+      {discount > 0 && (
+        <div className="mt-2 flex justify-between text-xs text-success">
+          <span>Discount ({appliedPromo?.code})</span>
+          <span>−{formatPrice(discount)}</span>
+        </div>
+      )}
+      <p className="mt-2 flex justify-between text-xs text-muted-foreground">
+        <span>Shipping</span>
+        <span>{shippingFee === 0 ? "Free" : formatPrice(shippingFee)}</span>
+      </p>
+      <div className="mt-4 flex justify-between border-t border-border pt-4">
+        <span className="font-semibold">Total</span>
+        <strong>{formatPrice(grandTotal)}</strong>
+      </div>
+
+      {serverOrderError && (
+        <div
+          role="alert"
+          className="mt-4 border border-accent/30 bg-accent/10 p-3 text-xs leading-5 text-accent"
+        >
+          {serverOrderError}
+        </div>
+      )}
+
+      <button
+        type="submit"
+        disabled={lookingUpPin || submittingOrder}
+        className="mt-5 w-full bg-primary py-4 text-[10px] font-semibold uppercase tracking-[0.18em] text-white transition hover:bg-primary/90 disabled:opacity-50"
+      >
+        {submittingOrder
+          ? "Initiating UPI..."
+          : lookingUpPin
+            ? "Verifying PIN..."
+            : isBuyNow
+              ? `Pay & Complete Buy Now · ${formatPrice(grandTotal)}`
+              : `Pay & Place Order · ${formatPrice(grandTotal)}`}
+      </button>
+      <p className="mt-3 text-center text-[9px] leading-4 text-muted-foreground">
+        Authentic handcrafted pieces · Insured pan-India dispatch
+      </p>
+    </aside>
+  );
+}

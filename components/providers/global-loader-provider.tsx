@@ -28,16 +28,6 @@ const LoaderContext = createContext<LoaderContextType>({
 
 export const useGlobalLoader = () => useContext(LoaderContext);
 
-// Global custom events for non-React files or utility functions
-export function triggerGlobalLoading(active: boolean, message?: string) {
-  if (typeof window === "undefined") return;
-  window.dispatchEvent(
-    new CustomEvent("kiddiequick:loader", {
-      detail: { active, message },
-    })
-  );
-}
-
 export function GlobalLoaderProvider({
   children,
 }: {
