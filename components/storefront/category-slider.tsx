@@ -104,7 +104,7 @@ export function CategorySlider({
       className="border-y border-border bg-secondary py-10 sm:py-14"
     >
       <div className="container mx-auto px-4 sm:px-6">
-        <div className="mb-6 flex items-end justify-between gap-4">
+        <div className="mb-6 flex items-end justify-between gap-4 flex-wrap">
           <div>
             <p className="text-[10px] uppercase tracking-[0.3em] text-accent">
               Find your style
