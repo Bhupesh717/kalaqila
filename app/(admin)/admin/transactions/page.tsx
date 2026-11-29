@@ -299,10 +299,11 @@ export default function AdminTransactionsPage() {
 
       {/* Transaction Details Modal */}
       {selectedTxn && (
-        <div
-          role="dialog"
+        <dialog
+          open
           aria-modal="true"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+          aria-labelledby="txn-modal-title"
+          className="fixed inset-0 z-50 m-0 flex h-dvh w-screen max-w-none max-h-none items-center justify-center border-0 bg-black/50 p-4"
         >
           <div className="w-full max-w-lg border border-input bg-white p-6 shadow-xl animate-in fade-in">
             <div className="flex items-center justify-between border-b border-border pb-4">
@@ -310,12 +311,16 @@ export default function AdminTransactionsPage() {
                 <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-accent">
                   Transaction Receipt
                 </p>
-                <h3 className="mt-1 font-mono text-lg font-bold text-primary">
+                <h3
+                  id="txn-modal-title"
+                  className="mt-1 font-mono text-lg font-bold text-primary"
+                >
                   {selectedTxn.transactionId}
                 </h3>
               </div>
               <button
                 type="button"
+                aria-label="Close transaction receipt"
                 onClick={() => setSelectedTxn(null)}
                 className="p-1.5 text-muted-foreground hover:text-primary"
               >
@@ -380,7 +385,7 @@ export default function AdminTransactionsPage() {
               </button>
             </div>
           </div>
-        </div>
+        </dialog>
       )}
     </section>
   );

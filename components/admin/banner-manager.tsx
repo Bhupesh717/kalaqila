@@ -32,6 +32,7 @@ import {
 } from "@/components/admin/table-pagination";
 import { bannerApiService } from "@/src/lib/api/services/banner-service";
 import type { BannerStatus, StoreBanner } from "@/src/lib/store/banners";
+import { readImageDimensions } from "@/src/lib/utils/image-dimensions";
 
 type BannerDraft = {
   image: string;
@@ -181,21 +182,7 @@ export function BannerManager({
 
     // Validate aspect ratio (Banner requires 16:9 Widescreen Landscape)
     try {
-      const dimensions = await new Promise<{ width: number; height: number }>(
-        (resolve, reject) => {
-          const img = new window.Image();
-          const objectUrl = URL.createObjectURL(file);
-          img.onload = () => {
-            URL.revokeObjectURL(objectUrl);
-            resolve({ width: img.naturalWidth, height: img.naturalHeight });
-          };
-          img.onerror = () => {
-            URL.revokeObjectURL(objectUrl);
-            reject(new Error("Could not decode image to inspect dimensions."));
-          };
-          img.src = objectUrl;
-        },
-      );
+      const dimensions = await readImageDimensions(file);
 
       if (dimensions.height > 0) {
         const ratio = dimensions.width / dimensions.height;
@@ -645,11 +632,11 @@ export function BannerManager({
             if (event.target === event.currentTarget) setDialog(null);
           }}
         >
-          <section
-            role="dialog"
+          <dialog
+            open
             aria-modal="true"
             aria-labelledby="banner-dialog-title"
-            className="max-h-[92vh] w-full overflow-y-auto bg-popover p-5 sm:max-w-2xl sm:p-7"
+            className="m-0 max-h-[92vh] w-full overflow-y-auto border-0 bg-popover p-5 sm:max-w-2xl sm:p-7"
           >
             <div className="flex items-start justify-between gap-3 border-b border-border pb-4">
               <div>
@@ -722,6 +709,7 @@ export function BannerManager({
                       <input
                         ref={uploadInputRef}
                         type="file"
+                        aria-label="Upload banner image"
                         accept="image/png,image/jpeg,image/webp,image/avif"
                         onChange={handleImageUpload}
                         className="sr-only"
@@ -860,7 +848,7 @@ export function BannerManager({
                 </div>
               </form>
             )}
-          </section>
+          </dialog>
         </div>
       )}
     </section>

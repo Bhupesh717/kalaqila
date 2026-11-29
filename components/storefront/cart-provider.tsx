@@ -104,7 +104,7 @@ export function StorefrontProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     fetch("/api/products")
-      .then((res) => res.json())
+      .then((res) => (res.ok ? res.json().catch(() => null) : null))
       .then((payload) => {
         const liveProducts: StoreProduct[] =
           payload?.success && Array.isArray(payload.data) ? payload.data : [];
@@ -374,29 +374,60 @@ export function StorefrontProvider({ children }: { children: ReactNode }) {
   const openCart = useCallback(() => setIsOpen(true), []);
   const closeCart = useCallback(() => setIsOpen(false), []);
 
-  const value: CartContextValue = {
-    lines,
-    items,
-    count: items.reduce((sum, item) => sum + item.quantity, 0),
-    selectedTotal: items.reduce(
-      (sum, item) => sum + (item.selected ? item.unitPrice * item.quantity : 0),
-      0,
-    ),
-    wishlist,
-    wishlistCount: wishlist.length,
-    isHydrated,
-    addItem,
-    setQuantity,
-    removeItem,
-    toggleSelected,
-    toggleAllSelected,
-    clearSelectedItems,
-    clearCart,
-    toggleWishlist,
-    isWishlisted,
-    openCart,
-    closeCart,
-  };
+  const count = useMemo(
+    () => items.reduce((sum, item) => sum + item.quantity, 0),
+    [items],
+  );
+  const selectedTotal = useMemo(
+    () =>
+      items.reduce(
+        (sum, item) => sum + (item.selected ? item.unitPrice * item.quantity : 0),
+        0,
+      ),
+    [items],
+  );
+
+  const value = useMemo<CartContextValue>(
+    () => ({
+      lines,
+      items,
+      count,
+      selectedTotal,
+      wishlist,
+      wishlistCount: wishlist.length,
+      isHydrated,
+      addItem,
+      setQuantity,
+      removeItem,
+      toggleSelected,
+      toggleAllSelected,
+      clearSelectedItems,
+      clearCart,
+      toggleWishlist,
+      isWishlisted,
+      openCart,
+      closeCart,
+    }),
+    [
+      lines,
+      items,
+      count,
+      selectedTotal,
+      wishlist,
+      isHydrated,
+      addItem,
+      setQuantity,
+      removeItem,
+      toggleSelected,
+      toggleAllSelected,
+      clearSelectedItems,
+      clearCart,
+      toggleWishlist,
+      isWishlisted,
+      openCart,
+      closeCart,
+    ],
+  );
 
   return (
     <CartContext.Provider value={value}>
@@ -439,11 +470,11 @@ function CartDrawer({ open }: { open: boolean }) {
       className="fixed inset-0 z-50 bg-black/50 backdrop-blur-[1px]"
       onClick={closeCart}
     >
-      <aside
-        role="dialog"
+      <dialog
+        open
         aria-modal="true"
         aria-labelledby="cart-title"
-        className="absolute inset-y-0 right-0 flex w-full flex-col bg-popover shadow-2xl sm:max-w-md"
+        className="fixed inset-y-0 right-0 left-auto m-0 flex h-full w-full flex-col border-0 bg-popover p-0 shadow-2xl sm:max-w-md"
         onClick={(event) => event.stopPropagation()}
       >
         <header className="flex items-center justify-between border-b border-border px-5 py-5">
@@ -470,7 +501,7 @@ function CartDrawer({ open }: { open: boolean }) {
           </p>
           <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-secondary">
             <div
-              className="h-full rounded-full bg-success transition-all duration-300"
+              className="h-full rounded-full bg-success transition-[width] duration-300"
               style={{
                 width: `${Math.min(100, (selectedTotal / FREE_SHIPPING_THRESHOLD) * 100)}%`,
               }}
@@ -631,7 +662,7 @@ function CartDrawer({ open }: { open: boolean }) {
             Continue shopping
           </button>
         </footer>
-      </aside>
+      </dialog>
     </div>
   );
 }

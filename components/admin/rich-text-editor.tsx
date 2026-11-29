@@ -163,12 +163,18 @@ export function RichTextEditor({
           headers,
           body: formData,
         });
+        if (!response.ok) {
+          const errPayload = (await response.json().catch(() => null)) as {
+            error?: { message?: string };
+          } | null;
+          throw new Error(errPayload?.error?.message ?? "Image upload failed");
+        }
         const payload = (await response.json().catch(() => null)) as {
           success?: boolean;
           data?: { url?: string };
           error?: { message?: string };
         } | null;
-        if (!response.ok || !payload?.success || !payload.data?.url) {
+        if (!payload?.success || !payload.data?.url) {
           throw new Error(payload?.error?.message ?? "Image upload failed");
         }
         uploadedUrl = payload.data.url;
@@ -451,6 +457,7 @@ export function RichTextEditor({
           <div className="grid gap-3 sm:grid-cols-[1fr_auto]">
             <input
               type="text"
+              aria-label="Detail image URL"
               value={imageUrl}
               onChange={(event) => setImageUrl(event.target.value)}
               placeholder="Paste image URL (https://... or /products/...)"
@@ -460,6 +467,7 @@ export function RichTextEditor({
               <input
                 ref={fileInputRef}
                 type="file"
+                aria-label="Upload detail image"
                 accept="image/png,image/jpeg,image/webp,image/avif"
                 onChange={handleDetailImageUpload}
                 className="sr-only"
@@ -479,6 +487,7 @@ export function RichTextEditor({
           <div className="mt-2.5 grid gap-2.5 sm:grid-cols-2">
             <input
               type="text"
+              aria-label="Image alt text"
               value={imageAlt}
               onChange={(event) => setImageAlt(event.target.value)}
               placeholder="Image alt text (for SEO & accessibility)"
@@ -486,6 +495,7 @@ export function RichTextEditor({
             />
             <input
               type="text"
+              aria-label="Optional image caption"
               value={imageCaption}
               onChange={(event) => setImageCaption(event.target.value)}
               placeholder="Optional image caption"
@@ -542,6 +552,7 @@ export function RichTextEditor({
           <div className="grid gap-2.5 sm:grid-cols-[1fr_1fr_auto]">
             <input
               type="text"
+              aria-label="Link text"
               value={linkLabel}
               onChange={(event) => setLinkLabel(event.target.value)}
               placeholder="Link text (optional if text selected)"
@@ -549,6 +560,7 @@ export function RichTextEditor({
             />
             <input
               type="text"
+              aria-label="Link URL"
               value={linkUrl}
               onChange={(event) => setLinkUrl(event.target.value)}
               placeholder="/collection or https://..."
@@ -568,6 +580,9 @@ export function RichTextEditor({
       {mode === "visual" ? (
         <div
           ref={editorRef}
+          role="textbox"
+          aria-multiline="true"
+          tabIndex={0}
           contentEditable
           suppressContentEditableWarning
           onInput={syncFromDom}
@@ -579,6 +594,7 @@ export function RichTextEditor({
       ) : (
         <textarea
           rows={13}
+          aria-label={ariaLabel}
           value={value}
           onChange={(event) => onChange(event.target.value)}
           placeholder="<h2>Heading</h2><p>Write or paste HTML...</p><figure><img src='/products/rose-silk.png' alt='' /></figure>"

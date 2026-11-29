@@ -89,6 +89,16 @@ export function notifyCustomerAuthChanged(): void {
   window.dispatchEvent(new Event("kiddiequick_customer_auth_changed"));
 }
 
+export function subscribeCustomerAuth(callback: () => void): () => void {
+  if (typeof window === "undefined") return () => {};
+  window.addEventListener("kiddiequick_customer_auth_changed", callback);
+  window.addEventListener("storage", callback);
+  return () => {
+    window.removeEventListener("kiddiequick_customer_auth_changed", callback);
+    window.removeEventListener("storage", callback);
+  };
+}
+
 export async function customerLogout(): Promise<void> {
   const token = getCustomerToken();
   if (token) {

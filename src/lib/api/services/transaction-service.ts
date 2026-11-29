@@ -1,5 +1,5 @@
 import { getAuthHeaders } from "@/src/lib/api/auth-token";
-import type { ApiEnvelope } from "@/src/lib/api/types/common";
+import { parseApiEnvelope } from "@/src/lib/api/http-client";
 
 export type AdminTransaction = {
   id: string;
@@ -20,20 +20,8 @@ export type AdminTransaction = {
   order?: any;
 };
 
-async function parseEnvelope<T>(response: Response): Promise<T> {
-  const payload = (await response.json().catch(() => null)) as ApiEnvelope<T> | null;
-  if (!response.ok || !payload?.success) {
-    const errorMsg =
-      payload?.error?.message ??
-      (response.status === 401
-        ? "Unauthorized: Please log in as an administrator"
-        : response.status === 403
-        ? "Forbidden: Administrator privileges required"
-        : "Failed to fetch transactions");
-    throw new Error(errorMsg);
-  }
-  return payload.data;
-}
+const parseEnvelope = <T,>(response: Response) =>
+  parseApiEnvelope<T>(response, "Failed to fetch transactions");
 
 export const transactionApiService = {
   async list(params?: { search?: string; status?: string }): Promise<AdminTransaction[]> {

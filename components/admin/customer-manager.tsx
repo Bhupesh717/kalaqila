@@ -476,11 +476,11 @@ export function CustomerManager() {
             if (e.target === e.currentTarget) setSelectedCustomerId(null);
           }}
         >
-          <section
-            role="dialog"
+          <dialog
+            open
             aria-modal="true"
             aria-labelledby="customer-detail-title"
-            className="flex max-h-[90vh] w-full max-w-3xl flex-col bg-white shadow-2xl overflow-hidden"
+            className="m-0 flex max-h-[90vh] w-full max-w-3xl flex-col overflow-hidden border-0 bg-white shadow-2xl"
           >
             {/* Modal Header */}
             <div className="flex items-start justify-between gap-4 border-b border-border bg-stone-50/60 p-6">
@@ -773,7 +773,7 @@ export function CustomerManager() {
                 Done
               </button>
             </div>
-          </section>
+          </dialog>
         </div>
       )}
     </section>

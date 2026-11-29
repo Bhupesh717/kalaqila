@@ -1,6 +1,13 @@
 "use client";
 
-import { useState, useEffect, useMemo, Suspense, type FormEvent } from "react";
+import {
+  useState,
+  useEffect,
+  useMemo,
+  useRef,
+  Suspense,
+  type FormEvent,
+} from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { Check, Loader2, LockKeyhole, MapPinCheck, QrCode, Tag } from "lucide-react";
@@ -94,11 +101,10 @@ function CheckoutForm() {
   const [email, setEmail] = useState("");
   const [address, setAddress] = useState("");
   const [stateCode, setStateCode] = useState("");
-  const [stateName, setStateName] = useState("");
+  const stateNameRef = useRef("");
   const [city, setCity] = useState("");
   const [pinCode, setPinCode] = useState("");
   const [phone, setPhone] = useState("");
-  const [paymentMethod, setPaymentMethod] = useState("UPI / QR");
 
   const [states, setStates] = useState<IndianStateOption[]>([]);
   const [cities, setCities] = useState<string[]>([]);
@@ -123,7 +129,7 @@ function CheckoutForm() {
   const [completedOrder, setCompletedOrder] = useState<CompletedOrder | null>(
     null,
   );
-  const [unpaidOrderId, setUnpaidOrderId] = useState<string | null>(null);
+  const unpaidOrderIdRef = useRef<string | null>(null);
   const [pendingPayment, setPendingPayment] = useState<{
     upiIntentUrl: string;
     custRefNum: string;
@@ -135,12 +141,14 @@ function CheckoutForm() {
   useEffect(() => {
     let cancelled = false;
     fetch("/api/locations/india")
-      .then((res) => res.json())
+      .then((res) => (res.ok ? res.json().catch(() => null) : null))
       .then(
-        (payload: {
-          success?: boolean;
-          data?: { states?: IndianStateOption[] };
-        }) => {
+        (
+          payload: {
+            success?: boolean;
+            data?: { states?: IndianStateOption[] };
+          } | null,
+        ) => {
           if (cancelled || !payload?.success || !payload.data?.states) return;
           setStates(payload.data.states);
         },
@@ -155,57 +163,73 @@ function CheckoutForm() {
 
   // Auto-prefill details if logged in as customer
   useEffect(() => {
+    let active = true;
     const user = getCustomerUser();
-    if (user) {
-      if (user.name) setFullName((prev) => prev || user.name);
-      if (user.email) setEmail((prev) => prev || user.email);
-      if (user.phone) setPhone((prev) => prev || user.phone || "");
+    if (!user) return;
 
-      const token = getCustomerToken();
-      if (token) {
-        fetch("/api/users/me/addresses", {
-          headers: getCustomerAuthHeaders(),
-        })
-          .then((r) => r.json())
-          .then((res) => {
-            if (res?.success && Array.isArray(res.data) && res.data.length > 0) {
-              type ServerAddress = {
-                id: string | number;
-                addressLine?: string;
-                city?: string;
-                stateName?: string;
-                stateCode?: string;
-                pincode?: string;
-                phone?: string;
-                isDefault?: boolean;
-              };
-              const addrs = res.data as ServerAddress[];
-              const defaultAddr = addrs.find((a) => a.isDefault) || addrs[0];
-              if (defaultAddr) {
-                if (defaultAddr.addressLine) {
-                  setAddress((prev) => prev || defaultAddr.addressLine || "");
-                }
-                if (defaultAddr.city) {
-                  setCity((prev) => prev || defaultAddr.city || "");
-                }
-                if (defaultAddr.stateName) {
-                  setStateName((prev) => prev || defaultAddr.stateName || "");
-                }
-                if (defaultAddr.stateCode) {
-                  setStateCode((prev) => prev || defaultAddr.stateCode || "");
-                }
-                if (defaultAddr.pincode) {
-                  setPinCode((prev) => prev || defaultAddr.pincode || "");
-                }
-                if (defaultAddr.phone) {
-                  setPhone((prev) => prev || defaultAddr.phone || "");
-                }
-              }
-            }
-          })
-          .catch(() => {});
-      }
+    const token = getCustomerToken();
+    if (!token) {
+      Promise.resolve().then(() => {
+        if (!active) return;
+        if (user.name) setFullName((prev) => prev || user.name);
+        if (user.email) setEmail((prev) => prev || user.email);
+        if (user.phone) setPhone((prev) => prev || user.phone || "");
+      });
+      return () => {
+        active = false;
+      };
     }
+
+    fetch("/api/users/me/addresses", {
+      headers: getCustomerAuthHeaders(),
+    })
+      .then((r) => (r.ok ? r.json().catch(() => null) : null))
+      .then((res) => {
+        if (!active) return;
+        if (user.name) setFullName((prev) => prev || user.name);
+        if (user.email) setEmail((prev) => prev || user.email);
+        if (user.phone) setPhone((prev) => prev || user.phone || "");
+
+        if (res?.success && Array.isArray(res.data) && res.data.length > 0) {
+          type ServerAddress = {
+            id: string | number;
+            addressLine?: string;
+            city?: string;
+            stateName?: string;
+            stateCode?: string;
+            pincode?: string;
+            phone?: string;
+            isDefault?: boolean;
+          };
+          const addrs = res.data as ServerAddress[];
+          const defaultAddr = addrs.find((a) => a.isDefault) || addrs[0];
+          if (defaultAddr) {
+            if (defaultAddr.addressLine) {
+              setAddress((prev) => prev || defaultAddr.addressLine || "");
+            }
+            if (defaultAddr.city) {
+              setCity((prev) => prev || defaultAddr.city || "");
+            }
+            if (defaultAddr.stateName && !stateNameRef.current) {
+              stateNameRef.current = defaultAddr.stateName;
+            }
+            if (defaultAddr.stateCode) {
+              setStateCode((prev) => prev || defaultAddr.stateCode || "");
+            }
+            if (defaultAddr.pincode) {
+              setPinCode((prev) => prev || defaultAddr.pincode || "");
+            }
+            if (defaultAddr.phone) {
+              setPhone((prev) => prev || defaultAddr.phone || "");
+            }
+          }
+        }
+      })
+      .catch(() => {});
+
+    return () => {
+      active = false;
+    };
   }, []);
 
   useEffect(() => {
@@ -223,14 +247,31 @@ function CheckoutForm() {
     }
 
     const controller = new AbortController();
+    let active = true;
     setLookingUpPin(true);
     setPinLookupError("");
     setPinVerifiedInfo("");
 
-    fetch(`/api/shipping/pincode/${encodeURIComponent(pinCode)}`, {
-      signal: controller.signal,
-    })
-      .then(async (res) => {
+    async function verifyPinCode() {
+      try {
+        const res = await fetch(
+          `/api/shipping/pincode/${encodeURIComponent(pinCode)}`,
+          {
+            signal: controller.signal,
+          },
+        );
+        if (!active || controller.signal.aborted) return;
+
+        if (!res.ok) {
+          const errPayload = (await res.json().catch(() => null)) as {
+            error?: { message?: string };
+          } | null;
+          throw new Error(
+            errPayload?.error?.message ??
+              "Enter a valid 6-digit Indian PIN code.",
+          );
+        }
+
         const payload = (await res.json().catch(() => null)) as {
           success?: boolean;
           data?: {
@@ -244,7 +285,9 @@ function CheckoutForm() {
           error?: { message?: string };
         } | null;
 
-        if (!res.ok || !payload?.success || !payload.data) {
+        if (!active || controller.signal.aborted) return;
+
+        if (!payload?.success || !payload.data) {
           throw new Error(
             payload?.error?.message ?? "Enter a valid 6-digit Indian PIN code.",
           );
@@ -253,7 +296,7 @@ function CheckoutForm() {
         const matched = payload.data;
         if (matched.stateCode) {
           setStateCode(matched.stateCode);
-          setStateName(matched.stateName);
+          stateNameRef.current = matched.stateName;
         }
         if (Array.isArray(matched.cities) && matched.cities.length > 0) {
           setCities(matched.cities);
@@ -273,27 +316,31 @@ function CheckoutForm() {
           stateName: undefined,
           city: undefined,
         }));
-      })
-      .catch((error) => {
-        if (controller.signal.aborted) return;
+      } catch (error) {
+        if (!active || controller.signal.aborted) return;
         setPinVerifiedInfo("");
         setPinLookupError(
           error instanceof Error ? error.message : "Could not verify PIN code.",
         );
-      })
-      .finally(() => {
-        if (!controller.signal.aborted) {
+      } finally {
+        if (active && !controller.signal.aborted) {
           setLookingUpPin(false);
         }
-      });
+      }
+    }
 
-    return () => controller.abort();
+    void verifyPinCode();
+
+    return () => {
+      active = false;
+      controller.abort();
+    };
   }, [pinCode]);
 
   async function handleStateChange(nextCode: string) {
     const selectedState = states.find((item) => item.code === nextCode);
     setStateCode(nextCode);
-    setStateName(selectedState?.name ?? "");
+    stateNameRef.current = selectedState?.name ?? "";
     setCity("");
     setCities([]);
     setFieldErrors((prev) => ({
@@ -310,11 +357,12 @@ function CheckoutForm() {
       const response = await fetch(
         `/api/locations/india?stateCode=${encodeURIComponent(nextCode)}`,
       );
+      if (!response.ok) return;
       const payload = (await response.json().catch(() => null)) as {
         success?: boolean;
         data?: { cities?: string[] };
       } | null;
-      if (response.ok && payload?.success && payload.data?.cities) {
+      if (payload?.success && payload.data?.cities) {
         setCities(payload.data.cities);
       }
     } catch {
@@ -333,7 +381,7 @@ function CheckoutForm() {
       email,
       address,
       stateCode,
-      stateName,
+      stateName: stateNameRef.current,
       city,
       pinCode,
       phone,
@@ -384,9 +432,21 @@ function CheckoutForm() {
           cartTotal: activeSubtotal,
         }),
       });
+      if (!response.ok) {
+        const errPayload = await response.json().catch(() => null);
+        setAppliedPromo(null);
+        setPromoFeedback({
+          ok: false,
+          message:
+            errPayload?.error?.message ??
+            "Code not valid or expired. Try WELCOME10 or FESTIVE25.",
+        });
+        return;
+      }
+
       const payload = await response.json().catch(() => null);
 
-      if (!response.ok || !payload?.success || !payload.data?.valid) {
+      if (!payload?.success || !payload.data?.valid) {
         setAppliedPromo(null);
         setPromoFeedback({
           ok: false,
@@ -429,7 +489,7 @@ function CheckoutForm() {
       email,
       address,
       stateCode,
-      stateName,
+      stateName: stateNameRef.current,
       city,
       pinCode,
       phone,
@@ -464,11 +524,22 @@ function CheckoutForm() {
         const res = await fetch(
           `/api/shipping/pincode/${encodeURIComponent(parsed.data.pinCode)}`,
         );
+        if (!res.ok) {
+          const errPayload = (await res.json().catch(() => null)) as {
+            error?: { message?: string };
+          } | null;
+          const msg =
+            errPayload?.error?.message ??
+            "Enter a valid 6-digit Indian PIN code.";
+          setPinLookupError(msg);
+          setFieldErrors((prev) => ({ ...prev, pinCode: msg }));
+          return;
+        }
         const payload = (await res.json().catch(() => null)) as {
           success?: boolean;
           error?: { message?: string };
         } | null;
-        if (!res.ok || !payload?.success) {
+        if (!payload?.success) {
           const msg =
             payload?.error?.message ?? "Enter a valid 6-digit Indian PIN code.";
           setPinLookupError(msg);
@@ -488,7 +559,7 @@ function CheckoutForm() {
 
     function finalizeOrderSuccess(order: PaymentOrderSummary) {
       setPendingPayment(null);
-      setUnpaidOrderId(null);
+      unpaidOrderIdRef.current = null;
       setCompletedOrder({
         reference: order.reference || `KQ-${order.id}`,
         customerName: order.customerName,
@@ -517,8 +588,10 @@ function CheckoutForm() {
     try {
       let initData: CheckoutInitiationResponse;
 
-      if (unpaidOrderId) {
-        initData = await paymentApiService.retryOrderPayment(unpaidOrderId);
+      if (unpaidOrderIdRef.current) {
+        initData = await paymentApiService.retryOrderPayment(
+          unpaidOrderIdRef.current,
+        );
       } else {
         const response = await fetch("/api/checkout", {
           method: "POST",
@@ -548,9 +621,28 @@ function CheckoutForm() {
           }),
         });
 
+        if (!response.ok) {
+          const errPayload = await response.json().catch(() => null);
+          if (errPayload?.error?.fieldErrors) {
+            const mappedErrors: CheckoutFieldErrors = {};
+            for (const [k, msgs] of Object.entries(
+              errPayload.error.fieldErrors,
+            )) {
+              if (Array.isArray(msgs) && msgs.length > 0) {
+                mappedErrors[k as CheckoutFieldName] = msgs[0] as string;
+              }
+            }
+            setFieldErrors((prev) => ({ ...prev, ...mappedErrors }));
+          }
+          setServerOrderError(
+            errPayload?.error?.message ?? "Failed to initiate order.",
+          );
+          return;
+        }
+
         const payload = await response.json().catch(() => null);
 
-        if (!response.ok || !payload?.success || !payload.data) {
+        if (!payload?.success || !payload.data) {
           if (payload?.error?.fieldErrors) {
             const mappedErrors: CheckoutFieldErrors = {};
             for (const [k, msgs] of Object.entries(payload.error.fieldErrors)) {
@@ -570,7 +662,7 @@ function CheckoutForm() {
       }
 
       const order = initData.order;
-      setUnpaidOrderId(order.id);
+      unpaidOrderIdRef.current = order.id;
 
       if (initData.upiIntentUrl) {
         setPendingPayment({
@@ -596,7 +688,7 @@ function CheckoutForm() {
 
   function handlePaymentConfirmed(order: PaymentOrderSummary) {
     setPendingPayment(null);
-    setUnpaidOrderId(null);
+    unpaidOrderIdRef.current = null;
     setCompletedOrder({
       reference: order.reference || `KQ-${order.id}`,
       customerName: order.customerName,
@@ -984,7 +1076,7 @@ function CheckoutForm() {
                       name="paymentMethod"
                       value="UPI / QR"
                       checked
-                      onChange={() => setPaymentMethod("UPI / QR")}
+                      readOnly
                       className="accent-accent"
                     />
                     <QrCode size={16} className="text-accent" />
@@ -1058,11 +1150,15 @@ function CheckoutForm() {
               </div>
 
               <div className="mt-5 border-t border-border pt-4">
-                <label className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+                <label
+                  htmlFor="checkout-promo-code"
+                  className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground"
+                >
                   <Tag size={12} /> Promo code
                 </label>
                 <div className="mt-2 flex gap-2">
                   <input
+                    id="checkout-promo-code"
                     value={promoInput}
                     onChange={(event) => setPromoInput(event.target.value)}
                     placeholder="WELCOME10"

@@ -18,6 +18,7 @@ async function getLiveCategory(slug: string): Promise<StoreCategory | null> {
         cache: "no-store",
       },
     );
+    if (!res.ok) return null;
     const payload = await res.json().catch(() => null);
     if (payload?.success && payload.data) {
       return payload.data;
@@ -36,6 +37,7 @@ async function getCategoryProducts(slug: string): Promise<StoreProduct[]> {
         cache: "no-store",
       },
     );
+    if (!res.ok) return [];
     const payload = await res.json().catch(() => null);
     if (payload?.success && Array.isArray(payload.data)) {
       return payload.data;

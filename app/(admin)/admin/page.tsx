@@ -76,30 +76,39 @@ const quickActions = [
   { label: "Create festive discount", href: "/admin/discounts" },
 ] as const;
 
+const ADMIN_DATE_FORMATTER = new Intl.DateTimeFormat("en-IN", {
+  weekday: "long",
+  day: "numeric",
+  month: "long",
+  year: "numeric",
+});
+
+const ADMIN_NUMBER_FORMATTER = new Intl.NumberFormat("en-IN");
+
 export default function AdminPage() {
   const [data, setData] = useState<DashboardData>(initialEmptyData);
   const [adminName, setAdminName] = useState("Aditi");
   const [loading, setLoading] = useState(true);
-
-  const formattedDate = new Intl.DateTimeFormat("en-IN", {
-    weekday: "long",
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-  }).format(new Date());
+  const [formattedDate, setFormattedDate] = useState("");
 
   useEffect(() => {
+    let active = true;
     const user = getAdminUser();
-    if (user?.name) {
-      setAdminName(user.name);
-    }
+    Promise.resolve().then(() => {
+      if (!active) return;
+      setFormattedDate(ADMIN_DATE_FORMATTER.format(new Date()));
+      if (user?.name) {
+        setAdminName(user.name);
+      }
+    });
 
     fetch("/api/admin/dashboard", {
       headers: getAuthHeaders(false),
       cache: "no-store",
     })
-      .then((res) => res.json())
+      .then((res) => (res.ok ? res.json().catch(() => null) : null))
       .then((payload) => {
+        if (!active) return;
         if (payload?.success && payload?.data) {
           setData(payload.data);
         }
@@ -108,8 +117,12 @@ export default function AdminPage() {
         console.error("Failed to fetch admin dashboard", err);
       })
       .finally(() => {
-        setLoading(false);
+        if (active) setLoading(false);
       });
+
+    return () => {
+      active = false;
+    };
   }, []);
 
   const totalOrdersVal = data.stats.totalOrders ?? data.stats.ordersCount ?? 0;
@@ -118,7 +131,7 @@ export default function AdminPage() {
   const grossSalesVal =
     data.stats.formattedGrossSales ||
     (data.stats.grossSales
-      ? `Rs. ${Number(data.stats.grossSales).toLocaleString("en-IN")}`
+      ? `Rs. ${ADMIN_NUMBER_FORMATTER.format(Number(data.stats.grossSales))}`
       : "Rs. 0");
   const lowStockVal =
     data.stats.lowStockCount ?? data.lowStockProducts?.length ?? 0;

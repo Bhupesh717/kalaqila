@@ -1,6 +1,12 @@
 "use client";
 
-import { Suspense, useEffect, useState, useTransition } from "react";
+import {
+  Suspense,
+  useEffect,
+  useState,
+  useSyncExternalStore,
+  useTransition,
+} from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -35,6 +41,7 @@ import {
   setCustomerUser,
   customerLogout,
   getCustomerAuthHeaders,
+  subscribeCustomerAuth,
   type CustomerUser,
 } from "@/src/lib/api/customer-auth";
 
@@ -90,6 +97,8 @@ type Order = {
 
 type TabType = "profile" | "orders" | "track";
 
+const emptySubscribe = () => () => {};
+
 function CustomerAccountContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -97,9 +106,17 @@ function CustomerAccountContent() {
   const initialTab = (searchParams.get("tab") as TabType) || "profile";
   const initialRef = searchParams.get("reference") || searchParams.get("order") || "";
 
+  const isMounted = useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false,
+  );
   const [activeTab, setActiveTab] = useState<TabType>(initialTab);
-  const [token, setToken] = useState<string | null>(null);
-  const [loadingAuth, setLoadingAuth] = useState(true);
+  const token = useSyncExternalStore(
+    subscribeCustomerAuth,
+    getCustomerToken,
+    () => null,
+  );
 
   // Profile States
   const [user, setUser] = useState<CustomerUser | null>(null);
@@ -148,28 +165,39 @@ function CustomerAccountContent() {
     }
   }, [searchParams]);
 
-  // Authenticate & Load Customer on Mount
+  // Fetch Customer Profile, Addresses, and Orders on Mount
   useEffect(() => {
     const storedToken = getCustomerToken();
-    setToken(storedToken);
-    setLoadingAuth(false);
-
     if (!storedToken) return;
 
-    // Load initial cached user
+    let active = true;
+
     const cached = getCustomerUser();
     if (cached) {
-      setUser(cached);
-      setNameInput(cached.name || "");
-      setPhoneInput(cached.phone || "");
+      Promise.resolve().then(() => {
+        if (!active) return;
+        setUser(cached);
+        setNameInput(cached.name || "");
+        setPhoneInput(cached.phone || "");
+      });
     }
 
     // Fetch fresh profile
     fetch("/api/users/me", {
       headers: getCustomerAuthHeaders(),
     })
-      .then((r) => r.json())
+      .then((r) => {
+        if (r.status === 401) {
+          customerLogout();
+          if (active) {
+            setUser(null);
+          }
+          return null;
+        }
+        return r.ok ? r.json().catch(() => null) : null;
+      })
       .then((res) => {
+        if (!active || !res) return;
         if (res?.success && res.data) {
           setUser(res.data);
           setCustomerUser(res.data, false);
@@ -177,32 +205,81 @@ function CustomerAccountContent() {
           setPhoneInput(res.data.phone || "");
         } else if (res?.status === 401 || res?.error === "UNAUTHENTICATED") {
           customerLogout();
-          setToken(null);
           setUser(null);
         }
       })
       .catch(() => {});
 
     // Fetch addresses
-    fetchAddresses();
+    fetch("/api/users/me/addresses", {
+      headers: getCustomerAuthHeaders(),
+    })
+      .then((r) => (r.ok ? r.json().catch(() => null) : null))
+      .then((res) => {
+        if (!active) return;
+        if (res?.success && Array.isArray(res.data)) {
+          setAddresses(res.data);
+        }
+      })
+      .catch(() => {});
 
     // Fetch orders
-    fetchOrders();
+    fetch("/api/orders", {
+      headers: getCustomerAuthHeaders(),
+    })
+      .then((r) => (r.ok ? r.json().catch(() => null) : null))
+      .then((res) => {
+        if (!active) return;
+        if (res?.success && Array.isArray(res.data)) {
+          setOrders(res.data);
+        }
+      })
+      .catch(() => {});
+
+    return () => {
+      active = false;
+    };
   }, []);
 
   // Auto-run tracking if reference was present in URL on mount
   useEffect(() => {
-    if (initialRef && initialTab === "track") {
-      performTracking(initialRef);
-    }
-  }, [initialRef]);
+    if (!initialRef || initialTab !== "track") return;
+    let active = true;
+    const params = new URLSearchParams();
+    params.set("reference", initialRef.trim());
+
+    fetch(`/api/orders/track?${params.toString()}`)
+      .then((r) => (r.ok ? r.json().catch(() => null) : null))
+      .then((data) => {
+        if (!active) return;
+        if (!data?.success || !data.data) {
+          setTrackingError(
+            data?.error?.message ||
+              "No matching order found. Please check your order reference number.",
+          );
+          return;
+        }
+        setTrackingResult(data.data);
+      })
+      .catch(() => {
+        if (active) {
+          setTrackingError(
+            "Unable to fetch tracking status. Please check your network and try again.",
+          );
+        }
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [initialRef, initialTab]);
 
   function fetchAddresses() {
     setLoadingAddresses(true);
     fetch("/api/users/me/addresses", {
       headers: getCustomerAuthHeaders(),
     })
-      .then((r) => r.json())
+      .then((r) => (r.ok ? r.json().catch(() => null) : null))
       .then((res) => {
         if (res?.success && Array.isArray(res.data)) {
           setAddresses(res.data);
@@ -217,7 +294,7 @@ function CustomerAccountContent() {
     fetch("/api/orders", {
       headers: getCustomerAuthHeaders(),
     })
-      .then((r) => r.json())
+      .then((r) => (r.ok ? r.json().catch(() => null) : null))
       .then((res) => {
         if (res?.success && Array.isArray(res.data)) {
           setOrders(res.data);
@@ -241,11 +318,23 @@ function CustomerAccountContent() {
           phone: phoneInput.trim() || null,
         }),
       });
-      const data = await res.json();
-      if (!res.ok || !data?.success) {
+      if (!res.ok) {
+        const errData = await res.json().catch(() => null);
         setProfileMessage({
           type: "error",
-          text: data?.error?.message || "Failed to update profile. Please verify your phone number.",
+          text:
+            errData?.error?.message ||
+            "Failed to update profile. Please verify your phone number.",
+        });
+        return;
+      }
+      const data = await res.json().catch(() => null);
+      if (!data?.success) {
+        setProfileMessage({
+          type: "error",
+          text:
+            data?.error?.message ||
+            "Failed to update profile. Please verify your phone number.",
         });
         return;
       }
@@ -274,9 +363,20 @@ function CustomerAccountContent() {
           isDefault: addresses.length === 0,
         }),
       });
-      const data = await res.json();
-      if (!res.ok || !data?.success) {
-        alert(data?.error?.message || "Please enter valid address details (10-digit phone, 6-digit PIN).");
+      if (!res.ok) {
+        const errData = await res.json().catch(() => null);
+        alert(
+          errData?.error?.message ||
+            "Please enter valid address details (10-digit phone, 6-digit PIN).",
+        );
+        return;
+      }
+      const data = await res.json().catch(() => null);
+      if (!data?.success) {
+        alert(
+          data?.error?.message ||
+            "Please enter valid address details (10-digit phone, 6-digit PIN).",
+        );
         return;
       }
       setShowAddressForm(false);
@@ -315,9 +415,17 @@ function CustomerAccountContent() {
       }
 
       const res = await fetch(`/api/orders/track?${params.toString()}`);
+      if (!res.ok) {
+        const errData = await res.json().catch(() => null);
+        setTrackingError(
+          errData?.error?.message ||
+            "No matching order found. Please check your order reference number.",
+        );
+        return;
+      }
       const data = await res.json();
 
-      if (!res.ok || !data?.success || !data.data) {
+      if (!data?.success || !data.data) {
         setTrackingError(
           data?.error?.message || "No matching order found. Please check your order reference number.",
         );
@@ -337,7 +445,7 @@ function CustomerAccountContent() {
     router.push("/");
   }
 
-  if (loadingAuth) {
+  if (!isMounted) {
     return (
       <div className="flex min-h-[60vh] items-center justify-center">
         <Loader2 className="size-8 animate-spin text-accent" />
@@ -553,10 +661,14 @@ function CustomerAccountContent() {
               ) : (
                 <form onSubmit={handleProfileSave} className="mt-6 space-y-4">
                   <div>
-                    <label className="block text-xs font-medium text-foreground">
+                    <label
+                      htmlFor="account-full-name"
+                      className="block text-xs font-medium text-foreground"
+                    >
                       Full Name
                     </label>
                     <input
+                      id="account-full-name"
                       type="text"
                       required
                       value={nameInput}
@@ -567,10 +679,14 @@ function CustomerAccountContent() {
                   </div>
 
                   <div>
-                    <label className="block text-xs font-medium text-foreground">
+                    <label
+                      htmlFor="account-email"
+                      className="block text-xs font-medium text-foreground"
+                    >
                       Email Address (Locked)
                     </label>
                     <input
+                      id="account-email"
                       type="email"
                       disabled
                       value={user?.email || ""}
@@ -579,7 +695,10 @@ function CustomerAccountContent() {
                   </div>
 
                   <div>
-                    <label className="block text-xs font-medium text-foreground">
+                    <label
+                      htmlFor="account-phone"
+                      className="block text-xs font-medium text-foreground"
+                    >
                       Mobile Phone (10-digits)
                     </label>
                     <div className="mt-1.5 flex">
@@ -587,6 +706,7 @@ function CustomerAccountContent() {
                         +91
                       </span>
                       <input
+                        id="account-phone"
                         type="tel"
                         maxLength={10}
                         pattern="[6-9][0-9]{9}"
@@ -658,6 +778,7 @@ function CustomerAccountContent() {
                     <span className="text-xs font-bold text-primary">New Delivery Address</span>
                     <button
                       type="button"
+                      aria-label="Close address form"
                       onClick={() => setShowAddressForm(false)}
                       className="text-muted-foreground hover:text-accent"
                     >
@@ -667,10 +788,14 @@ function CustomerAccountContent() {
 
                   <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                     <div>
-                      <label className="text-[11px] font-medium text-foreground">
+                      <label
+                        htmlFor="addr-full-name"
+                        className="text-[11px] font-medium text-foreground"
+                      >
                         Recipient Full Name
                       </label>
                       <input
+                        id="addr-full-name"
                         type="text"
                         required
                         value={newAddress.fullName}
@@ -681,10 +806,14 @@ function CustomerAccountContent() {
                     </div>
 
                     <div>
-                      <label className="text-[11px] font-medium text-foreground">
+                      <label
+                        htmlFor="addr-phone"
+                        className="text-[11px] font-medium text-foreground"
+                      >
                         Phone Number (10 digits)
                       </label>
                       <input
+                        id="addr-phone"
                         type="tel"
                         required
                         pattern="[6-9][0-9]{9}"
@@ -703,10 +832,14 @@ function CustomerAccountContent() {
                   </div>
 
                   <div>
-                    <label className="text-[11px] font-medium text-foreground">
+                    <label
+                      htmlFor="addr-line"
+                      className="text-[11px] font-medium text-foreground"
+                    >
                       Street Address &amp; Landmark
                     </label>
                     <textarea
+                      id="addr-line"
                       required
                       rows={2}
                       value={newAddress.addressLine}
@@ -718,10 +851,14 @@ function CustomerAccountContent() {
 
                   <div className="grid grid-cols-3 gap-2">
                     <div>
-                      <label className="text-[11px] font-medium text-foreground">
+                      <label
+                        htmlFor="addr-city"
+                        className="text-[11px] font-medium text-foreground"
+                      >
                         City
                       </label>
                       <input
+                        id="addr-city"
                         type="text"
                         required
                         value={newAddress.city}
@@ -732,10 +869,14 @@ function CustomerAccountContent() {
                     </div>
 
                     <div>
-                      <label className="text-[11px] font-medium text-foreground">
+                      <label
+                        htmlFor="addr-state"
+                        className="text-[11px] font-medium text-foreground"
+                      >
                         State
                       </label>
                       <input
+                        id="addr-state"
                         type="text"
                         required
                         value={newAddress.stateName}
@@ -746,10 +887,14 @@ function CustomerAccountContent() {
                     </div>
 
                     <div>
-                      <label className="text-[11px] font-medium text-foreground">
+                      <label
+                        htmlFor="addr-pincode"
+                        className="text-[11px] font-medium text-foreground"
+                      >
                         Pincode (6 digits)
                       </label>
                       <input
+                        id="addr-pincode"
                         type="text"
                         required
                         pattern="[1-9][0-9]{5}"
@@ -962,6 +1107,7 @@ function CustomerAccountContent() {
                                     src={item.image}
                                     alt={item.name}
                                     fill
+                                    sizes="64px"
                                     className="object-cover"
                                   />
                                 ) : (
@@ -1079,6 +1225,7 @@ function CustomerAccountContent() {
                     <input
                       type="text"
                       required
+                      aria-label="Order reference"
                       value={trackingReference}
                       onChange={(e) => setTrackingReference(e.target.value)}
                       placeholder="Order Reference (e.g. #KQ-10023)"
@@ -1088,6 +1235,7 @@ function CustomerAccountContent() {
 
                   <input
                     type="tel"
+                    aria-label="Phone number (optional)"
                     value={trackingPhone}
                     onChange={(e) => setTrackingPhone(e.target.value.replace(/\D/g, ""))}
                     placeholder="Phone number (optional)"

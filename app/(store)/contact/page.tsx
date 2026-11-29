@@ -153,12 +153,21 @@ export default function ContactPage() {
         }),
       });
 
+      if (!response.ok) {
+        const errData = await response.json().catch(() => null);
+        setErrorMsg(
+          errData?.error?.message ||
+            "Unable to submit inquiry. Please check the fields and try again.",
+        );
+        return;
+      }
+
       const data = await response.json().catch(() => null);
 
-      if (!response.ok || !data?.success) {
+      if (!data?.success) {
         setErrorMsg(
           data?.error?.message ||
-          "Unable to submit inquiry. Please check the fields and try again.",
+            "Unable to submit inquiry. Please check the fields and try again.",
         );
         return;
       }
@@ -251,7 +260,10 @@ export default function ContactPage() {
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
               {/* Full Name Field */}
               <div>
-                <label className="text-[11px] font-semibold uppercase tracking-[0.16em] text-foreground/80 flex items-center justify-between">
+                <label
+                  htmlFor="contact-name"
+                  className="text-[11px] font-semibold uppercase tracking-[0.16em] text-foreground/80 flex items-center justify-between"
+                >
                   <span>Your name *</span>
                   {touched.name && !errors.name && (
                     <span className="text-[10px] text-emerald-600 flex items-center gap-1 font-normal normal-case">
@@ -261,6 +273,7 @@ export default function ContactPage() {
                 </label>
                 <div className="relative">
                   <input
+                    id="contact-name"
                     required
                     type="text"
                     value={name}
@@ -286,7 +299,10 @@ export default function ContactPage() {
 
               {/* Phone Field */}
               <div>
-                <label className="text-[11px] font-semibold uppercase tracking-[0.16em] text-foreground/80 flex items-center justify-between">
+                <label
+                  htmlFor="contact-phone"
+                  className="text-[11px] font-semibold uppercase tracking-[0.16em] text-foreground/80 flex items-center justify-between"
+                >
                   <span>Phone number (optional)</span>
                   {touched.phone && !errors.phone && phone.trim() && (
                     <span className="text-[10px] text-emerald-600 flex items-center gap-1 font-normal normal-case">
@@ -296,6 +312,7 @@ export default function ContactPage() {
                 </label>
                 <div className="relative">
                   <input
+                    id="contact-phone"
                     type="tel"
                     value={phone}
                     onChange={(e) => handleChange("phone", e.target.value)}
@@ -321,7 +338,10 @@ export default function ContactPage() {
 
             {/* Email Field */}
             <div>
-              <label className="text-[11px] font-semibold uppercase tracking-[0.16em] text-foreground/80 flex items-center justify-between">
+              <label
+                htmlFor="contact-email"
+                className="text-[11px] font-semibold uppercase tracking-[0.16em] text-foreground/80 flex items-center justify-between"
+              >
                 <span>Email address *</span>
                 {touched.email && !errors.email && (
                   <span className="text-[10px] text-emerald-600 flex items-center gap-1 font-normal normal-case">
@@ -331,6 +351,7 @@ export default function ContactPage() {
               </label>
               <div className="relative">
                 <input
+                  id="contact-email"
                   required
                   type="email"
                   value={email}
@@ -356,10 +377,14 @@ export default function ContactPage() {
 
             {/* Topic Field */}
             <div>
-              <label className="text-[11px] font-semibold uppercase tracking-[0.16em] text-foreground/80">
+              <label
+                htmlFor="contact-topic"
+                className="text-[11px] font-semibold uppercase tracking-[0.16em] text-foreground/80"
+              >
                 Topic
               </label>
               <select
+                id="contact-topic"
                 value={topic}
                 onChange={(event) => setTopic(event.target.value)}
                 className="mt-2 w-full border-b border-input bg-transparent px-1 py-3 text-sm font-normal normal-case tracking-normal text-foreground outline-none focus:border-accent cursor-pointer"
@@ -376,7 +401,10 @@ export default function ContactPage() {
             {/* Message Field */}
             <div>
               <div className="flex items-center justify-between">
-                <label className="text-[11px] font-semibold uppercase tracking-[0.16em] text-foreground/80">
+                <label
+                  htmlFor="contact-message"
+                  className="text-[11px] font-semibold uppercase tracking-[0.16em] text-foreground/80"
+                >
                   How can we help? *
                 </label>
                 <span className="text-[10px] text-muted-foreground">
@@ -385,6 +413,7 @@ export default function ContactPage() {
               </div>
               <div className="relative">
                 <textarea
+                  id="contact-message"
                   required
                   rows={4}
                   value={message}

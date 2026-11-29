@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  useCallback,
   useEffect,
   useMemo,
   useRef,
@@ -44,6 +45,7 @@ import {
   type MasterStatus,
   type MasterType,
 } from "@/src/lib/store/masters";
+import { readImageDimensions } from "@/src/lib/utils/image-dimensions";
 
 type MasterDraft = {
   name: string;
@@ -92,8 +94,8 @@ export function MasterManager({
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<"all" | MasterStatus>("all");
   const [dialog, setDialog] = useState<"add" | "edit" | null>(null);
-  const [activeId, setActiveId] = useState<string | null>(null);
-  const [slugLocked, setSlugLocked] = useState(false);
+  const activeIdRef = useRef<string | null>(null);
+  const slugLockedRef = useRef(false);
   const [draft, setDraft] = useState<MasterDraft>(() => createEmptyDraft(type));
   const [parentCategories, setParentCategories] = useState<MasterItem[]>([]);
 
@@ -107,7 +109,7 @@ export function MasterManager({
     text: string;
   } | null>(null);
 
-  const loadLiveItems = () => {
+  const loadLiveItems = useCallback(() => {
     setLoading(true);
     masterApiService
       .list(type, "all", true)
@@ -130,18 +132,46 @@ export function MasterManager({
       .finally(() => {
         setLoading(false);
       });
-  };
+  }, [type]);
 
   useEffect(() => {
-    loadLiveItems();
+    let active = true;
+    setLoading(true);
+    masterApiService
+      .list(type, "all", true)
+      .then((live) => {
+        if (!active) return;
+        if (!Array.isArray(live)) {
+          setItems([]);
+          return;
+        }
+        const seen = new Set<string>();
+        const unique = live.filter((item) => {
+          if (seen.has(item.id)) return false;
+          seen.add(item.id);
+          return true;
+        });
+        setItems(unique);
+      })
+      .catch((err) => {
+        console.error("Failed to load admin master items", err);
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+
     if (type === "subcategory") {
       masterApiService
         .list("category", "all", true)
         .then((cats) => {
-          if (Array.isArray(cats)) setParentCategories(cats);
+          if (active && Array.isArray(cats)) setParentCategories(cats);
         })
         .catch(() => {});
     }
+
+    return () => {
+      active = false;
+    };
   }, [type]);
 
   useEffect(() => {
@@ -175,8 +205,8 @@ export function MasterManager({
   function startAdd() {
     setFeedback(null);
     setModalError("");
-    setActiveId(null);
-    setSlugLocked(false);
+    activeIdRef.current = null;
+    slugLockedRef.current = false;
     setDraft(createEmptyDraft(type));
     setDialog("add");
   }
@@ -184,8 +214,8 @@ export function MasterManager({
   function startEdit(item: MasterItem) {
     setFeedback(null);
     setModalError("");
-    setActiveId(item.id);
-    setSlugLocked(true);
+    activeIdRef.current = item.id;
+    slugLockedRef.current = true;
     setDraft({
       name: item.name,
       slug: item.slug,
@@ -202,7 +232,7 @@ export function MasterManager({
     setDraft((prev) => ({
       ...prev,
       name: value,
-      slug: slugLocked ? prev.slug : slugifyMasterName(value),
+      slug: slugLockedRef.current ? prev.slug : slugifyMasterName(value),
     }));
   }
 
@@ -244,21 +274,7 @@ export function MasterManager({
 
     // Validate image dimensions and aspect ratio (Category requires 4:5 Portrait)
     try {
-      const dimensions = await new Promise<{ width: number; height: number }>(
-        (resolve, reject) => {
-          const img = new window.Image();
-          const objectUrl = URL.createObjectURL(file);
-          img.onload = () => {
-            URL.revokeObjectURL(objectUrl);
-            resolve({ width: img.naturalWidth, height: img.naturalHeight });
-          };
-          img.onerror = () => {
-            URL.revokeObjectURL(objectUrl);
-            reject(new Error("Could not decode image to inspect dimensions."));
-          };
-          img.src = objectUrl;
-        },
-      );
+      const dimensions = await readImageDimensions(file);
 
       if (type === "category" && dimensions.height > 0) {
         const ratio = dimensions.width / dimensions.height;
@@ -354,10 +370,12 @@ export function MasterManager({
       return;
     }
 
+    const currentActiveId = activeIdRef.current;
+
     // Client-side Unique Name validation
     const duplicateName = items.find(
       (item) =>
-        item.id !== activeId &&
+        item.id !== currentActiveId &&
         item.name.trim().toLowerCase() === targetName.toLowerCase(),
     );
     if (duplicateName) {
@@ -371,7 +389,7 @@ export function MasterManager({
     // Client-side Unique Slug validation
     const duplicateSlug = items.find(
       (item) =>
-        item.id !== activeId &&
+        item.id !== currentActiveId &&
         item.slug.trim().toLowerCase() === targetSlug,
     );
     if (duplicateSlug) {
@@ -396,8 +414,12 @@ export function MasterManager({
     };
 
     try {
-      if (dialog === "edit" && activeId) {
-        const updated = await masterApiService.update(type, activeId, payload);
+      if (dialog === "edit" && currentActiveId) {
+        const updated = await masterApiService.update(
+          type,
+          currentActiveId,
+          payload,
+        );
         setItems((prev) =>
           prev.map((item) => (item.id === updated.id ? updated : item)),
         );
@@ -790,11 +812,11 @@ export function MasterManager({
             if (event.target === event.currentTarget) setDialog(null);
           }}
         >
-          <section
-            role="dialog"
+          <dialog
+            open
             aria-modal="true"
             aria-labelledby="master-dialog-title"
-            className="max-h-[92vh] w-full overflow-y-auto bg-popover p-5 sm:max-w-lg sm:p-7"
+            className="m-0 max-h-[92vh] w-full overflow-y-auto border-0 bg-popover p-5 sm:max-w-lg sm:p-7"
           >
             <div className="flex items-start justify-between gap-3 border-b border-border pb-4">
               <div>
@@ -889,6 +911,7 @@ export function MasterManager({
                       <input
                         type="text"
                         required
+                        aria-label="Color hex code"
                         value={draft.colorCode || ""}
                         onChange={(event) =>
                           setDraft((prev) => ({
@@ -956,15 +979,16 @@ export function MasterManager({
                 </label>
               )}
 
-              <label className="block text-xs font-medium text-foreground/90">
-                Slug *
+              <div className="block text-xs font-medium text-foreground/90">
+                <label htmlFor="master-slug-input">Slug *</label>
                 <div className="mt-1.5 flex items-center border border-input bg-white">
                   <input
+                    id="master-slug-input"
                     type="text"
                     required
                     value={draft.slug}
                     onChange={(event) => {
-                      setSlugLocked(true);
+                      slugLockedRef.current = true;
                       setDraft((prev) => ({
                         ...prev,
                         slug: event.target.value
@@ -976,9 +1000,10 @@ export function MasterManager({
                   />
                   <button
                     type="button"
+                    aria-label="Auto-generate slug from name"
                     title="Auto-generate slug from name"
                     onClick={() => {
-                      setSlugLocked(false);
+                      slugLockedRef.current = false;
                       setDraft((prev) => ({
                         ...prev,
                         slug: slugifyMasterName(prev.name),
@@ -989,7 +1014,7 @@ export function MasterManager({
                     <Sparkles size={14} />
                   </button>
                 </div>
-              </label>
+              </div>
 
               <div className="text-xs font-medium text-foreground/90">
                 <span>Status *</span>
@@ -1036,6 +1061,7 @@ export function MasterManager({
                       <input
                         ref={imageInputRef}
                         type="file"
+                        aria-label="Upload category image"
                         accept="image/png,image/jpeg,image/webp,image/avif"
                         onChange={handleImageUpload}
                         className="sr-only"
@@ -1062,6 +1088,7 @@ export function MasterManager({
                     </div>
                     <input
                       type="text"
+                      aria-label="Category cover image URL"
                       value={draft.image}
                       onChange={(event) =>
                         setDraft((prev) => ({
@@ -1113,7 +1140,7 @@ export function MasterManager({
                 </button>
               </div>
             </form>
-          </section>
+          </dialog>
         </div>
       )}
     </section>

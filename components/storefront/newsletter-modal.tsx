@@ -110,9 +110,18 @@ export function NewsletterModal() {
         }),
       });
 
+      if (!response.ok) {
+        const errPayload = await response.json().catch(() => null);
+        setError(
+          errPayload?.error?.message ||
+            "Unable to subscribe right now. Please try again.",
+        );
+        return;
+      }
+
       const payload = await response.json().catch(() => null);
 
-      if (!response.ok || !payload?.success) {
+      if (!payload?.success) {
         setError(
           payload?.error?.message ||
             "Unable to subscribe right now. Please try again.",
@@ -144,11 +153,11 @@ export function NewsletterModal() {
   if (!isOpen) return null;
 
   return (
-    <div
-      role="dialog"
+    <dialog
+      open
       aria-modal="true"
       aria-labelledby="newsletter-modal-title"
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6"
+      className="fixed inset-0 z-50 m-0 flex h-dvh w-screen max-w-none max-h-none items-center justify-center border-0 bg-transparent p-4 sm:p-6"
     >
       {/* Blurred Backdrop Overlay */}
       <div
@@ -356,6 +365,6 @@ export function NewsletterModal() {
           </div>
         </div>
       </div>
-    </div>
+    </dialog>
   );
 }

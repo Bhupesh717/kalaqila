@@ -1,21 +1,9 @@
 import { getAuthHeaders } from "@/src/lib/api/auth-token";
-import type { ApiEnvelope } from "@/src/lib/api/types/common";
+import { parseApiEnvelope } from "@/src/lib/api/http-client";
 import type { ProductVariant, StoreProduct } from "@/src/lib/store/catalog";
 
-async function parseEnvelope<T>(response: Response): Promise<T> {
-  const payload = (await response.json().catch(() => null)) as ApiEnvelope<T> | null;
-  if (!response.ok || !payload?.success) {
-    const errorMsg =
-      payload?.error?.message ??
-      (response.status === 401
-        ? "Unauthorized: Please log in as an administrator"
-        : response.status === 403
-        ? "Forbidden: Administrator privileges required"
-        : "Failed to communicate with product server");
-    throw new Error(errorMsg);
-  }
-  return payload.data;
-}
+const parseEnvelope = <T,>(response: Response) =>
+  parseApiEnvelope<T>(response, "Failed to communicate with product server");
 
 export type ProductInput = {
   name: string;

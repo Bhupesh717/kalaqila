@@ -183,20 +183,28 @@ export function ModulePage({
               </tr>
             </thead>
             <tbody>
-              {pagination.paginatedItems.map((row, index) => (
+              {pagination.paginatedItems.map((row) => (
                 <tr
-                  key={`${row[0]}-${index}`}
+                  key={row.join("::")}
+                  tabIndex={0}
                   onClick={() => setSelectedRow(row)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      setSelectedRow(row);
+                    }
+                  }}
                   className="cursor-pointer border-t border-border text-muted-foreground transition hover:bg-background"
                 >
                   {row.map((cell, cellIndex) => {
+                    const colKey = columns[cellIndex] ?? `col-${cellIndex}`;
                     const badgeClass =
                       cellIndex === row.length - 1
                         ? getStatusBadgeClass(cell)
                         : null;
                     return (
                       <td
-                        key={cellIndex}
+                        key={colKey}
                         className={`px-5 py-4 ${cellIndex === 0 ? "font-medium text-primary" : ""}`}
                       >
                         {badgeClass ? (
@@ -243,11 +251,11 @@ export function ModulePage({
             if (event.target === event.currentTarget) setSelectedRow(null);
           }}
         >
-          <section
-            role="dialog"
+          <dialog
+            open
             aria-modal="true"
             aria-labelledby="module-detail-title"
-            className="w-full max-w-md bg-popover p-6 shadow-xl"
+            className="m-0 w-full max-w-md border-0 bg-popover p-6 shadow-xl"
           >
             <div className="flex items-start justify-between gap-3">
               <div>
@@ -292,7 +300,7 @@ export function ModulePage({
                 Done
               </button>
             </div>
-          </section>
+          </dialog>
         </div>
       )}
 
@@ -304,11 +312,11 @@ export function ModulePage({
             if (event.target === event.currentTarget) setCreating(false);
           }}
         >
-          <section
-            role="dialog"
+          <dialog
+            open
             aria-modal="true"
             aria-labelledby="module-create-title"
-            className="w-full max-w-md bg-popover p-6 shadow-xl"
+            className="m-0 w-full max-w-md border-0 bg-popover p-6 shadow-xl"
           >
             <div className="flex items-start justify-between gap-3">
               <div>
@@ -375,7 +383,7 @@ export function ModulePage({
                 </button>
               </div>
             </form>
-          </section>
+          </dialog>
         </div>
       )}
     </section>

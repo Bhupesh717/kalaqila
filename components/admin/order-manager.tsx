@@ -598,6 +598,7 @@ export function OrderManager() {
                       <div className="relative inline-block">
                         <select
                           disabled={isBusy}
+                          aria-label={`Update status for order ${o.details?.reference || o.id}`}
                           value={o.order_status}
                           onChange={(e) =>
                             handleQuickStatusChange(
@@ -693,11 +694,11 @@ export function OrderManager() {
             }
           }}
         >
-          <section
-            role="dialog"
+          <dialog
+            open
             aria-modal="true"
             aria-labelledby="order-detail-title"
-            className="flex max-h-[92vh] w-full max-w-4xl flex-col bg-white shadow-2xl overflow-hidden"
+            className="m-0 flex max-h-[92vh] w-full max-w-4xl flex-col overflow-hidden border-0 bg-white shadow-2xl"
           >
             {/* Modal Header */}
             <div className="flex items-start justify-between gap-4 border-b border-border bg-stone-50/70 p-5 sm:p-6">
@@ -791,11 +792,15 @@ export function OrderManager() {
                     <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
                       {/* Order Status Select */}
                       <div>
-                        <label className="text-xs font-medium text-stone-700">
+                        <label
+                          htmlFor="order-edit-status"
+                          className="text-xs font-medium text-stone-700"
+                        >
                           Order Status *
                         </label>
                         <div className="relative mt-1">
                           <select
+                            id="order-edit-status"
                             value={editStatus}
                             onChange={(e) =>
                               setEditStatus(e.target.value as OrderStatus)
@@ -818,11 +823,15 @@ export function OrderManager() {
 
                       {/* Payment Status Select */}
                       <div>
-                        <label className="text-xs font-medium text-stone-700">
+                        <label
+                          htmlFor="order-edit-payment-status"
+                          className="text-xs font-medium text-stone-700"
+                        >
                           Payment Status
                         </label>
                         <div className="relative mt-1">
                           <select
+                            id="order-edit-payment-status"
                             value={editPaymentStatus}
                             onChange={(e) =>
                               setEditPaymentStatus(
@@ -845,10 +854,14 @@ export function OrderManager() {
 
                       {/* Shipping Carrier */}
                       <div>
-                        <label className="text-xs font-medium text-stone-700">
+                        <label
+                          htmlFor="order-edit-carrier"
+                          className="text-xs font-medium text-stone-700"
+                        >
                           Shipping Carrier
                         </label>
                         <input
+                          id="order-edit-carrier"
                           type="text"
                           value={editCarrier}
                           onChange={(e) => setEditCarrier(e.target.value)}
@@ -859,10 +872,14 @@ export function OrderManager() {
 
                       {/* Tracking Number */}
                       <div>
-                        <label className="text-xs font-medium text-stone-700">
+                        <label
+                          htmlFor="order-edit-tracking"
+                          className="text-xs font-medium text-stone-700"
+                        >
                           Tracking #
                         </label>
                         <input
+                          id="order-edit-tracking"
                           type="text"
                           value={editTracking}
                           onChange={(e) => setEditTracking(e.target.value)}
@@ -1106,7 +1123,7 @@ export function OrderManager() {
                 Done
               </button>
             </div>
-          </section>
+          </dialog>
         </div>
       )}
 
@@ -1121,11 +1138,11 @@ export function OrderManager() {
             }
           }}
         >
-          <div
-            role="dialog"
+          <dialog
+            open
             aria-modal="true"
             aria-labelledby="cancel-dialog-title"
-            className="w-full max-w-sm bg-white p-6 shadow-2xl"
+            className="m-0 w-full max-w-sm border-0 bg-white p-6 shadow-2xl"
           >
             <div className="flex items-center gap-3 text-rose-600">
               <XCircle size={22} />
@@ -1141,10 +1158,14 @@ export function OrderManager() {
               as cancelled and notify the records.
             </p>
             <div className="mt-3">
-              <label className="text-[11px] font-medium text-stone-700">
+              <label
+                htmlFor="cancel-order-reason"
+                className="text-[11px] font-medium text-stone-700"
+              >
                 Cancellation Reason (Optional)
               </label>
               <input
+                id="cancel-order-reason"
                 type="text"
                 value={cancelReason}
                 onChange={(e) => setCancelReason(e.target.value)}
@@ -1170,7 +1191,7 @@ export function OrderManager() {
                 {busyId === confirmCancelId ? "Cancelling..." : "Confirm Cancel"}
               </button>
             </div>
-          </div>
+          </dialog>
         </div>
       )}
     </section>

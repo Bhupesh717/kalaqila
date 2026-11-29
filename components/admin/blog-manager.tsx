@@ -85,7 +85,7 @@ export function BlogManager({ initialPosts }: { initialPosts: BlogPost[] }) {
   );
   const [dialog, setDialog] = useState<"add" | "edit" | "view" | null>(null);
   const [activeId, setActiveId] = useState<string | null>(null);
-  const [slugLocked, setSlugLocked] = useState(false);
+  const slugLockedRef = useRef(false);
   const [editorSessionKey, setEditorSessionKey] = useState(0);
   const [draft, setDraft] = useState<BlogDraft>(createEmptyDraft);
 
@@ -153,7 +153,7 @@ export function BlogManager({ initialPosts }: { initialPosts: BlogPost[] }) {
   function startAdd() {
     setFeedback(null);
     setActiveId(null);
-    setSlugLocked(false);
+    slugLockedRef.current = false;
     setDraft(createEmptyDraft());
     setEditorSessionKey((k) => k + 1);
     setDialog("add");
@@ -162,7 +162,7 @@ export function BlogManager({ initialPosts }: { initialPosts: BlogPost[] }) {
   function startEdit(post: BlogPost) {
     setFeedback(null);
     setActiveId(post.id);
-    setSlugLocked(true);
+    slugLockedRef.current = true;
     setDraft({
       title: post.title,
       slug: post.slug,
@@ -184,7 +184,7 @@ export function BlogManager({ initialPosts }: { initialPosts: BlogPost[] }) {
     setDraft((prev) => ({
       ...prev,
       title: nextTitle,
-      slug: slugLocked ? prev.slug : slugifyBlogTitle(nextTitle),
+      slug: slugLockedRef.current ? prev.slug : slugifyBlogTitle(nextTitle),
     }));
   }
 
@@ -611,11 +611,11 @@ export function BlogManager({ initialPosts }: { initialPosts: BlogPost[] }) {
             if (event.target === event.currentTarget) setDialog(null);
           }}
         >
-          <section
-            role="dialog"
+          <dialog
+            open
             aria-modal="true"
             aria-labelledby="blog-dialog-title"
-            className="max-h-[94vh] w-full overflow-y-auto bg-popover p-5 sm:max-w-4xl sm:p-8"
+            className="m-0 max-h-[94vh] w-full overflow-y-auto border-0 bg-popover p-5 sm:max-w-4xl sm:p-8"
           >
             <div className="flex items-start justify-between gap-3 border-b border-border pb-4">
               <div>
@@ -759,18 +759,19 @@ export function BlogManager({ initialPosts }: { initialPosts: BlogPost[] }) {
                 </div>
 
                 <div className="grid gap-4 sm:grid-cols-2">
-                  <label className="block text-xs font-medium text-foreground/90">
-                    URL Slug *
+                  <div className="block text-xs font-medium text-foreground/90">
+                    <label htmlFor="blog-slug-input">URL Slug *</label>
                     <div className="mt-1.5 flex items-center border border-input bg-white">
                       <span className="border-r border-border bg-background px-3 py-2.5 font-mono text-xs text-muted-foreground">
                         /blog/
                       </span>
                       <input
+                        id="blog-slug-input"
                         type="text"
                         required
                         value={draft.slug}
                         onChange={(event) => {
-                          setSlugLocked(true);
+                          slugLockedRef.current = true;
                           setDraft((prev) => ({
                             ...prev,
                             slug: event.target.value
@@ -783,9 +784,10 @@ export function BlogManager({ initialPosts }: { initialPosts: BlogPost[] }) {
                       />
                       <button
                         type="button"
+                        aria-label="Generate slug from title"
                         title="Generate slug from title"
                         onClick={() => {
-                          setSlugLocked(false);
+                          slugLockedRef.current = false;
                           setDraft((prev) => ({
                             ...prev,
                             slug: slugifyBlogTitle(prev.title),
@@ -796,7 +798,7 @@ export function BlogManager({ initialPosts }: { initialPosts: BlogPost[] }) {
                         <Sparkles size={14} />
                       </button>
                     </div>
-                  </label>
+                  </div>
 
                   <label className="block text-xs font-medium text-foreground/90">
                     Category *
@@ -882,6 +884,7 @@ export function BlogManager({ initialPosts }: { initialPosts: BlogPost[] }) {
                       <input
                         ref={coverUploadRef}
                         type="file"
+                        aria-label="Upload blog cover image"
                         accept="image/png,image/jpeg,image/webp,image/avif"
                         onChange={handleCoverUpload}
                         className="sr-only"
@@ -932,6 +935,7 @@ export function BlogManager({ initialPosts }: { initialPosts: BlogPost[] }) {
                       <input
                         type="text"
                         required
+                        aria-label="Cover image URL"
                         value={draft.coverImage}
                         onChange={(event) =>
                           setDraft((prev) => ({
@@ -944,6 +948,7 @@ export function BlogManager({ initialPosts }: { initialPosts: BlogPost[] }) {
                       />
                       <input
                         type="text"
+                        aria-label="Cover image caption or alt text"
                         value={draft.coverImageAlt}
                         onChange={(event) =>
                           setDraft((prev) => ({
@@ -1016,7 +1021,7 @@ export function BlogManager({ initialPosts }: { initialPosts: BlogPost[] }) {
                 </div>
               </form>
             )}
-          </section>
+          </dialog>
         </div>
       )}
     </section>

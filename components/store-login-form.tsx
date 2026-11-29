@@ -38,8 +38,15 @@ export function StoreLoginForm() {
         },
         body: JSON.stringify({ action: "send", email }),
       });
+      if (!response.ok) {
+        const errPayload = await response.json().catch(() => null);
+        setError(
+          errPayload?.error?.message ?? "Unable to send verification code.",
+        );
+        return;
+      }
       const payload = await response.json().catch(() => null);
-      if (!response.ok || !payload?.success) {
+      if (!payload?.success) {
         setError(
           payload?.error?.message ?? "Unable to send verification code.",
         );
@@ -68,8 +75,15 @@ export function StoreLoginForm() {
         },
         body: JSON.stringify({ action: "verify", email, code }),
       });
+      if (!response.ok) {
+        const errPayload = await response.json().catch(() => null);
+        setError(
+          errPayload?.error?.message ?? "Invalid or expired verification code.",
+        );
+        return;
+      }
       const payload = await response.json().catch(() => null);
-      if (!response.ok || !payload?.success) {
+      if (!payload?.success) {
         setError(
           payload?.error?.message ?? "Invalid or expired verification code.",
         );

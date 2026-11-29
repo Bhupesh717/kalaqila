@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import QRCode from "qrcode";
 import { Loader2, ShieldCheck, Smartphone, X } from "lucide-react";
 import { formatPrice } from "@/src/lib/store/catalog";
@@ -19,6 +19,8 @@ type UpiQrPaymentModalProps = {
   onFailed: (status: PaymentStatusResponse) => void;
   onCancel: () => void;
 };
+
+const emptySubscribe = () => () => {};
 
 function isMobileBrowser(): boolean {
   if (typeof navigator === "undefined") return false;
@@ -39,16 +41,19 @@ export function UpiQrPaymentModal({
 }: UpiQrPaymentModalProps) {
   const [qrDataUrl, setQrDataUrl] = useState<string>("");
   const [qrError, setQrError] = useState<string>("");
-  const [isMobile, setIsMobile] = useState(false);
+  const isMobile = useSyncExternalStore(
+    emptySubscribe,
+    isMobileBrowser,
+    () => false,
+  );
 
   const onPaidRef = useRef(onPaid);
   const onFailedRef = useRef(onFailed);
-  onPaidRef.current = onPaid;
-  onFailedRef.current = onFailed;
 
   useEffect(() => {
-    setIsMobile(isMobileBrowser());
-  }, []);
+    onPaidRef.current = onPaid;
+    onFailedRef.current = onFailed;
+  }, [onPaid, onFailed]);
 
   // Generate QR code & auto-launch UPI intent on mobile
   useEffect(() => {
@@ -118,11 +123,11 @@ export function UpiQrPaymentModal({
   if (!open) return null;
 
   return (
-    <div
-      role="dialog"
+    <dialog
+      open
       aria-modal="true"
       aria-labelledby="upi-qr-modal-title"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-xs animate-in fade-in duration-200"
+      className="fixed inset-0 z-50 m-0 flex h-dvh w-screen max-w-none max-h-none items-center justify-center border-0 bg-black/70 p-4 backdrop-blur-xs animate-in fade-in duration-200"
     >
       <div className="relative w-full max-w-md border border-border bg-white p-6 text-center shadow-2xl sm:p-8">
         <button
@@ -199,6 +204,6 @@ export function UpiQrPaymentModal({
           Cancel Payment
         </button>
       </div>
-    </div>
+    </dialog>
   );
 }

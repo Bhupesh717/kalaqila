@@ -1,5 +1,5 @@
 import { getCustomerAuthHeaders } from "@/src/lib/api/customer-auth";
-import type { ApiEnvelope } from "@/src/lib/api/types/common";
+import { parseApiEnvelope } from "@/src/lib/api/http-client";
 
 export type PaymentOrderItemSummary = {
   id: string;
@@ -55,15 +55,12 @@ export type PaymentStatusResponse = {
   order?: PaymentOrderSummary | null;
 };
 
-async function parsePaymentEnvelope<T>(response: Response): Promise<T> {
-  const payload = (await response.json().catch(() => null)) as ApiEnvelope<T> | null;
-  if (!response.ok || !payload?.success) {
-    throw new Error(
-      payload?.error?.message ?? "Unable to process payment request right now.",
-    );
-  }
-  return payload.data;
-}
+const parsePaymentEnvelope = <T,>(response: Response) =>
+  parseApiEnvelope<T>(
+    response,
+    "Unable to process payment request right now.",
+    false,
+  );
 
 export const paymentApiService = {
   /**

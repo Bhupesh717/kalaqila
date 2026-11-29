@@ -269,9 +269,17 @@ const SECTIONS: SectionItem[] = [
         </div>
         <p className="text-xs">
           To exercise any of these rights, please contact us at the details provided in the{" "}
-          <a href="#contact-us" className="text-accent underline underline-offset-4 font-medium">
+          <button
+            type="button"
+            onClick={() =>
+              document
+                .getElementById("contact-us")
+                ?.scrollIntoView({ behavior: "smooth" })
+            }
+            className="text-accent underline underline-offset-4 font-medium cursor-pointer"
+          >
             Contact Us
-          </a>{" "}
+          </button>{" "}
           section below.
         </p>
       </div>

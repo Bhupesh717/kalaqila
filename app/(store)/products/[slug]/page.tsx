@@ -14,6 +14,7 @@ async function getLiveProduct(slug: string): Promise<StoreProduct | null> {
         cache: "no-store",
       },
     );
+    if (!res.ok) return null;
     const payload = await res.json().catch(() => null);
     if (payload?.success && payload.data) {
       return payload.data;
@@ -46,5 +47,5 @@ export default async function ProductPage({
   const { slug } = await params;
   const product = await getLiveProduct(slug);
   if (!product) notFound();
-  return <ProductDetail product={product} />;
+  return <ProductDetail key={product.id} product={product} />;
 }

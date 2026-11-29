@@ -59,6 +59,20 @@ type SubscriberCounts = {
   unsubscribed: number;
 };
 
+const INQUIRY_DATE_FORMATTER = new Intl.DateTimeFormat("en-IN", {
+  day: "numeric",
+  month: "short",
+  year: "numeric",
+});
+
+const SUBSCRIBER_DATE_FORMATTER = new Intl.DateTimeFormat("en-IN", {
+  day: "numeric",
+  month: "short",
+  year: "numeric",
+  hour: "2-digit",
+  minute: "2-digit",
+});
+
 export function InquiryManager() {
   const [activeTab, setActiveTab] = useState<"inquiries" | "subscribers">("inquiries");
 
@@ -80,8 +94,49 @@ export function InquiryManager() {
   const [copiedEmails, setCopiedEmails] = useState(false);
 
   useEffect(() => {
-    fetchInquiries();
-    fetchSubscribers();
+    let active = true;
+    setLoadingInquiries(true);
+    setLoadingSubscribers(true);
+
+    fetch("/api/admin/inquiries", {
+      headers: getAuthHeaders(),
+    })
+      .then((r) => (r.ok ? r.json().catch(() => null) : null))
+      .then((res) => {
+        if (!active) return;
+        if (res?.success && Array.isArray(res.data)) {
+          setInquiries(res.data);
+          if (res.meta?.counts) {
+            setInquiryCounts(res.meta.counts);
+          }
+        }
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (active) setLoadingInquiries(false);
+      });
+
+    fetch("/api/admin/subscribers", {
+      headers: getAuthHeaders(),
+    })
+      .then((r) => (r.ok ? r.json().catch(() => null) : null))
+      .then((res) => {
+        if (!active) return;
+        if (res?.success && Array.isArray(res.data)) {
+          setSubscribers(res.data);
+          if (res.meta?.counts) {
+            setSubscriberCounts(res.meta.counts);
+          }
+        }
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (active) setLoadingSubscribers(false);
+      });
+
+    return () => {
+      active = false;
+    };
   }, []);
 
   function fetchInquiries() {
@@ -97,7 +152,7 @@ export function InquiryManager() {
     fetch(`/api/admin/inquiries?${params.toString()}`, {
       headers: getAuthHeaders(),
     })
-      .then((r) => r.json())
+      .then((r) => (r.ok ? r.json().catch(() => null) : null))
       .then((res) => {
         if (res?.success && Array.isArray(res.data)) {
           setInquiries(res.data);
@@ -120,7 +175,7 @@ export function InquiryManager() {
     fetch(`/api/admin/subscribers?${params.toString()}`, {
       headers: getAuthHeaders(),
     })
-      .then((r) => r.json())
+      .then((r) => (r.ok ? r.json().catch(() => null) : null))
       .then((res) => {
         if (res?.success && Array.isArray(res.data)) {
           setSubscribers(res.data);
@@ -140,8 +195,9 @@ export function InquiryManager() {
         headers: getAuthHeaders(),
         body: JSON.stringify({ status: newStatus }),
       });
-      const data = await res.json();
-      if (res.ok && data?.success) {
+      if (!res.ok) return;
+      const data = await res.json().catch(() => null);
+      if (data?.success) {
         setInquiries((prev) =>
           prev.map((item) => (item.id === id ? { ...item, status: newStatus as any } : item))
         );
@@ -165,8 +221,9 @@ export function InquiryManager() {
         headers: getAuthHeaders(),
         body: JSON.stringify({ admin_notes: adminNotesInput.trim() }),
       });
-      const data = await res.json();
-      if (res.ok && data?.success) {
+      if (!res.ok) return;
+      const data = await res.json().catch(() => null);
+      if (data?.success) {
         setSelectedInquiry({ ...selectedInquiry, admin_notes: adminNotesInput.trim() });
         setInquiries((prev) =>
           prev.map((item) =>
@@ -360,6 +417,7 @@ export function InquiryManager() {
               <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
               <input
                 type="text"
+                aria-label="Search inquiries by name, email, or topic"
                 value={inquirySearch}
                 onChange={(e) => setInquirySearch(e.target.value)}
                 placeholder="Search by name, email, topic..."
@@ -436,11 +494,7 @@ export function InquiryManager() {
                           </td>
 
                           <td className="px-4 py-3.5 text-muted-foreground whitespace-nowrap">
-                            {new Date(inq.created_at).toLocaleDateString("en-IN", {
-                              day: "numeric",
-                              month: "short",
-                              year: "numeric",
-                            })}
+                            {INQUIRY_DATE_FORMATTER.format(new Date(inq.created_at))}
                           </td>
 
                           <td className="px-4 py-3.5 text-right whitespace-nowrap">
@@ -516,6 +570,7 @@ export function InquiryManager() {
               <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
               <input
                 type="text"
+                aria-label="Search subscribers by email"
                 value={subscriberSearch}
                 onChange={(e) => setSubscriberSearch(e.target.value)}
                 placeholder="Search subscriber email..."
@@ -575,13 +630,7 @@ export function InquiryManager() {
                         </td>
 
                         <td className="px-4 py-3.5 text-muted-foreground whitespace-nowrap">
-                          {new Date(sub.created_at).toLocaleDateString("en-IN", {
-                            day: "numeric",
-                            month: "short",
-                            year: "numeric",
-                            hour: "2-digit",
-                            minute: "2-digit",
-                          })}
+                          {SUBSCRIBER_DATE_FORMATTER.format(new Date(sub.created_at))}
                         </td>
 
                         <td className="px-4 py-3.5 text-right whitespace-nowrap">
@@ -609,18 +658,27 @@ export function InquiryManager() {
       ========================================================================= */}
       {selectedInquiry && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 animate-in fade-in">
-          <div className="relative w-full max-w-2xl rounded-2xl border border-border bg-white p-6 shadow-2xl animate-in zoom-in-95">
+          <dialog
+            open
+            aria-modal="true"
+            aria-labelledby="inquiry-modal-title"
+            className="relative m-0 w-full max-w-2xl rounded-2xl border border-border bg-white p-6 shadow-2xl animate-in zoom-in-95"
+          >
             <div className="flex items-center justify-between border-b border-border pb-3">
               <div>
                 <span className="text-[10px] font-bold uppercase tracking-wider text-accent">
                   Contact Inquiry #{selectedInquiry.id}
                 </span>
-                <h3 className="font-serif text-xl font-bold text-primary">
+                <h3
+                  id="inquiry-modal-title"
+                  className="font-serif text-xl font-bold text-primary"
+                >
                   {selectedInquiry.subject || "Customer Inquiry"}
                 </h3>
               </div>
               <button
                 type="button"
+                aria-label="Close inquiry details"
                 onClick={() => setSelectedInquiry(null)}
                 className="rounded-lg p-1 text-muted-foreground hover:bg-secondary hover:text-primary"
               >
@@ -690,8 +748,14 @@ export function InquiryManager() {
               {/* Status Selector */}
               <div className="flex items-center justify-between border-t border-border pt-3">
                 <div className="flex items-center gap-2">
-                  <span className="text-[11px] font-semibold text-muted-foreground">Status:</span>
+                  <label
+                    htmlFor="inquiry-modal-status"
+                    className="text-[11px] font-semibold text-muted-foreground"
+                  >
+                    Status:
+                  </label>
                   <select
+                    id="inquiry-modal-status"
                     value={selectedInquiry.status}
                     onChange={(e) => handleUpdateStatus(selectedInquiry.id, e.target.value)}
                     className="h-8 rounded-lg border border-border bg-white px-2.5 text-xs font-semibold uppercase tracking-wider outline-none focus:border-accent"
@@ -717,11 +781,15 @@ export function InquiryManager() {
 
               {/* Admin Notes Section */}
               <div className="border-t border-border pt-3">
-                <label className="text-[11px] font-semibold text-muted-foreground block">
+                <label
+                  htmlFor="inquiry-admin-notes"
+                  className="text-[11px] font-semibold text-muted-foreground block"
+                >
                   Internal Admin Notes
                 </label>
                 <div className="mt-1 flex gap-2">
                   <input
+                    id="inquiry-admin-notes"
                     type="text"
                     value={adminNotesInput}
                     onChange={(e) => setAdminNotesInput(e.target.value)}
@@ -739,7 +807,7 @@ export function InquiryManager() {
                 </div>
               </div>
             </div>
-          </div>
+          </dialog>
         </div>
       )}
     </section>

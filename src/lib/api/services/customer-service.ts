@@ -1,4 +1,5 @@
 import { getAuthHeaders } from "@/src/lib/api/auth-token";
+import { parseApiEnvelope } from "@/src/lib/api/http-client";
 
 export type CustomerStatus = "active" | "blocked";
 
@@ -74,16 +75,12 @@ export const customerApiService = {
       headers: getAuthHeaders(false),
       cache: "no-store",
     });
-    const payload = await res.json().catch(() => null);
-    if (!res.ok || !payload?.success) {
-      throw new Error(
-        payload?.error?.message || payload?.message || "Failed to fetch customers",
-      );
-    }
-    const list = Array.isArray(payload?.data)
-      ? payload.data
-      : (payload?.data?.customers ?? []);
-    return list;
+    const data = await parseApiEnvelope<CustomerItem[] | { customers?: CustomerItem[] }>(
+      res,
+      "Failed to fetch customers",
+      false,
+    );
+    return Array.isArray(data) ? data : (data?.customers ?? []);
   },
 
   async getDetail(id: string): Promise<CustomerDetail> {
@@ -91,13 +88,11 @@ export const customerApiService = {
       headers: getAuthHeaders(false),
       cache: "no-store",
     });
-    const payload = await res.json().catch(() => null);
-    if (!res.ok || !payload?.success) {
-      throw new Error(
-        payload?.error?.message || payload?.message || "Failed to fetch customer details",
-      );
-    }
-    return payload.data;
+    return parseApiEnvelope<CustomerDetail>(
+      res,
+      "Failed to fetch customer details",
+      false,
+    );
   },
 
   async toggleBlock(id: string): Promise<{
@@ -114,12 +109,6 @@ export const customerApiService = {
         headers: getAuthHeaders(true),
       },
     );
-    const payload = await res.json().catch(() => null);
-    if (!res.ok || !payload?.success) {
-      throw new Error(
-        payload?.error?.message || payload?.message || "Failed to update block status",
-      );
-    }
-    return payload.data;
+    return parseApiEnvelope(res, "Failed to update block status", false);
   },
 };

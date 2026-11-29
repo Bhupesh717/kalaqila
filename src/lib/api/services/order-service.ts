@@ -1,4 +1,5 @@
 import { getAuthHeaders } from "@/src/lib/api/auth-token";
+import { parseApiEnvelope } from "@/src/lib/api/http-client";
 
 export type OrderStatus =
   | "placed"
@@ -72,16 +73,12 @@ export const orderApiService = {
       headers: getAuthHeaders(false),
       cache: "no-store",
     });
-    const payload = await res.json().catch(() => null);
-    if (!res.ok || !payload?.success) {
-      throw new Error(
-        payload?.error?.message || payload?.message || "Failed to fetch orders",
-      );
-    }
-    const list = Array.isArray(payload?.data)
-      ? payload.data
-      : (payload?.data?.orders ?? []);
-    return list;
+    const data = await parseApiEnvelope<AdminOrderRow[] | { orders?: AdminOrderRow[] }>(
+      res,
+      "Failed to fetch orders",
+      false,
+    );
+    return Array.isArray(data) ? data : (data?.orders ?? []);
   },
 
   async get(id: string): Promise<AdminOrderDetail> {
@@ -89,13 +86,11 @@ export const orderApiService = {
       headers: getAuthHeaders(false),
       cache: "no-store",
     });
-    const payload = await res.json().catch(() => null);
-    if (!res.ok || !payload?.success) {
-      throw new Error(
-        payload?.error?.message || payload?.message || "Failed to fetch order details",
-      );
-    }
-    return payload.data;
+    return parseApiEnvelope<AdminOrderDetail>(
+      res,
+      "Failed to fetch order details",
+      false,
+    );
   },
 
   async update(
@@ -113,13 +108,7 @@ export const orderApiService = {
       headers: getAuthHeaders(true),
       body: JSON.stringify(data),
     });
-    const payload = await res.json().catch(() => null);
-    if (!res.ok || !payload?.success) {
-      throw new Error(
-        payload?.error?.message || payload?.message || "Failed to update order",
-      );
-    }
-    return payload.data;
+    return parseApiEnvelope<AdminOrderDetail>(res, "Failed to update order", false);
   },
 
   async cancel(id: string, notes?: string): Promise<AdminOrderDetail> {
@@ -131,12 +120,6 @@ export const orderApiService = {
         body: JSON.stringify({ notes }),
       },
     );
-    const payload = await res.json().catch(() => null);
-    if (!res.ok || !payload?.success) {
-      throw new Error(
-        payload?.error?.message || payload?.message || "Failed to cancel order",
-      );
-    }
-    return payload.data;
+    return parseApiEnvelope<AdminOrderDetail>(res, "Failed to cancel order", false);
   },
 };

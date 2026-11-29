@@ -28,6 +28,7 @@ async function getLiveBanners() {
     const res = await fetch(getServerApiUrl("/api/banners"), {
       cache: "no-store",
     });
+    if (!res.ok) return [];
     const payload = await res.json().catch(() => null);
     if (payload?.success && Array.isArray(payload.data)) {
       return payload.data;
@@ -41,6 +42,7 @@ async function getLiveCategories() {
     const res = await fetch(getServerApiUrl("/api/categories"), {
       cache: "no-store",
     });
+    if (!res.ok) return [];
     const payload = await res.json().catch(() => null);
     if (payload?.success && Array.isArray(payload.data)) {
       return payload.data;
@@ -57,6 +59,7 @@ async function getLiveFeaturedProducts() {
         cache: "no-store",
       },
     );
+    if (!res.ok) return [];
     const payload = await res.json().catch(() => null);
     if (payload?.success && Array.isArray(payload.data)) {
       return payload.data.filter(
@@ -108,9 +111,11 @@ const WHY_CHOOSE_US = [
 ] as const;
 
 export default async function HomePage() {
-  const activeBanners = await getLiveBanners();
-  const categoryList = await getLiveCategories();
-  const featuredProducts = await getLiveFeaturedProducts();
+  const [activeBanners, categoryList, featuredProducts] = await Promise.all([
+    getLiveBanners(),
+    getLiveCategories(),
+    getLiveFeaturedProducts(),
+  ]);
 
   return (
     <main className="min-h-screen bg-background text-foreground">

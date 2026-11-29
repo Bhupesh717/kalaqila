@@ -5,6 +5,7 @@ import React, {
   useCallback,
   useContext,
   useEffect,
+  useMemo,
   useRef,
   useState,
 } from "react";
@@ -62,15 +63,18 @@ export function GlobalLoaderProvider({
   // 1. Initial Page Load Experience
   useEffect(() => {
     // Graceful brief splash screen so fonts and styles are loaded
-    const minTimer = setTimeout(() => {
+    const fadeTimer = setTimeout(() => {
       setFadeInitial(true);
-      const removeTimer = setTimeout(() => {
-        setInitialLoading(false);
-      }, 400); // fade out duration
-      return () => clearTimeout(removeTimer);
     }, 450);
 
-    return () => clearTimeout(minTimer);
+    const removeTimer = setTimeout(() => {
+      setInitialLoading(false);
+    }, 850);
+
+    return () => {
+      clearTimeout(fadeTimer);
+      clearTimeout(removeTimer);
+    };
   }, []);
 
   // 2. Next.js Route Navigation Detection
@@ -163,15 +167,18 @@ export function GlobalLoaderProvider({
     [showLoader, hideLoader]
   );
 
+  const contextValue = useMemo(
+    () => ({
+      isLoading: initialLoading || manualLoading,
+      showLoader,
+      hideLoader,
+      withLoading,
+    }),
+    [initialLoading, manualLoading, showLoader, hideLoader, withLoading],
+  );
+
   return (
-    <LoaderContext.Provider
-      value={{
-        isLoading: initialLoading || manualLoading,
-        showLoader,
-        hideLoader,
-        withLoading,
-      }}
-    >
+    <LoaderContext.Provider value={contextValue}>
       {/* Top route & API progress bar */}
       {routeTransitioning && (
         <div

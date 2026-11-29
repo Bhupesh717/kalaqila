@@ -32,7 +32,7 @@ function CollectionCatalog() {
       });
 
     fetch("/api/categories")
-      .then((res) => res.json())
+      .then((res) => (res.ok ? res.json().catch(() => null) : null))
       .then((payload) => {
         if (payload?.success && Array.isArray(payload.data)) {
           setCategoryList(payload.data);

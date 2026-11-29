@@ -62,25 +62,17 @@ export function ProductDetail({
   const { addItem, openCart, isWishlisted, toggleWishlist } = useCart();
 
   useEffect(() => {
-    setProduct(initialProduct);
-    setActiveImage(initialProduct.image);
-    setRelatedProducts(getRelatedProducts(initialProduct, 4));
-
-    if (initialProduct.variants && initialProduct.variants.length > 0) {
-      setSelectedColor(initialProduct.variants[0].color);
-      setSelectedSize(initialProduct.variants[0].size);
-    }
+    let active = true;
 
     productApiService
       .bySlug(initialProduct.slug)
       .then((live) => {
-        if (live) {
-          setProduct(live);
-          if (live.image) setActiveImage(live.image);
-          if (live.variants && live.variants.length > 0) {
-            setSelectedColor(live.variants[0].color);
-            setSelectedSize(live.variants[0].size);
-          }
+        if (!active || !live) return;
+        setProduct(live);
+        if (live.image) setActiveImage(live.image);
+        if (live.variants && live.variants.length > 0) {
+          setSelectedColor(live.variants[0].color);
+          setSelectedSize(live.variants[0].size);
         }
       })
       .catch(() => {});
@@ -88,6 +80,7 @@ export function ProductDetail({
     productApiService
       .list(initialProduct.categorySlug, 4)
       .then((rel) => {
+        if (!active) return;
         if (Array.isArray(rel) && rel.length > 0) {
           setRelatedProducts(
             rel.filter((item) => item.id !== initialProduct.id),
@@ -95,7 +88,11 @@ export function ProductDetail({
         }
       })
       .catch(() => {});
-  }, [initialProduct]);
+
+    return () => {
+      active = false;
+    };
+  }, [initialProduct.id, initialProduct.slug, initialProduct.categorySlug]);
 
   // Extract distinct colors and sizes
   const availableColors = useMemo(() => {
@@ -147,13 +144,8 @@ export function ProductDetail({
   const currentStock = activeVariant ? activeVariant.stock : product.stock;
   const currentSku = activeVariant?.sku;
   const isOutOfStock = currentStock <= 0;
-
-  // Clamped quantity
-  useEffect(() => {
-    if (quantity > currentStock && currentStock > 0) {
-      setQuantity(currentStock);
-    }
-  }, [currentStock, quantity]);
+  const effectiveQuantity =
+    currentStock > 0 ? Math.min(quantity, currentStock) : quantity;
 
   const liked = isWishlisted(product.id);
   const discountPercent =
@@ -181,7 +173,7 @@ export function ProductDetail({
 
   const handleAddToCart = () => {
     if (isOutOfStock) return;
-    addItem(product.id, quantity, {
+    addItem(product.id, effectiveQuantity, {
       size: selectedSize,
       color: selectedColor,
       sku: currentSku,
@@ -201,7 +193,7 @@ export function ProductDetail({
       sku: currentSku,
       variantId: activeVariant?.id,
       price: currentPrice,
-      quantity,
+      quantity: effectiveQuantity,
       selected: true,
       lineKey: `${product.id}::${selectedColor || "standard"}::${selectedSize || "standard"}`,
       product,
@@ -477,22 +469,26 @@ export function ProductDetail({
               <div className="inline-flex items-center rounded border border-input bg-white shadow-sm">
                 <button
                   type="button"
-                  onClick={() => setQuantity((value) => Math.max(1, value - 1))}
-                  disabled={quantity <= 1 || isOutOfStock}
+                  onClick={() =>
+                    setQuantity((value) =>
+                      Math.max(1, Math.min(currentStock, value) - 1),
+                    )
+                  }
+                  disabled={effectiveQuantity <= 1 || isOutOfStock}
                   aria-label="Decrease quantity"
                   className="p-3 text-primary transition hover:bg-background disabled:opacity-40"
                 >
                   <Minus size={14} />
                 </button>
                 <span className="min-w-10 text-center text-sm font-semibold text-primary">
-                  {quantity}
+                  {effectiveQuantity}
                 </span>
                 <button
                   type="button"
                   onClick={() =>
                     setQuantity((value) => Math.min(currentStock, value + 1))
                   }
-                  disabled={quantity >= currentStock || isOutOfStock}
+                  disabled={effectiveQuantity >= currentStock || isOutOfStock}
                   aria-label="Increase quantity"
                   className="p-3 text-primary transition hover:bg-background disabled:opacity-40"
                 >

@@ -44,7 +44,7 @@ export function ProductCard({ product }: { product: StoreProduct }) {
           }`}
         >
           {hoverImage ? (
-            <div className="relative size-full will-change-transform [transform-style:preserve-3d] transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:[transform:rotateY(180deg)] motion-reduce:transition-none">
+            <div className="relative size-full [transform-style:preserve-3d] transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:[transform:rotateY(180deg)] motion-reduce:transition-none">
               <div className="absolute inset-0 overflow-hidden [backface-visibility:hidden]">
                 <BlogCoverImage
                   src={primaryImage}

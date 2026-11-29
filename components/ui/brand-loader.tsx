@@ -127,7 +127,7 @@ export function BrandLoader({
       role="status"
       aria-live="polite"
       aria-label="Loading KiddieQuick"
-      className="fixed inset-0 z-[99999] flex flex-col items-center justify-center bg-background/95 backdrop-blur-md transition-all duration-300"
+      className="fixed inset-0 z-[99999] flex flex-col items-center justify-center bg-background/95 backdrop-blur-md transition-opacity duration-300"
     >
       {content}
     </div>

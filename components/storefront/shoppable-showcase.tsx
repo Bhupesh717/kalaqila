@@ -46,7 +46,7 @@ export function ShoppableShowcase() {
           <div className="pt-2">
             <Link
               href="/collection"
-              className="inline-flex items-center gap-2 text-[10px] tracking-[0.24em] font-semibold text-primary uppercase border-b-2 border-primary/30 hover:border-accent hover:text-accent pb-1.5 transition-all duration-300 group"
+              className="inline-flex items-center gap-2 text-[10px] tracking-[0.24em] font-semibold text-primary uppercase border-b-2 border-primary/30 hover:border-accent hover:text-accent pb-1.5 transition-colors duration-300 group"
             >
               <span>Explore Kids Collection</span>
               <ArrowRight
@@ -77,7 +77,7 @@ export function ShoppableShowcase() {
           <div className="pt-2">
             <Link
               href="/collection"
-              className="inline-flex items-center gap-2 text-[10px] tracking-[0.24em] font-semibold text-primary uppercase border-b-2 border-primary/30 hover:border-accent hover:text-accent pb-1.5 transition-all duration-300 group"
+              className="inline-flex items-center gap-2 text-[10px] tracking-[0.24em] font-semibold text-primary uppercase border-b-2 border-primary/30 hover:border-accent hover:text-accent pb-1.5 transition-colors duration-300 group"
             >
               <span>Explore Men &amp; Women</span>
               <ArrowRight

@@ -4,6 +4,7 @@ import {
   useCallback,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type FormEvent,
 } from "react";
@@ -56,7 +57,7 @@ export function DiscountManager() {
   const [statusFilter, setStatusFilter] = useState<"all" | "active" | "expired">("all");
 
   const [dialog, setDialog] = useState<"create" | "edit" | null>(null);
-  const [editingId, setEditingId] = useState<string | null>(null);
+  const editingIdRef = useRef<string | null>(null);
   const [draft, setDraft] = useState<DiscountDraft>(EMPTY_DRAFT);
 
   const [submitting, setSubmitting] = useState(false);
@@ -128,7 +129,7 @@ export function DiscountManager() {
   function openCreateDialog() {
     setDraft(EMPTY_DRAFT);
     setFormError("");
-    setEditingId(null);
+    editingIdRef.current = null;
     setDialog("create");
   }
 
@@ -141,7 +142,7 @@ export function DiscountManager() {
       label: item.label || "",
     });
     setFormError("");
-    setEditingId(item.id);
+    editingIdRef.current = item.id;
     setDialog("edit");
   }
 
@@ -192,8 +193,9 @@ export function DiscountManager() {
           type: "success",
           text: `Discount code "${created.code}" created successfully!`,
         });
-      } else if (dialog === "edit" && editingId) {
-        const updated = await discountApiService.update(editingId, {
+      } else if (dialog === "edit" && editingIdRef.current) {
+        const targetId = editingIdRef.current;
+        const updated = await discountApiService.update(targetId, {
           code,
           type: draft.type,
           value: numericValue,
@@ -202,7 +204,7 @@ export function DiscountManager() {
         });
 
         setItems((prev) =>
-          prev.map((row) => (row.id === editingId ? updated : row)),
+          prev.map((row) => (row.id === targetId ? updated : row)),
         );
         setFeedback({
           type: "success",
@@ -552,11 +554,11 @@ export function DiscountManager() {
             if (e.target === e.currentTarget && !submitting) setDialog(null);
           }}
         >
-          <section
-            role="dialog"
+          <dialog
+            open
             aria-modal="true"
             aria-labelledby="discount-dialog-title"
-            className="w-full max-w-md bg-white p-6 shadow-2xl"
+            className="m-0 w-full max-w-md border-0 bg-white p-6 shadow-2xl"
           >
             {/* Modal Header */}
             <div className="flex items-start justify-between gap-3 border-b border-border pb-4">
@@ -704,7 +706,7 @@ export function DiscountManager() {
                 </button>
               </div>
             </form>
-          </section>
+          </dialog>
         </div>
       )}
 
@@ -719,11 +721,11 @@ export function DiscountManager() {
             }
           }}
         >
-          <div
-            role="dialog"
+          <dialog
+            open
             aria-modal="true"
             aria-labelledby="delete-dialog-title"
-            className="w-full max-w-sm bg-white p-6 shadow-2xl"
+            className="m-0 w-full max-w-sm border-0 bg-white p-6 shadow-2xl"
           >
             <div className="flex items-center gap-3 text-accent">
               <AlertCircle size={22} />
@@ -756,7 +758,7 @@ export function DiscountManager() {
                 {busyId === confirmDeleteId ? "Deleting..." : "Delete"}
               </button>
             </div>
-          </div>
+          </dialog>
         </div>
       )}
     </section>

@@ -1,4 +1,5 @@
 import { getAuthHeaders } from "@/src/lib/api/auth-token";
+import { parseApiEnvelope } from "@/src/lib/api/http-client";
 
 export type DiscountType = "percentage" | "fixed";
 export type DiscountStatus = "active" | "expired" | "disabled";
@@ -36,16 +37,12 @@ export const discountApiService = {
       headers: getAuthHeaders(false),
       cache: "no-store",
     });
-    const payload = await res.json().catch(() => null);
-    if (!res.ok || !payload?.success) {
-      throw new Error(
-        payload?.error?.message || payload?.message || "Failed to fetch discounts",
-      );
-    }
-    const list = Array.isArray(payload?.data)
-      ? payload.data
-      : (payload?.data?.discounts ?? []);
-    return list;
+    const data = await parseApiEnvelope<DiscountItem[] | { discounts?: DiscountItem[] }>(
+      res,
+      "Failed to fetch discounts",
+      false,
+    );
+    return Array.isArray(data) ? data : (data?.discounts ?? []);
   },
 
   async create(data: CreateDiscountPayload): Promise<DiscountItem> {
@@ -54,13 +51,7 @@ export const discountApiService = {
       headers: getAuthHeaders(true),
       body: JSON.stringify(data),
     });
-    const payload = await res.json().catch(() => null);
-    if (!res.ok || !payload?.success) {
-      throw new Error(
-        payload?.error?.message || payload?.message || "Failed to create discount",
-      );
-    }
-    return payload.data;
+    return parseApiEnvelope<DiscountItem>(res, "Failed to create discount", false);
   },
 
   async update(id: string, data: UpdateDiscountPayload): Promise<DiscountItem> {
@@ -69,13 +60,7 @@ export const discountApiService = {
       headers: getAuthHeaders(true),
       body: JSON.stringify(data),
     });
-    const payload = await res.json().catch(() => null);
-    if (!res.ok || !payload?.success) {
-      throw new Error(
-        payload?.error?.message || payload?.message || "Failed to update discount",
-      );
-    }
-    return payload.data;
+    return parseApiEnvelope<DiscountItem>(res, "Failed to update discount", false);
   },
 
   async delete(id: string): Promise<void> {
@@ -83,11 +68,6 @@ export const discountApiService = {
       method: "DELETE",
       headers: getAuthHeaders(false),
     });
-    const payload = await res.json().catch(() => null);
-    if (!res.ok || !payload?.success) {
-      throw new Error(
-        payload?.error?.message || payload?.message || "Failed to delete discount",
-      );
-    }
+    await parseApiEnvelope<unknown>(res, "Failed to delete discount", false);
   },
 };

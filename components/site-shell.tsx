@@ -97,9 +97,18 @@ export function SiteHeader() {
           Authorization: `Bearer ${token}`,
         },
       })
-        .then((r) => r.json())
+        .then((r) => {
+          if (r.status === 401) {
+            if (active) {
+              setCustomer(null);
+              setCustomerLoggedIn(false);
+            }
+            return null;
+          }
+          return r.ok ? r.json().catch(() => null) : null;
+        })
         .then((res) => {
-          if (!active) return;
+          if (!active || !res) return;
           if (res?.success && res.data) {
             setCustomer(res.data);
             setCustomerUser(res.data, false);
@@ -153,23 +162,28 @@ export function SiteHeader() {
   }
 
   useEffect(() => {
+    let active = true;
     fetch("/api/categories")
-      .then((r) => r.json())
+      .then((r) => (r.ok ? r.json().catch(() => null) : null))
       .then((res) => {
-        if (res?.success && Array.isArray(res.data)) {
+        if (active && res?.success && Array.isArray(res.data)) {
           setCategoryList(res.data);
         }
       })
       .catch(() => { });
 
     fetch("/api/masters/subcategory")
-      .then((r) => r.json())
+      .then((r) => (r.ok ? r.json().catch(() => null) : null))
       .then((res) => {
-        if (res?.success && Array.isArray(res.data)) {
+        if (active && res?.success && Array.isArray(res.data)) {
           setSubCategoryList(res.data);
         }
       })
       .catch(() => { });
+
+    return () => {
+      active = false;
+    };
   }, []);
 
   // 100% Dynamic Navigation Groups generated from live Categories & Sub Categories in Database
@@ -591,7 +605,7 @@ export function SiteHeader() {
                             <Link
                               href={`/collection?category=${sub.categorySlug}&subcategory=${sub.slug}`}
                               onClick={() => setCollectionMenuOpen(false)}
-                              className="text-xs text-foreground/80 transition-all hover:translate-x-0.5 hover:font-medium hover:text-accent"
+                              className="text-xs text-foreground/80 transition-[color,transform] hover:translate-x-0.5 hover:font-medium hover:text-accent"
                             >
                               {sub.name}
                             </Link>
@@ -796,6 +810,7 @@ export function SiteHeader() {
                           {group.subcategories.length > 0 && (
                             <button
                               type="button"
+                              aria-label={`Toggle ${group.title} subcategories`}
                               onClick={() =>
                                 setMobileActiveCategory(
                                   isCatOpen ? null : group.categorySlug,
@@ -937,14 +952,18 @@ export function SiteFooter() {
   } | null>(null);
 
   useEffect(() => {
+    let active = true;
     fetch("/api/categories")
-      .then((r) => r.json())
+      .then((r) => (r.ok ? r.json().catch(() => null) : null))
       .then((res) => {
-        if (res?.success && Array.isArray(res.data)) {
+        if (active && res?.success && Array.isArray(res.data)) {
           setCategoryList(res.data);
         }
       })
       .catch(() => { });
+    return () => {
+      active = false;
+    };
   }, []);
 
   async function handleNewsletterSubmit(e: FormEvent<HTMLFormElement>) {
@@ -964,9 +983,20 @@ export function SiteFooter() {
         },
         body: JSON.stringify({ email: cleanEmail, source: "footer" }),
       });
+
+      if (!response.ok) {
+        const errData = await response.json().catch(() => null);
+        setNewsletterStatus({
+          type: "error",
+          message:
+            errData?.error?.message || "Failed to subscribe. Please try again.",
+        });
+        return;
+      }
+
       const data = await response.json().catch(() => null);
 
-      if (!response.ok || !data?.success) {
+      if (!data?.success) {
         setNewsletterStatus({
           type: "error",
           message:
@@ -1016,6 +1046,7 @@ export function SiteFooter() {
                 <input
                   type="email"
                   required
+                  aria-label="Email address for newsletter"
                   value={newsletterEmail}
                   onChange={(e) => setNewsletterEmail(e.target.value)}
                   placeholder="Enter your email address"

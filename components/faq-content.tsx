@@ -262,6 +262,7 @@ export function FaqContent() {
           />
           <input
             type="search"
+            aria-label="Search frequently asked questions"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search questions (e.g. tracking, returns, sizing, refund, cotton)..."

@@ -41,6 +41,7 @@ import {
   useTablePagination,
 } from "@/components/admin/table-pagination";
 import { productApiService } from "@/src/lib/api/services/product-service";
+import { readImageDimensions } from "@/src/lib/utils/image-dimensions";
 
 const ADMIN_PRODUCTS_STORAGE_KEY = "kiddiequick_admin_products_v1";
 const MAX_PRODUCT_IMAGES = 4;
@@ -124,6 +125,28 @@ export function ProductManager() {
   const [genPrice, setGenPrice] = useState<number | "">("");
   const [genComparePrice, setGenComparePrice] = useState<number | "">("");
   const [genStock, setGenStock] = useState<number | "">("");
+
+  const selectedGenColorSet = useMemo(
+    () =>
+      new Set(
+        genColors
+          .split(",")
+          .map((v) => v.trim().toLowerCase())
+          .filter(Boolean),
+      ),
+    [genColors],
+  );
+
+  const selectedGenSizeSet = useMemo(
+    () =>
+      new Set(
+        genSizes
+          .split(",")
+          .map((v) => v.trim().toLowerCase())
+          .filter(Boolean),
+      ),
+    [genSizes],
+  );
 
   const loadLiveProducts = () => {
     setLoading(true);
@@ -578,21 +601,7 @@ export function ProductManager() {
     // 2. Validate Aspect Ratio (Product requires 3:4 or 4:5 Portrait)
     for (const file of selected) {
       try {
-        const dimensions = await new Promise<{ width: number; height: number }>(
-          (resolve, reject) => {
-            const img = new window.Image();
-            const objectUrl = URL.createObjectURL(file);
-            img.onload = () => {
-              URL.revokeObjectURL(objectUrl);
-              resolve({ width: img.naturalWidth, height: img.naturalHeight });
-            };
-            img.onerror = () => {
-              URL.revokeObjectURL(objectUrl);
-              reject(new Error("Could not decode image"));
-            };
-            img.src = objectUrl;
-          },
-        );
+        const dimensions = await readImageDimensions(file);
 
         if (dimensions.height > 0) {
           const ratio = dimensions.width / dimensions.height;
@@ -1089,11 +1098,11 @@ export function ProductManager() {
             if (event.target === event.currentTarget) setDialog(null);
           }}
         >
-          <section
-            role="dialog"
+          <dialog
+            open
             aria-modal="true"
             aria-labelledby="product-dialog-title"
-            className={`max-h-[92vh] w-full overflow-y-auto bg-popover p-5 sm:p-7 ${
+            className={`m-0 max-h-[92vh] w-full overflow-y-auto border-0 bg-popover p-5 sm:p-7 ${
               dialog === "view" ? "sm:max-w-4xl" : "sm:max-w-2xl"
             }`}
           >
@@ -1142,7 +1151,7 @@ export function ProductManager() {
                           (previewImage || activeProduct.image) === imgUrl;
                         return (
                           <button
-                            key={`${imgUrl}-${idx}`}
+                            key={imgUrl}
                             type="button"
                             onClick={() => setPreviewImage(imgUrl)}
                             className={`relative aspect-[3/4] overflow-hidden rounded-xs border transition cursor-pointer ${
@@ -1237,9 +1246,9 @@ export function ProductManager() {
                                 </tr>
                               </thead>
                               <tbody>
-                                {activeProduct.variants.map((v, i) => (
+                                {activeProduct.variants.map((v) => (
                                   <tr
-                                    key={`active-var-${v.color}-${v.size}-${i}`}
+                                    key={v.id || v.sku || `${v.color}::${v.size}`}
                                     className="border-t border-border"
                                   >
                                     <td className="p-2 font-medium text-primary">
@@ -1351,9 +1360,9 @@ export function ProductManager() {
                         }}
                         className="mt-2 w-full border border-input bg-white px-3 py-3 text-sm"
                       >
-                        {categoryOptions.map((category, idx) => (
+                        {categoryOptions.map((category) => (
                           <option
-                            key={`cat-${category.slug || category.id}-${idx}`}
+                            key={category.id || category.slug}
                             value={category.slug}
                           >
                             {category.name}
@@ -1382,9 +1391,9 @@ export function ProductManager() {
                         className="mt-2 w-full border border-input bg-white px-3 py-3 text-sm"
                       >
                         <option value="">Select Sub Category</option>
-                        {filteredSubCategories.map((item, idx) => (
+                        {filteredSubCategories.map((item) => (
                           <option
-                            key={`sub-${item.slug || item.id}-${idx}`}
+                            key={item.id || item.slug}
                             value={item.slug}
                           >
                             {item.name}
@@ -1409,9 +1418,9 @@ export function ProductManager() {
                         }
                         className="mt-2 w-full border border-input bg-white px-3 py-3 text-sm"
                       >
-                        {tagOptions.map((item, idx) => (
+                        {tagOptions.map((item) => (
                           <option
-                            key={`tag-${item.slug || item.id || item.name}-${idx}`}
+                            key={item.id || item.slug || item.name}
                             value={item.name}
                           >
                             {item.name}
@@ -1543,6 +1552,7 @@ export function ProductManager() {
                             <div className="mt-2.5 flex flex-wrap items-center gap-2 rounded-xs border border-accent/30 bg-accent/5 p-2 text-xs">
                               <input
                                 type="color"
+                                aria-label="Pick new color hex"
                                 value={newColorHex}
                                 onChange={(e) => setNewColorHex(e.target.value)}
                                 title="Pick color"
@@ -1550,6 +1560,7 @@ export function ProductManager() {
                               />
                               <input
                                 type="text"
+                                aria-label="New color name"
                                 value={newColorName}
                                 onChange={(e) =>
                                   setNewColorName(e.target.value)
@@ -1559,6 +1570,7 @@ export function ProductManager() {
                               />
                               <input
                                 type="text"
+                                aria-label="New color hex value"
                                 value={newColorHex}
                                 onChange={(e) => setNewColorHex(e.target.value)}
                                 placeholder="#HEX"
@@ -1580,10 +1592,9 @@ export function ProductManager() {
                           {/* Color Chips */}
                           <div className="mt-2 flex flex-wrap gap-1.5">
                             {colorOptions.map((c) => {
-                              const isSelected = genColors
-                                .split(",")
-                                .map((v) => v.trim().toLowerCase())
-                                .includes(c.name.toLowerCase());
+                              const isSelected = selectedGenColorSet.has(
+                                c.name.toLowerCase(),
+                              );
                               return (
                                 <button
                                   key={`gen-col-${c.id}-${c.name}`}
@@ -1674,12 +1685,14 @@ export function ProductManager() {
                             <div className="mt-2.5 flex flex-wrap items-center gap-2 rounded-xs border border-accent/30 bg-accent/5 p-2 text-xs">
                               <input
                                 type="text"
+                                aria-label="New size name"
                                 value={newSizeName}
                                 onChange={(e) => setNewSizeName(e.target.value)}
                                 placeholder="Size name (e.g. 7-8Y or 38)"
                                 className="flex-1 min-w-[120px] border border-input bg-white px-2 py-1 text-xs outline-none"
                               />
                               <select
+                                aria-label="New size group"
                                 value={newSizeGroup}
                                 onChange={(e) =>
                                   setNewSizeGroup(e.target.value)
@@ -1718,10 +1731,9 @@ export function ProductManager() {
                                   s.categorySlug === sizeGroupFilter,
                               )
                               .map((s) => {
-                                const isSelected = genSizes
-                                  .split(",")
-                                  .map((v) => v.trim().toLowerCase())
-                                  .includes(s.name.toLowerCase());
+                                const isSelected = selectedGenSizeSet.has(
+                                  s.name.toLowerCase(),
+                                );
                                 return (
                                   <button
                                     key={`gen-size-${s.id}-${s.name}`}
@@ -1842,7 +1854,7 @@ export function ProductManager() {
                         <tbody>
                           {draft.variants.map((v, idx) => (
                             <tr
-                              key={`draft-variant-${v.color}-${v.size}-${idx}`}
+                              key={v.id || v.sku || `${v.color}::${v.size}::${v.sku || ""}`}
                               className="border-t border-border"
                             >
                               <td className="p-2">
@@ -1875,6 +1887,7 @@ export function ProductManager() {
                                   <input
                                     required
                                     type="text"
+                                    aria-label={`Variant ${idx + 1} color`}
                                     list="master-color-list"
                                     value={v.color}
                                     onChange={(e) => {
@@ -1901,6 +1914,7 @@ export function ProductManager() {
                                 <input
                                   required
                                   type="text"
+                                  aria-label={`Variant ${idx + 1} size`}
                                   list="master-size-list"
                                   value={v.size}
                                   onChange={(e) =>
@@ -1911,47 +1925,59 @@ export function ProductManager() {
                                 />
                               </td>
                               <td className="p-2">
-                                <input
-                                  required
-                                  type="number"
-                                  min="0"
-                                  value={v.price || ""}
-                                  onChange={(e) =>
-                                    updateVariant(idx, {
-                                      price: Number(e.target.value),
-                                    })
-                                  }
-                                  className="w-20 border border-input px-2 py-1 text-xs outline-none"
-                                />
-                              </td>
-                              <td className="p-2">
-                                <input
-                                  type="number"
-                                  min="0"
-                                  value={v.compareAtPrice || ""}
-                                  onChange={(e) =>
-                                    updateVariant(idx, {
-                                      compareAtPrice:
-                                        Number(e.target.value) || undefined,
-                                    })
-                                  }
-                                  placeholder="MRP"
-                                  className="w-20 border border-input px-2 py-1 text-xs outline-none"
-                                />
-                              </td>
-                              <td className="p-2">
-                                <input
-                                  required
-                                  type="number"
-                                  min="0"
-                                  value={v.stock}
-                                  onChange={(e) =>
-                                    updateVariant(idx, {
-                                      stock: Number(e.target.value),
-                                    })
-                                  }
-                                  className="w-16 border border-input px-2 py-1 text-xs outline-none"
-                                />
+                                  <input
+                                    required
+                                    type="number"
+                                    min="0"
+                                    aria-label={`Variant ${idx + 1} selling price`}
+                                    value={v.price || ""}
+                                    onChange={(e) => {
+                                      const parsed = Number.parseFloat(e.target.value);
+                                      updateVariant(idx, {
+                                        price: Number.isFinite(parsed)
+                                          ? Math.max(0, parsed)
+                                          : 0,
+                                      });
+                                    }}
+                                    className="w-20 border border-input px-2 py-1 text-xs outline-none"
+                                  />
+                                </td>
+                                <td className="p-2">
+                                  <input
+                                    type="number"
+                                    min="0"
+                                    aria-label={`Variant ${idx + 1} compare at price`}
+                                    value={v.compareAtPrice || ""}
+                                    onChange={(e) => {
+                                      const parsed = Number.parseFloat(e.target.value);
+                                      updateVariant(idx, {
+                                        compareAtPrice:
+                                          Number.isFinite(parsed) && parsed > 0
+                                            ? parsed
+                                            : undefined,
+                                      });
+                                    }}
+                                    placeholder="MRP"
+                                    className="w-20 border border-input px-2 py-1 text-xs outline-none"
+                                  />
+                                </td>
+                                <td className="p-2">
+                                  <input
+                                    required
+                                    type="number"
+                                    min="0"
+                                    aria-label={`Variant ${idx + 1} stock`}
+                                    value={v.stock}
+                                    onChange={(e) => {
+                                      const parsed = Number.parseInt(e.target.value, 10);
+                                      updateVariant(idx, {
+                                        stock: Number.isFinite(parsed)
+                                          ? Math.max(0, parsed)
+                                          : 0,
+                                      });
+                                    }}
+                                    className="w-16 border border-input px-2 py-1 text-xs outline-none"
+                                  />
                               </td>
                               <td className="p-2 text-center">
                                 <button
@@ -2011,6 +2037,7 @@ export function ProductManager() {
                           ref={fileInputRef}
                           type="file"
                           multiple
+                          aria-label="Upload product images"
                           accept="image/png,image/jpeg,image/webp,image/avif"
                           onChange={handleProductImageUpload}
                           className="sr-only"
@@ -2058,7 +2085,7 @@ export function ProductManager() {
                           const isCover = draft.coverImage === imgUrl;
                           return (
                             <div
-                              key={`${imgUrl}-${index}`}
+                              key={imgUrl}
                               className={`flex flex-col overflow-hidden border bg-white ${
                                 isCover
                                   ? "border-accent ring-1 ring-accent"
@@ -2189,7 +2216,7 @@ export function ProductManager() {
                 </form>
               </>
             )}
-          </section>
+          </dialog>
         </div>
       )}
     </section>

@@ -1,21 +1,9 @@
 import { getAuthHeaders } from "@/src/lib/api/auth-token";
-import type { ApiEnvelope } from "@/src/lib/api/types/common";
+import { parseApiEnvelope } from "@/src/lib/api/http-client";
 import type { BlogPost, BlogPostInput, BlogPostStatus } from "@/src/lib/store/blog";
 
-async function parseEnvelope<T>(response: Response): Promise<T> {
-  const payload = (await response.json().catch(() => null)) as ApiEnvelope<T> | null;
-  if (!response.ok || !payload?.success) {
-    const errorMsg =
-      payload?.error?.message ??
-      (response.status === 401
-        ? "Unauthorized: Please log in as an administrator"
-        : response.status === 403
-        ? "Forbidden: Administrator privileges required"
-        : "Unable to sync blog request with server");
-    throw new Error(errorMsg);
-  }
-  return payload.data;
-}
+const parseEnvelope = <T,>(response: Response) =>
+  parseApiEnvelope<T>(response, "Unable to sync blog request with server");
 
 export const blogApiService = {
   /**

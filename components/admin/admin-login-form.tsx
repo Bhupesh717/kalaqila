@@ -41,9 +41,20 @@ export function AdminLoginForm() {
         body: JSON.stringify({ email, password }),
       });
 
+      if (!response.ok) {
+        const errPayload = await response.json().catch(() => null);
+        const errorMsg =
+          errPayload?.error?.message ??
+          errPayload?.error?.fieldErrors?.email?.[0] ??
+          errPayload?.error?.fieldErrors?.password?.[0] ??
+          "Invalid email or password credentials.";
+        setErrorMessage(errorMsg);
+        return;
+      }
+
       const payload = await response.json().catch(() => null);
 
-      if (!response.ok || !payload?.success || !payload.data?.token) {
+      if (!payload?.success || !payload.data?.token) {
         const errorMsg =
           payload?.error?.message ??
           payload?.error?.fieldErrors?.email?.[0] ??
@@ -176,11 +187,8 @@ export function AdminLoginForm() {
               />
             </label>
 
-            <label
-              htmlFor="admin-password"
-              className="flex flex-col gap-2 text-xs font-medium text-foreground/90"
-            >
-              Password
+            <div className="flex flex-col gap-2 text-xs font-medium text-foreground/90">
+              <label htmlFor="admin-password">Password</label>
               <span className="flex h-12 border border-border bg-white focus-within:border-accent focus-within:ring-2 focus-within:ring-accent/15">
                 <input
                   id="admin-password"
@@ -201,7 +209,7 @@ export function AdminLoginForm() {
                   {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
                 </button>
               </span>
-            </label>
+            </div>
 
             <div className="flex justify-end">
               <button
