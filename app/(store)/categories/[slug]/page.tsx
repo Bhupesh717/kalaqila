@@ -29,23 +29,28 @@ async function getLiveCategory(slug: string): Promise<StoreCategory | null> {
   return null;
 }
 
-async function getCategoryProducts(slug: string): Promise<StoreProduct[]> {
+async function getCategoryProducts(
+  slug: string,
+): Promise<{ items: StoreProduct[]; total: number }> {
   try {
     const res = await fetch(
-      getServerApiUrl(`/api/products?category=${encodeURIComponent(slug)}`),
+      getServerApiUrl(`/api/products?category=${encodeURIComponent(slug)}&page=1&limit=24`),
       {
         cache: "no-store",
       },
     );
-    if (!res.ok) return [];
+    if (!res.ok) return { items: [], total: 0 };
     const payload = await res.json().catch(() => null);
     if (payload?.success && Array.isArray(payload.data)) {
-      return payload.data;
+      return {
+        items: payload.data,
+        total: typeof payload.meta?.total === "number" ? payload.meta.total : payload.data.length,
+      };
     }
   } catch (e) {
     console.error("Failed to fetch category products", e);
   }
-  return [];
+  return { items: [], total: 0 };
 }
 
 export async function generateMetadata({
@@ -122,15 +127,17 @@ export default async function CategoryPage({
             <h2 className="mt-1 font-serif text-3xl">Made to be remembered</h2>
           </div>
           <span className="text-xs text-muted-foreground">
-            {categoryProducts.length}{" "}
-            {categoryProducts.length === 1 ? "piece" : "pieces"}
+            {categoryProducts.total}{" "}
+            {categoryProducts.total === 1 ? "piece" : "pieces"}
           </span>
         </div>
 
-        {categoryProducts.length ? (
+        {categoryProducts.items.length ? (
           <SyncedProductGrid
-            fallbackProducts={categoryProducts}
+            fallbackProducts={categoryProducts.items}
+            initialTotal={categoryProducts.total}
             categorySlug={slug}
+            enableLoadMore
           />
         ) : (
           <div className="py-16 text-center">

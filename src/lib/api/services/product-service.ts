@@ -25,6 +25,42 @@ export type ProductInput = {
   is_featured?: boolean;
 };
 
+export type ProductListFilters = {
+  category?: string;
+  subcategory?: string;
+  search?: string;
+  minPrice?: number;
+  maxPrice?: number;
+  sort?: "featured" | "price-low" | "price-high" | "name-asc";
+  page?: number;
+  limit?: number;
+  featured?: boolean;
+};
+
+export type PaginatedProductsResult = {
+  items: StoreProduct[];
+  meta: {
+    page: number;
+    limit: number;
+    total: number;
+  };
+};
+
+type PaginatedEnvelope = {
+  success?: boolean;
+  data?: StoreProduct[];
+  meta?: { page?: number; limit?: number; total?: number };
+  error?: { message?: string };
+  message?: string;
+};
+
+const SORT_QUERY_MAP: Record<NonNullable<ProductListFilters["sort"]>, string | undefined> = {
+  featured: undefined,
+  "price-low": "price-asc",
+  "price-high": "price-desc",
+  "name-asc": "name-asc",
+};
+
 export const productApiService = {
   /**
    * Public Storefront Product List
@@ -41,6 +77,70 @@ export const productApiService = {
     const url = `/api/products${params.toString() ? `?${params.toString()}` : ""}`;
     const response = await fetch(url, { cache: "no-store" });
     return parseEnvelope<StoreProduct[]>(response);
+  },
+
+  /**
+   * Public Storefront Paginated Product List with server-side filters
+   */
+  async listPaginated(
+    filters: ProductListFilters = {},
+    signal?: AbortSignal,
+  ): Promise<PaginatedProductsResult> {
+    const page = filters.page ?? 1;
+    const limit = filters.limit ?? 24;
+    const params = new URLSearchParams();
+    params.set("page", String(page));
+    params.set("limit", String(limit));
+
+    if (filters.category && filters.category !== "all") {
+      params.set("category", filters.category);
+    }
+    if (filters.subcategory && filters.subcategory !== "all") {
+      params.set("subcategory", filters.subcategory);
+    }
+    if (filters.search?.trim()) {
+      params.set("search", filters.search.trim());
+    }
+    if (filters.minPrice !== undefined && filters.minPrice > 0) {
+      params.set("minPrice", String(filters.minPrice));
+    }
+    if (filters.maxPrice !== undefined && filters.maxPrice < 50000) {
+      params.set("maxPrice", String(filters.maxPrice));
+    }
+    if (filters.featured !== undefined) {
+      params.set("featured", filters.featured ? "1" : "0");
+    }
+    const sortParam = filters.sort ? SORT_QUERY_MAP[filters.sort] : undefined;
+    if (sortParam) {
+      params.set("sort", sortParam);
+    }
+
+    const response = await fetch(`/api/products?${params.toString()}`, {
+      cache: "no-store",
+      signal,
+    });
+    if (!response.ok) {
+      const errPayload = (await response.json().catch(() => null)) as PaginatedEnvelope | null;
+      throw new Error(
+        errPayload?.error?.message ?? errPayload?.message ?? "Failed to load products",
+      );
+    }
+
+    const payload = (await response.json().catch(() => null)) as PaginatedEnvelope | null;
+    if (!payload?.success) {
+      throw new Error(
+        payload?.error?.message ?? payload?.message ?? "Failed to load products",
+      );
+    }
+
+    const items = Array.isArray(payload.data) ? payload.data : [];
+    const meta = {
+      page: payload.meta?.page ?? page,
+      limit: payload.meta?.limit ?? limit,
+      total: payload.meta?.total ?? items.length,
+    };
+
+    return { items, meta };
   },
 
   /**
