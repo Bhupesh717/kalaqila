@@ -1,9 +1,9 @@
 "use client";
 
-import { Suspense, useEffect, useMemo, useState, type FormEvent } from "react";
-import { useSearchParams } from "next/navigation";
+import { useState, useEffect, useMemo, Suspense, type FormEvent } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { Check, Loader2, LockKeyhole, MapPinCheck, Tag } from "lucide-react";
+import { Check, Loader2, LockKeyhole, MapPinCheck, QrCode, Tag } from "lucide-react";
 import {
   DEMO_PROMO_CODES,
   FREE_SHIPPING_THRESHOLD,
@@ -20,6 +20,12 @@ import {
 import { BlogCoverImage } from "@/components/storefront/blog-cover-image";
 import { useCart, type CartItem } from "@/components/storefront/cart-provider";
 import { PageIntro, SiteFooter, SiteHeader } from "@/components/site-shell";
+import { UpiQrPaymentModal } from "@/components/storefront/upi-qr-payment-modal";
+import {
+  paymentApiService,
+  type CheckoutInitiationResponse,
+  type PaymentOrderSummary,
+} from "@/src/lib/api/services/payment-service";
 import {
   getCustomerToken,
   getCustomerUser,
@@ -46,6 +52,7 @@ type CompletedOrder = {
 };
 
 function CheckoutForm() {
+  const router = useRouter();
   const searchParams = useSearchParams();
   const isBuyNow = searchParams.get("buyNow") === "1";
   const { items, selectedTotal, clearSelectedItems } = useCart();
@@ -116,6 +123,14 @@ function CheckoutForm() {
   const [completedOrder, setCompletedOrder] = useState<CompletedOrder | null>(
     null,
   );
+  const [unpaidOrderId, setUnpaidOrderId] = useState<string | null>(null);
+  const [pendingPayment, setPendingPayment] = useState<{
+    upiIntentUrl: string;
+    custRefNum: string;
+    orderReference: string;
+    amount: number;
+    orderPayload: PaymentOrderSummary;
+  } | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -471,62 +486,16 @@ function CheckoutForm() {
       }
     }
 
-    setSubmittingOrder(true);
-    try {
-      const response = await fetch("/api/checkout", {
-        method: "POST",
-        headers: getCustomerAuthHeaders(),
-        body: JSON.stringify({
-          fullName: parsed.data.fullName,
-          email: parsed.data.email,
-          phone: parsed.data.phone,
-          address: parsed.data.address,
-          city: parsed.data.city,
-          stateCode: parsed.data.stateCode,
-          stateName: parsed.data.stateName,
-          pinCode: parsed.data.pinCode,
-          paymentMethod,
-          promoCode: appliedPromo?.code,
-          items: activeItems.map((item) => ({
-            id: item.product.id,
-            name: item.product.name,
-            price: item.unitPrice ?? item.product.price,
-            quantity: item.quantity,
-            size: item.size,
-            color: item.color || "Standard",
-            sku: item.sku,
-            variant_id: item.variantId,
-            image: item.product.image,
-          })),
-        }),
-      });
-
-      const payload = await response.json().catch(() => null);
-
-      if (!response.ok || !payload?.success || !payload.data) {
-        if (payload?.error?.fieldErrors) {
-          const mappedErrors: CheckoutFieldErrors = {};
-          for (const [k, msgs] of Object.entries(payload.error.fieldErrors)) {
-            if (Array.isArray(msgs) && msgs.length > 0) {
-              mappedErrors[k as CheckoutFieldName] = msgs[0] as string;
-            }
-          }
-          setFieldErrors((prev) => ({ ...prev, ...mappedErrors }));
-        }
-        setServerOrderError(
-          payload?.error?.message ?? "Failed to place order.",
-        );
-        return;
-      }
-
-      const order = payload.data;
+    function finalizeOrderSuccess(order: PaymentOrderSummary) {
+      setPendingPayment(null);
+      setUnpaidOrderId(null);
       setCompletedOrder({
-        reference: order.reference || `MV-${order.id}`,
+        reference: order.reference || `KQ-${order.id}`,
         customerName: order.customerName,
         city: order.city,
         stateName: order.stateName,
         pinCode: order.pinCode,
-        paymentMethod: order.paymentMethod,
+        paymentMethod: order.paymentMethod || "UPI / QR",
         items: activeItems,
         subtotal: order.subtotal,
         discount: order.discount,
@@ -542,14 +511,113 @@ function CheckoutForm() {
       } else {
         clearSelectedItems();
       }
+    }
+
+    setSubmittingOrder(true);
+    try {
+      let initData: CheckoutInitiationResponse;
+
+      if (unpaidOrderId) {
+        initData = await paymentApiService.retryOrderPayment(unpaidOrderId);
+      } else {
+        const response = await fetch("/api/checkout", {
+          method: "POST",
+          headers: getCustomerAuthHeaders(),
+          body: JSON.stringify({
+            fullName: parsed.data.fullName,
+            email: parsed.data.email,
+            phone: parsed.data.phone,
+            address: parsed.data.address,
+            city: parsed.data.city,
+            stateCode: parsed.data.stateCode,
+            stateName: parsed.data.stateName,
+            pinCode: parsed.data.pinCode,
+            paymentMethod: "UPI / QR",
+            promoCode: appliedPromo?.code,
+            items: activeItems.map((item) => ({
+              id: item.product.id,
+              name: item.product.name,
+              price: item.unitPrice ?? item.product.price,
+              quantity: item.quantity,
+              size: item.size,
+              color: item.color || "Standard",
+              sku: item.sku,
+              variant_id: item.variantId,
+              image: item.product.image,
+            })),
+          }),
+        });
+
+        const payload = await response.json().catch(() => null);
+
+        if (!response.ok || !payload?.success || !payload.data) {
+          if (payload?.error?.fieldErrors) {
+            const mappedErrors: CheckoutFieldErrors = {};
+            for (const [k, msgs] of Object.entries(payload.error.fieldErrors)) {
+              if (Array.isArray(msgs) && msgs.length > 0) {
+                mappedErrors[k as CheckoutFieldName] = msgs[0] as string;
+              }
+            }
+            setFieldErrors((prev) => ({ ...prev, ...mappedErrors }));
+          }
+          setServerOrderError(
+            payload?.error?.message ?? "Failed to initiate order.",
+          );
+          return;
+        }
+
+        initData = payload.data as CheckoutInitiationResponse;
+      }
+
+      const order = initData.order;
+      setUnpaidOrderId(order.id);
+
+      if (initData.upiIntentUrl) {
+        setPendingPayment({
+          upiIntentUrl: initData.upiIntentUrl,
+          custRefNum: initData.custRefNum || initData.order_no,
+          orderReference: order.reference || `#KQ-${order.id}`,
+          amount: order.total,
+          orderPayload: order,
+        });
+      } else {
+        finalizeOrderSuccess(order);
+      }
     } catch (err) {
       setServerOrderError(
         err instanceof Error
           ? err.message
-          : "Unable to place order. Please try again.",
+          : "Unable to initiate payment. Please try again.",
       );
     } finally {
       setSubmittingOrder(false);
+    }
+  }
+
+  function handlePaymentConfirmed(order: PaymentOrderSummary) {
+    setPendingPayment(null);
+    setUnpaidOrderId(null);
+    setCompletedOrder({
+      reference: order.reference || `KQ-${order.id}`,
+      customerName: order.customerName,
+      city: order.city,
+      stateName: order.stateName,
+      pinCode: order.pinCode,
+      paymentMethod: order.paymentMethod || "UPI / QR",
+      items: activeItems,
+      subtotal: order.subtotal,
+      discount: order.discount,
+      shipping: order.shipping,
+      total: order.total,
+    });
+    if (isBuyNow) {
+      try {
+        window.sessionStorage.removeItem("kiddiequick_buynow_item");
+      } catch {
+        // ignore
+      }
+    } else {
+      clearSelectedItems();
     }
   }
 
@@ -563,12 +631,12 @@ function CheckoutForm() {
     <main className="min-h-screen bg-background text-foreground">
       <SiteHeader />
       <PageIntro
-        eyebrow="KiddieQuick · Checkout preview"
+        eyebrow="KiddieQuick · Secure Checkout"
         title={completedOrder ? "Thank you" : "A few details"}
         copy={
           completedOrder
-            ? "Your demo order preview is ready. No payment has been charged."
-            : "Complete the form to preview the final step. This demo does not charge you or create a real payment."
+            ? "Your UPI payment is confirmed and your order is being prepared for dispatch."
+            : "Enter your delivery details and complete payment securely via UPI / QR."
         }
       />
       <div className="container mx-auto px-4 py-8 sm:px-6 sm:py-12">
@@ -579,22 +647,21 @@ function CheckoutForm() {
                 <Check />
               </span>
               <p className="mt-4 text-[10px] font-semibold uppercase tracking-[0.22em] text-accent">
-                Order reference #{completedOrder.reference}
+                Order reference {completedOrder.reference}
               </p>
               <h2 className="mt-2 font-serif text-3xl">
                 Thank you, {completedOrder.customerName}
               </h2>
               <p className="mt-2 text-sm text-muted-foreground">
-                Preview order prepared for {completedOrder.city},{" "}
+                Order confirmed for {completedOrder.city},{" "}
                 {completedOrder.stateName} – {completedOrder.pinCode} (
-                {completedOrder.paymentMethod}). Checkout payments and backend
-                order storage are in demo mode.
+                {completedOrder.paymentMethod}). Payment verified successfully.
               </p>
             </div>
 
             <div className="mt-8 border-t border-border pt-6">
               <h3 className="text-[10px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">
-                Items in your preview
+                Order Summary
               </h3>
               <div className="mt-4 space-y-3">
                 {completedOrder.items.map(({ lineKey, product, quantity }) => (
@@ -909,36 +976,30 @@ function CheckoutForm() {
                 </span>
                 <h2 className="font-serif text-2xl">Payment method</h2>
               </div>
-              <div className="mt-4 grid gap-3 sm:grid-cols-3">
-                {["UPI / QR", "Credit / Debit Card", "Cash on Delivery"].map(
-                  (option) => (
-                    <label
-                      key={option}
-                      className={`flex cursor-pointer items-center gap-2 border px-3 py-3 text-xs transition ${
-                        paymentMethod === option
-                          ? "border-primary bg-background font-medium"
-                          : "border-input"
-                      }`}
-                    >
-                      <input
-                        type="radio"
-                        name="paymentMethod"
-                        value={option}
-                        checked={paymentMethod === option}
-                        onChange={() => setPaymentMethod(option)}
-                        className="accent-accent"
-                      />
-                      {option}
-                    </label>
-                  ),
-                )}
+              <div className="mt-4">
+                <label className="flex cursor-pointer items-center justify-between gap-3 border border-primary bg-background px-4 py-3.5 text-xs font-medium">
+                  <span className="flex items-center gap-2.5">
+                    <input
+                      type="radio"
+                      name="paymentMethod"
+                      value="UPI / QR"
+                      checked
+                      onChange={() => setPaymentMethod("UPI / QR")}
+                      className="accent-accent"
+                    />
+                    <QrCode size={16} className="text-accent" />
+                    <span>UPI / QR (Google Pay, PhonePe, Paytm, BHIM)</span>
+                  </span>
+                  <span className="rounded bg-accent/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-accent">
+                    Instant
+                  </span>
+                </label>
               </div>
 
               <div className="mt-6 flex gap-3 border-t border-border pt-5 text-xs leading-5 text-muted-foreground">
-                <LockKeyhole size={15} className="mt-0.5 shrink-0" />
+                <LockKeyhole size={15} className="mt-0.5 shrink-0 text-emerald-600" />
                 <p>
-                  Checkout is in demo mode. No payment details are requested or
-                  processed.
+                  Pay securely using any UPI app. On desktop, scan the instant QR code; on mobile, approve directly inside your UPI app.
                 </p>
               </div>
             </section>
@@ -1063,12 +1124,12 @@ function CheckoutForm() {
                 className="mt-5 w-full bg-primary py-4 text-[10px] font-semibold uppercase tracking-[0.18em] text-white transition hover:bg-primary/90 disabled:opacity-50"
               >
                 {submittingOrder
-                  ? "Placing order..."
+                  ? "Initiating UPI..."
                   : lookingUpPin
                     ? "Verifying PIN..."
                     : isBuyNow
-                      ? `Complete Buy Now · ${formatPrice(grandTotal)}`
-                      : `Place order · ${formatPrice(grandTotal)}`}
+                      ? `Pay & Complete Buy Now · ${formatPrice(grandTotal)}`
+                      : `Pay & Place Order · ${formatPrice(grandTotal)}`}
               </button>
               <p className="mt-3 text-center text-[9px] leading-4 text-muted-foreground">
                 Authentic handcrafted pieces · Insured pan-India dispatch
@@ -1094,6 +1155,32 @@ function CheckoutForm() {
           </div>
         )}
       </div>
+
+      {pendingPayment && (
+        <UpiQrPaymentModal
+          open
+          upiIntentUrl={pendingPayment.upiIntentUrl}
+          custRefNum={pendingPayment.custRefNum}
+          orderReference={pendingPayment.orderReference}
+          amount={pendingPayment.amount}
+          onPaid={(status) =>
+            handlePaymentConfirmed(status.order || pendingPayment.orderPayload)
+          }
+          onFailed={(status) => {
+            setPendingPayment(null);
+            router.push(
+              `/payment-failed?order_id=${encodeURIComponent(status.orderId || pendingPayment.orderPayload.id)}`,
+            );
+          }}
+          onCancel={() => {
+            setPendingPayment(null);
+            setServerOrderError(
+              "Payment cancelled. Click Pay & Place Order to generate a fresh UPI QR.",
+            );
+          }}
+        />
+      )}
+
       <SiteFooter />
     </main>
   );
