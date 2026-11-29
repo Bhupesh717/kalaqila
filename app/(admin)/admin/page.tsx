@@ -45,6 +45,7 @@ const quickActions = [
   { label: "Manage blog posts", href: "/admin/blogs" },
   { label: "Review all orders", href: "/admin/orders" },
   { label: "Create festive discount", href: "/admin/discounts" },
+  { label: "Configure website settings", href: "/admin/settings" },
 ] as const;
 
 const ADMIN_DATE_FORMATTER = new Intl.DateTimeFormat("en-IN", {

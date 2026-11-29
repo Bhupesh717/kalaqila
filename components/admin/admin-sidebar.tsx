@@ -20,6 +20,7 @@ import {
   Palette,
   Receipt,
   Ruler,
+  Settings,
   ShoppingBag,
   Sparkles,
   Tag,
@@ -37,6 +38,7 @@ const sections = [
   { label: "Discounts", href: "/admin/discounts", icon: Tag },
   { label: "Blogs", href: "/admin/blogs", icon: BookOpen },
   { label: "Inquiries & Leads", href: "/admin/inquiries", icon: Mail },
+  { label: "Website Settings", href: "/admin/settings", icon: Settings },
 ];
 
 const masterSections = [

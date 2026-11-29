@@ -56,6 +56,7 @@ export function AdminAuthShell({ children }: { children: ReactNode }) {
     ["Discounts", "/admin/discounts"],
     ["Blogs", "/admin/blogs"],
     ["Inquiries", "/admin/inquiries"],
+    ["Settings", "/admin/settings"],
     ["Master", "/admin/master"],
   ];
 
