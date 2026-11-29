@@ -103,12 +103,22 @@ export function OrdersTable({
                       {o.details?.paymentMethod || "COD"} •{" "}
                       <span
                         className={
-                          o.details?.paymentStatus === "paid"
-                            ? "text-emerald-700 font-semibold"
-                            : "text-amber-700"
+                          (o.details?.paymentStatus || o.payment_status) === "paid"
+                            ? "font-semibold text-emerald-700"
+                            : (o.details?.paymentStatus || o.payment_status) === "failed"
+                            ? "font-semibold text-rose-700"
+                            : (o.details?.paymentStatus || o.payment_status) === "refunded"
+                            ? "font-semibold text-purple-700"
+                            : "font-semibold text-amber-700"
                         }
                       >
-                        {o.details?.paymentStatus === "paid" ? "Paid" : "Pending"}
+                        {(o.details?.paymentStatus || o.payment_status) === "paid"
+                          ? "Paid"
+                          : (o.details?.paymentStatus || o.payment_status) === "failed"
+                          ? "Failed"
+                          : (o.details?.paymentStatus || o.payment_status) === "refunded"
+                          ? "Refunded"
+                          : "Pending"}
                       </span>
                     </span>
                   </div>
@@ -507,7 +517,7 @@ export function OrderDetailDialog({
   return (
     <div
       role="presentation"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-3 sm:p-5 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/60 p-3 sm:p-5 backdrop-blur-xs"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget && !updatingStatus) onClose();
       }}
@@ -516,7 +526,7 @@ export function OrderDetailDialog({
         open
         aria-modal="true"
         aria-labelledby="order-detail-title"
-        className="m-0 flex max-h-[92vh] w-full max-w-4xl flex-col overflow-hidden border-0 bg-white shadow-2xl"
+        className="relative my-auto flex max-h-[92vh] w-full max-w-4xl flex-col overflow-hidden border-0 bg-white shadow-2xl"
       >
         <div className="flex items-start justify-between gap-4 border-b border-border bg-stone-50/70 p-5 sm:p-6">
           <div>
@@ -626,7 +636,7 @@ export function OrderCancelDialog({
   return (
     <div
       role="presentation"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/60 p-4"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget && !busy) onClose();
       }}
@@ -635,7 +645,7 @@ export function OrderCancelDialog({
         open
         aria-modal="true"
         aria-labelledby="cancel-dialog-title"
-        className="m-0 w-full max-w-sm border-0 bg-white p-6 shadow-2xl"
+        className="relative my-auto w-full max-w-sm border-0 bg-white p-6 shadow-2xl"
       >
         <div className="flex items-center gap-3 text-rose-600">
           <XCircle size={22} />

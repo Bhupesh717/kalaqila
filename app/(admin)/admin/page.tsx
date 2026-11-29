@@ -267,7 +267,17 @@ export default function AdminPage() {
                       {order.paymentMethod || "UPI"}
                     </td>
                     <td className="py-3 pl-4">
-                      <span className="inline-block bg-success/10 px-2 py-0.5 text-[10px] font-semibold text-success uppercase tracking-wider">
+                      <span
+                        className={`inline-block px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider border ${
+                          order.orderStatus === "cancelled" || order.paymentStatus === "failed"
+                            ? "border-rose-200 bg-rose-50 text-rose-700"
+                            : order.orderStatus === "delivered"
+                            ? "border-emerald-200 bg-emerald-50 text-emerald-700"
+                            : order.orderStatus === "shipped"
+                            ? "border-sky-200 bg-sky-50 text-sky-700"
+                            : "border-amber-200 bg-amber-50 text-amber-700"
+                        }`}
+                      >
                         {order.orderStatus || "Processing"}
                       </span>
                     </td>

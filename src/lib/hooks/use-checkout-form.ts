@@ -11,6 +11,7 @@ import {
   type CheckoutFieldName,
 } from "@/src/lib/store/checkout-validation";
 import { useCart, type CartItem } from "@/components/storefront/cart-provider";
+import { useSiteSettings } from "@/components/providers/site-settings-provider";
 import {
   paymentApiService,
   type CheckoutInitiationResponse,
@@ -41,6 +42,7 @@ export type PendingCheckoutPayment = {
 
 export function useCheckoutForm(isBuyNow: boolean) {
   const { items, selectedTotal, clearSelectedItems } = useCart();
+  const { settings } = useSiteSettings();
   const [buyNowItem, setBuyNowItem] = useState<CartItem | null>(null);
 
   useEffect(() => {
@@ -268,10 +270,12 @@ export function useCheckoutForm(isBuyNow: boolean) {
 
   const discount = computePromoDiscount(activeSubtotal, appliedPromo);
   const discountedSubtotal = Math.max(0, activeSubtotal - discount);
+  const freeThreshold = Number(settings.free_shipping_threshold) || FREE_SHIPPING_THRESHOLD;
+  const standardFee = Number(settings.default_shipping_fee) || STANDARD_SHIPPING_FEE;
   const shippingFee =
-    activeSubtotal === 0 || discountedSubtotal >= FREE_SHIPPING_THRESHOLD
+    activeSubtotal === 0 || discountedSubtotal >= freeThreshold
       ? 0
-      : STANDARD_SHIPPING_FEE;
+      : standardFee;
   const grandTotal = discountedSubtotal + shippingFee;
 
   async function applyPromoCode() {

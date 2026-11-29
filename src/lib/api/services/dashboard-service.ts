@@ -22,6 +22,7 @@ export type DashboardData = {
     customerEmail?: string;
     total: number;
     orderStatus?: string;
+    paymentStatus?: string;
     formattedDate?: string;
     paymentMethod?: string;
   }>;

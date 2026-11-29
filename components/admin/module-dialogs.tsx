@@ -17,7 +17,7 @@ export function ModuleDetailDialog({
   return (
     <div
       role="presentation"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-5"
+      className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/50 p-5"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
@@ -26,7 +26,7 @@ export function ModuleDetailDialog({
         open
         aria-modal="true"
         aria-labelledby="module-detail-title"
-        className="m-0 w-full max-w-md border-0 bg-popover p-6 shadow-xl"
+        className="relative my-auto w-full max-w-md border-0 bg-popover p-6 shadow-xl"
       >
         <div className="flex items-start justify-between gap-3">
           <div>
@@ -96,7 +96,7 @@ export function ModuleCreateDialog({
   return (
     <div
       role="presentation"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-5"
+      className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/50 p-5"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
@@ -105,7 +105,7 @@ export function ModuleCreateDialog({
         open
         aria-modal="true"
         aria-labelledby="module-create-title"
-        className="m-0 w-full max-w-md border-0 bg-popover p-6 shadow-xl"
+        className="relative my-auto w-full max-w-md border-0 bg-popover p-6 shadow-xl"
       >
         <div className="flex items-start justify-between gap-3">
           <div>

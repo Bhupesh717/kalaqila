@@ -20,12 +20,14 @@ import {
   SiteHeaderSearchBar,
 } from "@/components/storefront/layout/site-header-parts";
 import { useHeaderData } from "@/src/lib/hooks/use-header-data";
+import { useSiteSettings } from "@/components/providers/site-settings-provider";
 
 export function SiteHeader() {
   const pathname = usePathname();
   const router = useRouter();
   const { count, wishlistCount, openCart } = useCart();
   const { navGroups, customer, customerLoggedIn, handleLogout } = useHeaderData();
+  const { settings } = useSiteSettings();
 
   const [menuOpen, setMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -94,7 +96,8 @@ export function SiteHeader() {
       {bannerVisible && (
         <div className="relative bg-primary px-8 py-1.5 text-center text-[10px] font-medium tracking-[0.16em] text-primary-foreground">
           <span>
-            KiddieQuick · Smart Kids, Men &amp; Women Fashion · Free Shipping above ₹2,000
+            {settings.announcement_text ||
+              `${settings.brand_name} · Smart Kids, Men & Women Fashion · Free Shipping above ₹${Number(settings.free_shipping_threshold).toLocaleString("en-IN")}`}
           </span>
           <button
             type="button"

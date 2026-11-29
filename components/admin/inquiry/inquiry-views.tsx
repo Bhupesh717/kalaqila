@@ -357,12 +357,12 @@ export function InquiryDetailDialog({
   onClose: () => void;
 }) {
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 animate-in fade-in">
+    <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/50 p-4 animate-in fade-in">
       <dialog
         open
         aria-modal="true"
         aria-labelledby="inquiry-modal-title"
-        className="relative m-0 w-full max-w-2xl rounded-2xl border border-border bg-white p-6 shadow-2xl animate-in zoom-in-95"
+        className="relative my-auto w-full max-w-2xl rounded-2xl border border-border bg-white p-6 shadow-2xl animate-in zoom-in-95"
       >
         <div className="flex items-center justify-between border-b border-border pb-3">
           <div>

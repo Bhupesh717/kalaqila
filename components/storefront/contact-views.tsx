@@ -3,22 +3,30 @@
 import type { FormEvent } from "react";
 import { AlertCircle, Check, CheckCircle2, Loader2, Mail, MapPin, Phone } from "lucide-react";
 import type { ContactFormValues } from "@/src/lib/store/contact-form";
+import { useSiteSettings } from "@/components/providers/site-settings-provider";
 
 export function ContactInfoColumn() {
+  const { settings } = useSiteSettings();
+  const addressText = settings.address
+    ? `${settings.address}, ${settings.city} - ${settings.pincode}, ${settings.state}, India`
+    : "10/523, Malviya Nagar Road, Jaipur - 302017, Rajasthan, India";
+
   return (
     <div className="flex flex-col gap-5 text-sm text-muted-foreground">
       <p className="flex items-center gap-3">
-        <MapPin size={17} className="text-accent" /> 10/523, Malviya Nagar Road, Jaipur - 302017,
-        Rajasthan, India
+        <MapPin size={17} className="text-accent" /> {addressText}
       </p>
-      <a href="tel:+918824700161" className="flex items-center gap-3 hover:text-accent transition">
-        <Phone size={17} className="text-accent" /> +91 (882) 470-0161
-      </a>
       <a
-        href="mailto:hello@kiddiequick.in"
+        href={`tel:${settings.support_phone}`}
         className="flex items-center gap-3 hover:text-accent transition"
       >
-        <Mail size={17} className="text-accent" /> hello@kiddiequick.in
+        <Phone size={17} className="text-accent" /> {settings.support_phone}
+      </a>
+      <a
+        href={`mailto:${settings.support_email}`}
+        className="flex items-center gap-3 hover:text-accent transition"
+      >
+        <Mail size={17} className="text-accent" /> {settings.support_email}
       </a>
       <div className="mt-6 border-t border-border pt-6 leading-7">
         Monday–Saturday

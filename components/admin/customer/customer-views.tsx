@@ -292,7 +292,7 @@ export function CustomerDetailDialog({
   return (
     <div
       role="presentation"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/60 p-4 backdrop-blur-xs"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -301,7 +301,7 @@ export function CustomerDetailDialog({
         open
         aria-modal="true"
         aria-labelledby="customer-detail-title"
-        className="m-0 flex max-h-[90vh] w-full max-w-3xl flex-col overflow-hidden border-0 bg-white shadow-2xl"
+        className="relative my-auto flex max-h-[90vh] w-full max-w-3xl flex-col overflow-hidden border-0 bg-white shadow-2xl"
       >
         <div className="flex items-start justify-between gap-4 border-b border-border bg-stone-50/60 p-6">
           <div>

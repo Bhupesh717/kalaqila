@@ -159,7 +159,7 @@ export function DiscountFormDialog({
   return (
     <div
       role="presentation"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/50 p-4"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget && !submitting) onClose();
       }}
@@ -168,7 +168,7 @@ export function DiscountFormDialog({
         open
         aria-modal="true"
         aria-labelledby="discount-dialog-title"
-        className="m-0 w-full max-w-md border-0 bg-white p-6 shadow-2xl"
+        className="relative my-auto w-full max-w-md border-0 bg-white p-6 shadow-2xl"
       >
         <div className="flex items-start justify-between gap-3 border-b border-border pb-4">
           <div>
@@ -309,7 +309,7 @@ export function DiscountDeleteDialog({
   return (
     <div
       role="presentation"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/50 p-4"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget && !busy) onClose();
       }}
@@ -318,7 +318,7 @@ export function DiscountDeleteDialog({
         open
         aria-modal="true"
         aria-labelledby="delete-dialog-title"
-        className="m-0 w-full max-w-sm border-0 bg-white p-6 shadow-2xl"
+        className="relative my-auto w-full max-w-sm border-0 bg-white p-6 shadow-2xl"
       >
         <div className="flex items-center gap-3 text-accent">
           <AlertCircle size={22} />

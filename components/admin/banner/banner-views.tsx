@@ -427,7 +427,7 @@ export function BannerDialog({
   return (
     <div
       role="presentation"
-      className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 sm:items-center sm:p-5"
+      className="fixed inset-0 z-50 flex items-end justify-center overflow-y-auto bg-black/50 sm:items-center sm:p-5"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
@@ -436,7 +436,7 @@ export function BannerDialog({
         open
         aria-modal="true"
         aria-labelledby="banner-dialog-title"
-        className="m-0 max-h-[92vh] w-full overflow-y-auto border-0 bg-popover p-5 sm:max-w-2xl sm:p-7"
+        className="relative my-auto max-h-[92vh] w-full overflow-y-auto border-0 bg-popover p-5 sm:max-w-2xl sm:p-7"
       >
         <div className="flex items-start justify-between gap-3 border-b border-border pb-4">
           <div>

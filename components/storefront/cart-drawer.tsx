@@ -9,6 +9,7 @@ import {
   type StoreProduct,
 } from "@/src/lib/store/catalog";
 import { BlogCoverImage } from "@/components/storefront/blog-cover-image";
+import { useSiteSettings } from "@/components/providers/site-settings-provider";
 
 const DEFAULT_LINE_VARIANT = "standard";
 
@@ -50,6 +51,8 @@ export function CartDrawer({
   toggleSelected,
   closeCart,
 }: CartDrawerProps) {
+  const { settings } = useSiteSettings();
+
   useEffect(() => {
     if (!open) return;
     const previousOverflow = document.body.style.overflow;
@@ -65,7 +68,8 @@ export function CartDrawer({
   }, [open, closeCart]);
 
   if (!open) return null;
-  const remaining = Math.max(0, FREE_SHIPPING_THRESHOLD - selectedTotal);
+  const freeThreshold = Number(settings.free_shipping_threshold) || FREE_SHIPPING_THRESHOLD;
+  const remaining = Math.max(0, freeThreshold - selectedTotal);
   const hasSelected = items.some((item) => item.selected);
 
   return (
@@ -99,14 +103,14 @@ export function CartDrawer({
         <div className="border-b border-border px-5 py-4">
           <p className="text-xs font-medium text-success">
             {remaining === 0
-              ? "Free shipping on orders above Rs. 2,000 unlocked!"
+              ? `Free shipping on orders above Rs. ${freeThreshold.toLocaleString("en-IN")} unlocked!`
               : `Add ${formatPrice(remaining)} more for free domestic shipping.`}
           </p>
           <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-secondary">
             <div
               className="h-full rounded-full bg-success transition-[width] duration-300"
               style={{
-                width: `${Math.min(100, (selectedTotal / FREE_SHIPPING_THRESHOLD) * 100)}%`,
+                width: `${Math.min(100, (selectedTotal / freeThreshold) * 100)}%`,
               }}
             />
           </div>

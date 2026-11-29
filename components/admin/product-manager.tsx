@@ -97,7 +97,7 @@ export function ProductManager() {
       {pm.dialog && (
         <div
           role="presentation"
-          className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 sm:items-center sm:p-5"
+          className="fixed inset-0 z-50 flex items-end justify-center overflow-y-auto bg-black/50 sm:items-center sm:p-5"
           onMouseDown={(event) => {
             if (event.target === event.currentTarget) pm.setDialog(null);
           }}
@@ -106,7 +106,7 @@ export function ProductManager() {
             open
             aria-modal="true"
             aria-labelledby="product-dialog-title"
-            className={`m-0 max-h-[92vh] w-full overflow-y-auto border-0 bg-popover p-5 sm:p-7 ${
+            className={`relative my-auto max-h-[92vh] w-full overflow-y-auto border-0 bg-popover p-5 sm:p-7 ${
               pm.dialog === "view" ? "sm:max-w-4xl" : "sm:max-w-2xl"
             }`}
           >
