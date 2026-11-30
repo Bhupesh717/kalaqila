@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Blog & Journal",
   description:
-    "Stories from KiddieQuick — kids fashion tips, Indian ethnic wear guides, modern western styling notes, and fabric care.",
+    "Stories from Kala Qila — kids fashion tips, Indian ethnic wear guides, modern western styling notes, and fabric care.",
 };
 
 async function getLiveBlogs(): Promise<BlogPost[]> {
@@ -22,7 +22,7 @@ async function getLiveBlogs(): Promise<BlogPost[]> {
     if (payload?.success && Array.isArray(payload.data)) {
       return payload.data;
     }
-  } catch {}
+  } catch { }
   return [];
 }
 
@@ -33,9 +33,9 @@ export default async function BlogPage() {
     <main className="min-h-screen bg-background text-foreground">
       <SiteHeader />
       <PageIntro
-        eyebrow="The KiddieQuick Journal"
+        eyebrow="The Kala Qila Journal"
         title="Stories & Styling Guides"
-        copy="Practical kids fashion tips, festive ethnic wear guides, and thoughtful everyday textile care from KiddieQuick."
+        copy="Practical kids fashion tips, festive ethnic wear guides, and thoughtful everyday textile care from Kala Qila."
       />
       <BlogListing posts={activePosts} />
       <SiteFooter />

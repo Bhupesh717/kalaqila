@@ -12,7 +12,7 @@ interface BrandLoaderProps {
 
 export function BrandLoader({
   fullscreen = true,
-  text = "KiddieQuick",
+  text = "Kala Qila",
   subtext = "Preparing your experience...",
   size = "md",
 }: BrandLoaderProps) {
@@ -54,7 +54,7 @@ export function BrandLoader({
         >
           <Image
             src="/k-logo.png"
-            alt="KiddieQuick"
+            alt="Kala Qila"
             width={logoImgSize}
             height={logoImgSize}
             priority
@@ -126,7 +126,7 @@ export function BrandLoader({
     <div
       role="status"
       aria-live="polite"
-      aria-label="Loading KiddieQuick"
+      aria-label="Loading Kala Qila"
       className="fixed inset-0 z-[99999] flex flex-col items-center justify-center bg-background/95 backdrop-blur-md transition-opacity duration-300"
     >
       {content}

@@ -34,7 +34,7 @@ export async function generateMetadata({
   const product = await getLiveProduct(slug);
   if (!product) return { title: "Product not found" };
   return {
-    title: `${product.name} · KiddieQuick`,
+    title: `${product.name} · Kala Qila`,
     description: product.description,
   };
 }

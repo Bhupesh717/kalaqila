@@ -4,7 +4,7 @@
 export function triggerGlobalLoading(active: boolean, message?: string) {
   if (typeof window === "undefined") return;
   window.dispatchEvent(
-    new CustomEvent("kiddiequick:loader", {
+    new CustomEvent("kalaqila:loader", {
       detail: { active, message },
     }),
   );

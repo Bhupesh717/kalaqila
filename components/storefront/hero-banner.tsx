@@ -10,7 +10,7 @@ import heroBanner from "@/public/Majisavesh_Banner.png";
 import { useSiteSettings } from "@/components/providers/site-settings-provider";
 
 const DEFAULT_BANNER_ALT =
-  "KiddieQuick — Smart Kids, Men & Women Wear. Modern Indian & Western Collections";
+  "Kala Qila — Smart Kids, Men & Women Wear. Modern Indian & Western Collections";
 
 function BannerImage({
   banner,
@@ -46,7 +46,7 @@ function BannerImage({
 
 export function HeroBanner({ banners }: { banners: StoreBanner[] }) {
   const { settings } = useSiteSettings();
-  const brand = settings.brand_name || "KiddieQuick";
+  const brand = settings.brand_name || "Kala Qila";
   const tagline = settings.tagline || "Smart Kids, Men & Women Fashion";
   const [activeIndex, setActiveIndex] = useState(0);
   const [paused, setPaused] = useState(false);

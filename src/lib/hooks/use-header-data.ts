@@ -60,13 +60,13 @@ export function useHeaderData() {
     }
 
     syncCustomer();
-    window.addEventListener("kiddiequick_customer_auth_changed", syncCustomer);
+    window.addEventListener("kalaqila_customer_auth_changed", syncCustomer);
     window.addEventListener("storage", syncCustomer);
 
     return () => {
       active = false;
       window.removeEventListener(
-        "kiddiequick_customer_auth_changed",
+        "kalaqila_customer_auth_changed",
         syncCustomer,
       );
       window.removeEventListener("storage", syncCustomer);

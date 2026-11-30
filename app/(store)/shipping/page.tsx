@@ -5,7 +5,7 @@ import { ShippingViews } from "@/components/storefront/shipping-views";
 export const metadata: Metadata = {
   title: "Shipping & Returns",
   description:
-    "Shipping timelines, pan-India delivery, and return policy for KiddieQuick.",
+    "Shipping timelines, pan-India delivery, and return policy for Kala Qila.",
 };
 
 export default function ShippingPage() {

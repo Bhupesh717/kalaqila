@@ -69,14 +69,14 @@ export function AdminAuthShell({ children }: { children: ReactNode }) {
           <Link href="/admin" className="inline-flex items-center gap-2">
             <Image
               src="/logo.png"
-              alt="KiddieQuick"
+              alt="Kala Qila"
               width={619}
               height={624}
               sizes="90px"
               className="h-9 w-auto object-contain"
             />
             <span className="text-[10px] font-semibold uppercase tracking-[0.14em] text-accent">
-              KiddieQuick Admin
+              Kala Qila Admin
             </span>
           </Link>
           <div className="flex items-center gap-3">

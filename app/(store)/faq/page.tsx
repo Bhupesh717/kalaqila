@@ -3,9 +3,9 @@ import { PageIntro, SiteFooter, SiteHeader } from "@/components/site-shell";
 import { FaqContent } from "@/components/faq-content";
 
 export const metadata: Metadata = {
-  title: "Frequently Asked Questions (FAQ) | KiddieQuick",
+  title: "Frequently Asked Questions (FAQ) | Kala Qila",
   description:
-    "Find answers to common questions about KiddieQuick orders, shipping timelines, 7-day returns, sizing guides, bio-washed cotton, and payment options.",
+    "Find answers to common questions about Kala Qila orders, shipping timelines, 7-day returns, sizing guides, bio-washed cotton, and payment options.",
 };
 
 export default function FaqPage() {
@@ -16,7 +16,7 @@ export default function FaqPage() {
       <PageIntro
         eyebrow="Help & Support Center"
         title="Frequently Asked Questions"
-        copy="Everything you need to know about shopping, orders, sizes, returns, and fabrics at KiddieQuick."
+        copy="Everything you need to know about shopping, orders, sizes, returns, and fabrics at Kala Qila."
       />
 
       <FaqContent />

@@ -26,8 +26,8 @@ import { LegalPolicyLayout, type PolicySectionItem } from "@/components/legal-po
 type SectionItem = PolicySectionItem;
 
 function getPrivacySections(settings: WebsiteSettings): SectionItem[] {
-  const brand = settings.brand_name || "KiddieQuick";
-  const email = settings.support_email || "hello@kiddiequick.in";
+  const brand = settings.brand_name || "Kala Qila";
+  const email = settings.support_email || "hello@kalaqila.in";
   const phone = settings.support_phone || "+91 98765 43210";
   const cleanPhone = phone.replace(/[^0-9+]/g, "");
   const addressStr =

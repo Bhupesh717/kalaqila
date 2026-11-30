@@ -25,9 +25,9 @@ export type WebsiteSettings = {
 };
 
 export const DEFAULT_WEBSITE_SETTINGS: WebsiteSettings = {
-  brand_name: "KiddieQuick",
+  brand_name: "Kala Qila",
   tagline: "Smart Kids & Occasion Wear",
-  support_email: "hello@kiddiequick.in",
+  support_email: "hello@kalaqila.in",
   support_phone: "+91 98765 43210",
   whatsapp_number: "+91 98765 43210",
   address: "Plot No. 12, Fashion Street, Mansarovar",
@@ -38,10 +38,10 @@ export const DEFAULT_WEBSITE_SETTINGS: WebsiteSettings = {
   free_shipping_threshold: 1999,
   default_shipping_fee: 99,
   currency_symbol: "₹",
-  instagram_url: "https://instagram.com/kiddiequick",
-  facebook_url: "https://facebook.com/kiddiequick",
+  instagram_url: "https://instagram.com/kalaqila",
+  facebook_url: "https://facebook.com/kalaqila",
   youtube_url: "",
-  meta_title: "KiddieQuick — Contemporary Indian Kidswear",
+  meta_title: "Kala Qila — Contemporary Indian Kidswear",
   meta_description: "Handcrafted occasion kidswear made with organic and skin-friendly fabrics.",
 };
 

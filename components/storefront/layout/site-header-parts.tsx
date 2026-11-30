@@ -12,7 +12,7 @@ export function SiteHeaderBrand() {
     <Link
       href="/"
       className="inline-flex shrink-0 items-center gap-1.5 sm:gap-2.5"
-      aria-label={`${settings.brand_name || "KiddieQuick"} home`}
+      aria-label={`${settings.brand_name || "Kala Qila"} home`}
     >
       <Image
         src="/logo.png"
@@ -24,14 +24,9 @@ export function SiteHeaderBrand() {
       />
       <div className="flex flex-col items-start">
         <div className="flex items-center gap-1">
-          <Image
-            src="/KiddieQuick-Logo.svg"
-            alt={settings.brand_name || "KiddieQuick"}
-            width={704}
-            height={121}
-            priority
-            className="h-[17px] sm:h-6 md:h-[28px] w-auto object-contain"
-          />
+          <span className="font-serif text-lg sm:text-xl md:text-2xl font-bold tracking-tight text-primary leading-none">
+            {settings.brand_name || "Kala Qila"}
+          </span>
         </div>
         <span className="text-[7.5px] sm:text-[9px] font-medium uppercase tracking-[0.12em] sm:tracking-[0.18em] text-muted-foreground leading-none mt-0.5">
           {settings.tagline || "Kids · Men · Women Wear"}

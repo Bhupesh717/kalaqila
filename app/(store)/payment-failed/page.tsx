@@ -38,7 +38,7 @@ function PaymentFailedContent() {
       .then((data) => {
         if (active) setOrder(data);
       })
-      .catch(() => {})
+      .catch(() => { })
       .finally(() => {
         if (active) setLoading(false);
       });
@@ -168,7 +168,7 @@ function PaymentFailedContent() {
 
 export default function PaymentFailedPage() {
   const { settings } = useSiteSettings();
-  const brand = settings.brand_name || "KiddieQuick";
+  const brand = settings.brand_name || "Kala Qila";
   const city = settings.city || "Jaipur";
 
   return (

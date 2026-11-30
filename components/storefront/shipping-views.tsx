@@ -10,7 +10,7 @@ export function ShippingViews() {
 
   const freeThreshold = Number(settings.free_shipping_threshold) || 1999;
   const defaultFee = Number(settings.default_shipping_fee) || 99;
-  const brand = settings.brand_name || "KiddieQuick";
+  const brand = settings.brand_name || "Kala Qila";
 
   const policies = [
     {

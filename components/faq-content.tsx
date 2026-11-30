@@ -26,8 +26,8 @@ interface FaqItem {
 }
 
 function getFaqData(settings: WebsiteSettings): FaqItem[] {
-  const brand = settings.brand_name || "KiddieQuick";
-  const email = settings.support_email || "hello@kiddiequick.in";
+  const brand = settings.brand_name || "Kala Qila";
+  const email = settings.support_email || "hello@kalaqila.in";
   const phone = settings.support_phone || "+91 98765 43210";
   const cleanPhone = phone.replace(/[^0-9+]/g, "");
   const freeThresh = Number(settings.free_shipping_threshold) || 1999;
@@ -38,7 +38,7 @@ function getFaqData(settings: WebsiteSettings): FaqItem[] {
   // Orders & Delivery
   {
     category: "orders",
-    question: "How do I track my KiddieQuick order?",
+    question: "How do I track my Kala Qila order?",
     answer: (
       <p>
         Once your order is dispatched, you will receive a tracking link via SMS and email. You can also track your shipment live at any time by visiting our{" "}
@@ -154,13 +154,13 @@ function getFaqData(settings: WebsiteSettings): FaqItem[] {
     question: "What fabrics do you use? Are they safe for sensitive skin?",
     answer: (
       <p>
-        All KiddieQuick garments are crafted from premium bio-washed 100% breathable cotton, fine linen blends, and soft organic fabrics. We avoid harsh dyes and abrasive synthetic fibers to ensure complete comfort and safety for delicate, sensitive skin in Indian climates.
+        All Kala Qila garments are crafted from premium bio-washed 100% breathable cotton, fine linen blends, and soft organic fabrics. We avoid harsh dyes and abrasive synthetic fibers to ensure complete comfort and safety for delicate, sensitive skin in Indian climates.
       </p>
     ),
   },
   {
     category: "sizing",
-    question: "How should I wash and care for KiddieQuick garments?",
+    question: "How should I wash and care for Kala Qila garments?",
     answer: (
       <p>
         We recommend a gentle machine wash or hand wash in cold water with mild liquid detergent. Wash dark colors separately and avoid tumble drying on high heat. Iron on medium setting inside out, especially on embroidered or printed areas.
@@ -186,7 +186,7 @@ function getFaqData(settings: WebsiteSettings): FaqItem[] {
   },
   {
     category: "payments",
-    question: "Is it safe to make online payments on KiddieQuick?",
+    question: "Is it safe to make online payments on Kala Qila?",
     answer: (
       <p>
         Yes, 100% safe. All transactions are processed through RBI-authorized, PCI-DSS Level 1 compliant payment gateways protected with 256-bit SSL encryption. We never store your card numbers or CVV on our servers.

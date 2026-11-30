@@ -21,7 +21,7 @@ export type BlogPostInput = Omit<BlogPost, "id" | "updatedAt"> & {
   updatedAt?: string;
 };
 
-export const BLOG_STORAGE_KEY = "kiddiequick_blogs_v1";
+export const BLOG_STORAGE_KEY = "kalaqila_blogs_v1";
 
 export const BLOG_CATEGORIES = [
   "Kids Fashion",
@@ -38,7 +38,7 @@ export const AVAILABLE_BLOG_IMAGES = [
   { label: "Mustard Zari Suit", value: "/products/mustard-poshak.png" },
   { label: "Mogra Rose Silk", value: "/products/rose-silk.png" },
   { label: "Kundan Rani Haar", value: "/products/kundan-haar.png" },
-  { label: "KiddieQuick Banner", value: "/Majisavesh_Banner.png" },
+  { label: "Kala Qila Banner", value: "/Majisavesh_Banner.png" },
 ] as const;
 
 export function slugifyBlogTitle(input: string): string {

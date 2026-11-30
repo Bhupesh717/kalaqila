@@ -71,10 +71,10 @@ export function AdminSidebar({
   return (
     <aside className="fixed inset-y-0 left-0 z-40 hidden w-64 border-r border-border bg-white lg:flex lg:flex-col">
       <div className="border-b border-border px-5 py-5">
-        <Link href="/" className="flex items-center gap-3" aria-label="KiddieQuick Admin">
+        <Link href="/" className="flex items-center gap-3" aria-label="Kala Qila Admin">
           <Image
             src="/logo.png"
-            alt="KiddieQuick Admin Logo"
+            alt="Kala Qila Admin Logo"
             width={619}
             height={624}
             priority
@@ -83,7 +83,7 @@ export function AdminSidebar({
           <div className="flex flex-col">
             <div className="flex items-center gap-1.5">
               <span className="font-serif text-lg font-bold tracking-tight text-primary">
-                KiddieQuick
+                Kala Qila
               </span>
 
             </div>

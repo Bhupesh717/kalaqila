@@ -133,7 +133,7 @@ export function AboutEthosSection() {
               />
             </div>
             <p className="px-3 py-2 text-[9px] font-semibold uppercase tracking-[0.18em] text-accent">
-              KiddieQuick · Fashion Studio
+              Kala Qila · Fashion Studio
             </p>
           </div>
         </div>
@@ -146,7 +146,7 @@ export function AboutEthosSection() {
             Thoughtful fashion. Made for every milestone.
           </h2>
           <p className="mt-6 text-sm leading-8 text-muted-foreground sm:text-base sm:leading-8">
-            KiddieQuick began with a clear purpose: high quality, beautiful
+            Kala Qila began with a clear purpose: high quality, beautiful
             fashion for kids, men, and women shouldn&apos;t be complicated or
             overpriced. Too often, festive and daily clothing forces a
             compromise between comfort, durability, and contemporary style.
@@ -208,7 +208,7 @@ export function AboutCraftPillarsSection() {
             The craft pillars
           </p>
           <h2 className="mt-3 font-serif text-3xl text-primary sm:text-5xl">
-            What makes a KiddieQuick piece
+            What makes a Kala Qila piece
           </h2>
           <p className="mt-3 text-sm leading-7 text-muted-foreground">
             Three disciplines guide every weave, stitch, and finish leaving our
@@ -297,11 +297,11 @@ export function AboutProcessSection() {
 
 export function AboutQuoteAndSupportSection() {
   const { settings } = useSiteSettings();
-  const brand = settings.brand_name || "KiddieQuick";
+  const brand = settings.brand_name || "Kala Qila";
   const addressStr = [settings.address, settings.city, settings.state, settings.pincode, "India"].filter(Boolean).join(", ");
   const phone = settings.whatsapp_number || settings.support_phone || "+91 (882) 470-0161";
   const cleanPhone = phone.replace(/[^0-9+]/g, "");
-  const email = settings.support_email || "hello@kiddiequick.in";
+  const email = settings.support_email || "hello@kalaqila.in";
 
   return (
     <>

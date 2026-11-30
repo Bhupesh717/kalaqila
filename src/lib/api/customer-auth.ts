@@ -1,11 +1,11 @@
 /**
- * Customer Authentication & Token Helper for KiddieQuick
+ * Customer Authentication & Token Helper for Kala Qila
  * Handles customer Bearer tokens, profile storage, and event broadcasting.
  */
 
-export const CUSTOMER_TOKEN_KEY = "kiddiequick_customer_token";
+export const CUSTOMER_TOKEN_KEY = "kalaqila_customer_token";
 export const LEGACY_CUSTOMER_TOKEN_KEY = "majisavesh_customer_token";
-export const CUSTOMER_USER_KEY = "kiddiequick_customer_user";
+export const CUSTOMER_USER_KEY = "kalaqila_customer_user";
 export const LEGACY_CUSTOMER_USER_KEY = "majisavesh_customer_user";
 
 export type CustomerUser = {
@@ -86,15 +86,15 @@ export function getCustomerAuthHeaders(includeContentType = true): HeadersInit {
 
 export function notifyCustomerAuthChanged(): void {
   if (typeof window === "undefined") return;
-  window.dispatchEvent(new Event("kiddiequick_customer_auth_changed"));
+  window.dispatchEvent(new Event("kalaqila_customer_auth_changed"));
 }
 
 export function subscribeCustomerAuth(callback: () => void): () => void {
   if (typeof window === "undefined") return () => {};
-  window.addEventListener("kiddiequick_customer_auth_changed", callback);
+  window.addEventListener("kalaqila_customer_auth_changed", callback);
   window.addEventListener("storage", callback);
   return () => {
-    window.removeEventListener("kiddiequick_customer_auth_changed", callback);
+    window.removeEventListener("kalaqila_customer_auth_changed", callback);
     window.removeEventListener("storage", callback);
   };
 }

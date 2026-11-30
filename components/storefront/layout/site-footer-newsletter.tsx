@@ -76,7 +76,7 @@ export function SiteFooterNewsletter() {
               Stay Connected
             </span>
             <h3 className="mt-1.5 font-serif text-2xl font-bold text-primary sm:text-3xl">
-              Join the {settings.brand_name || "KiddieQuick"} Family
+              Join the {settings.brand_name || "Kala Qila"} Family
             </h3>
             <p className="mt-2 text-xs leading-5 text-muted-foreground">
               Subscribe for exclusive previews of upcoming kids, men &amp; women

@@ -35,7 +35,7 @@ export function SiteHeaderMegaMenu({
               Explore by Category &amp; Style
             </p>
             <h3 className="font-serif text-lg text-primary">
-              KiddieQuick Collections
+              Kala Qila Collections
             </h3>
           </div>
           <Link
@@ -105,7 +105,7 @@ export function SiteHeaderMegaMenu({
           </span>
           <span className="flex items-center gap-1.5">
             <ShieldCheck size={14} className="text-accent" />
-            100% Genuine {settings.brand_name || "KiddieQuick"} Brand Quality
+            100% Genuine {settings.brand_name || "Kala Qila"} Brand Quality
           </span>
         </div>
       </div>

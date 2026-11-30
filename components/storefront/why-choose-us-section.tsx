@@ -56,7 +56,7 @@ export function WhyChooseUsSection({
   description: string;
 }) {
   const { settings } = useSiteSettings();
-  const brand = settings.brand_name || "KiddieQuick";
+  const brand = settings.brand_name || "Kala Qila";
 
   return (
     <section className="border-t border-border bg-stone-50/70 py-16 sm:py-24">

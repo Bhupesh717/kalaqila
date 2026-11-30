@@ -9,8 +9,8 @@ import {
   NewsletterVisualColumn,
 } from "@/components/storefront/newsletter-modal-views";
 
-const STORAGE_KEY_SUBSCRIBED = "kiddiequick_newsletter_subscribed";
-const STORAGE_KEY_DISMISSED = "kiddiequick_newsletter_dismissed_at";
+const STORAGE_KEY_SUBSCRIBED = "kalaqila_newsletter_subscribed";
+const STORAGE_KEY_DISMISSED = "kalaqila_newsletter_dismissed_at";
 const DISMISS_COOLDOWN_MS = 3 * 24 * 60 * 60 * 1000; // 3 days cooldown if closed without subscribing
 const COUPON_CODE = "WELCOME10";
 

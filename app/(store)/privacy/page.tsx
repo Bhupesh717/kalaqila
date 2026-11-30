@@ -3,9 +3,9 @@ import { PageIntro, SiteFooter, SiteHeader } from "@/components/site-shell";
 import { PrivacyContent } from "@/components/privacy-content";
 
 export const metadata: Metadata = {
-  title: "Privacy Policy | KiddieQuick LLP",
+  title: "Privacy Policy | Kala Qila LLP",
   description:
-    "Learn how KiddieQuick LLP collects, uses, and safeguards your personal information, orders, and data security.",
+    "Learn how Kala Qila LLP collects, uses, and safeguards your personal information, orders, and data security.",
 };
 
 export default function PrivacyPage() {
@@ -16,7 +16,7 @@ export default function PrivacyPage() {
       <PageIntro
         eyebrow="Trust & Transparency"
         title="Privacy Policy"
-        copy="Learn how KiddieQuick LLP collects, protects, and handles your personal information across our e-commerce platform."
+        copy="Learn how Kala Qila LLP collects, protects, and handles your personal information across our e-commerce platform."
       />
 
       <PrivacyContent />

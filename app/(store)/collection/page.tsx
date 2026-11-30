@@ -147,7 +147,7 @@ export default function CollectionPage() {
       <SiteHeader />
       <PageIntro
         eyebrow="Curated Catalog"
-        title={`${settings.brand_name || "KiddieQuick"} Collection`}
+        title={`${settings.brand_name || "Kala Qila"} Collection`}
         copy="Discover our signature range of smart apparel for Kids, Men, and Women, crafted with bio-washed, skin-friendly fabrics."
       />
       <Suspense

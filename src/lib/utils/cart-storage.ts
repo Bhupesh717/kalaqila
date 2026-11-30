@@ -1,7 +1,7 @@
 import type { StoreProduct } from "@/src/lib/store/catalog";
 
-export const CART_STORAGE_KEY = "kiddiequick_store_cart_v2";
-export const WISHLIST_STORAGE_KEY = "kiddiequick_store_wishlist_v2";
+export const CART_STORAGE_KEY = "kalaqila_store_cart_v2";
+export const WISHLIST_STORAGE_KEY = "kalaqila_store_wishlist_v2";
 export const DEFAULT_LINE_VARIANT = "standard";
 
 export type CartVariantInfo = {

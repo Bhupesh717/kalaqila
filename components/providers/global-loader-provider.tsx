@@ -118,7 +118,7 @@ export function GlobalLoaderProvider({
     };
   }, []);
 
-  // 4. Custom Event Listener (kiddiequick:loader)
+  // 4. Custom Event Listener (kalaqila:loader)
   useEffect(() => {
     function handleLoaderEvent(event: Event) {
       const custom = event as CustomEvent<{ active: boolean; message?: string }>;
@@ -130,9 +130,9 @@ export function GlobalLoaderProvider({
       }
     }
 
-    window.addEventListener("kiddiequick:loader", handleLoaderEvent);
+    window.addEventListener("kalaqila:loader", handleLoaderEvent);
     return () => {
-      window.removeEventListener("kiddiequick:loader", handleLoaderEvent);
+      window.removeEventListener("kalaqila:loader", handleLoaderEvent);
     };
   }, []);
 
@@ -204,13 +204,13 @@ export function GlobalLoaderProvider({
           className={`fixed inset-0 z-[99999] transition-opacity duration-400 ease-out ${fadeInitial ? "opacity-0 pointer-events-none" : "opacity-100"
             }`}
         >
-          <BrandLoader fullscreen text="KiddieQuick" subtext="Welcome to KiddieQuick" />
+          <BrandLoader fullscreen text="Kala Qila" subtext="Welcome to Kala Qila" />
         </div>
       )}
 
       {/* Manual Fullscreen Loader */}
       {manualLoading && !initialLoading && (
-        <BrandLoader fullscreen text="KiddieQuick" subtext={loadingText} />
+        <BrandLoader fullscreen text="Kala Qila" subtext={loadingText} />
       )}
 
       {children}

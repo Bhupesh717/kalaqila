@@ -35,7 +35,7 @@ export function ShowcaseVideo({
 
   return (
     <section
-      aria-label="KiddieQuick campaign film"
+      aria-label="Kala Qila campaign film"
       className="relative w-full overflow-hidden border-t border-border bg-primary"
     >
       <div className="relative aspect-video w-full max-h-[82vh] overflow-hidden">

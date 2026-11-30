@@ -302,7 +302,7 @@ export function ProductPurchaseSection({
         </p>
         <p className="flex items-start gap-2">
           <ShieldCheck size={16} className="shrink-0 text-accent" />
-          100% Genuine {settings.brand_name || "KiddieQuick"} Brand Quality Guaranteed
+          100% Genuine {settings.brand_name || "Kala Qila"} Brand Quality Guaranteed
         </p>
       </div>
 

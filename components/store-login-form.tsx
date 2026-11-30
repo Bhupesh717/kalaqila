@@ -135,17 +135,17 @@ export function StoreLoginForm() {
             <Link
               href="/"
               className="inline-flex items-center gap-2 lg:hidden"
-              aria-label="KiddieQuick home"
+              aria-label="Kala Qila home"
             >
               <Image
                 src="/logo.png"
-                alt="KiddieQuick Logo"
+                alt="Kala Qila Logo"
                 width={619}
                 height={624}
                 className="size-8 object-contain"
               />
               <span className="font-serif text-lg font-bold text-primary">
-                KiddieQuick
+                Kala Qila
               </span>
             </Link>
           </div>

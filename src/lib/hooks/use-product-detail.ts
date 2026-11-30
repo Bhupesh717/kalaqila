@@ -143,7 +143,7 @@ export function useProductDetail(initialProduct: StoreProduct) {
       unitPrice: currentPrice,
     };
     try {
-      window.sessionStorage.setItem("kiddiequick_buynow_item", JSON.stringify(directBuyItem));
+      window.sessionStorage.setItem("kalaqila_buynow_item", JSON.stringify(directBuyItem));
     } catch {
       // ignore storage errors
     }

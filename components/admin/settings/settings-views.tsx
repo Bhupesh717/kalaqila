@@ -35,7 +35,7 @@ export function GeneralSettingsCard({
             required
             value={settings.brand_name}
             onChange={(e) => onChange("brand_name", e.target.value)}
-            placeholder="e.g. KiddieQuick"
+            placeholder="e.g. Kala Qila"
             className="mt-1 w-full border border-input bg-white px-3 py-2.5 text-xs outline-none focus:border-accent"
           />
         </div>
@@ -103,7 +103,7 @@ export function ContactSettingsCard({
             required
             value={settings.support_email}
             onChange={(e) => onChange("support_email", e.target.value)}
-            placeholder="hello@kiddiequick.in"
+            placeholder="hello@kalaqila.in"
             className="mt-1 w-full border border-input bg-white px-3 py-2.5 text-xs outline-none focus:border-accent"
           />
         </div>
@@ -300,7 +300,7 @@ export function SocialSeoSettingsCard({
             type="url"
             value={settings.instagram_url}
             onChange={(e) => onChange("instagram_url", e.target.value)}
-            placeholder="https://instagram.com/kiddiequick"
+            placeholder="https://instagram.com/kalaqila"
             className="mt-1 w-full border border-input bg-white px-3 py-2.5 text-xs outline-none focus:border-accent"
           />
         </div>
@@ -314,7 +314,7 @@ export function SocialSeoSettingsCard({
             type="url"
             value={settings.facebook_url}
             onChange={(e) => onChange("facebook_url", e.target.value)}
-            placeholder="https://facebook.com/kiddiequick"
+            placeholder="https://facebook.com/kalaqila"
             className="mt-1 w-full border border-input bg-white px-3 py-2.5 text-xs outline-none focus:border-accent"
           />
         </div>
@@ -328,7 +328,7 @@ export function SocialSeoSettingsCard({
             type="url"
             value={settings.youtube_url}
             onChange={(e) => onChange("youtube_url", e.target.value)}
-            placeholder="https://youtube.com/@kiddiequick"
+            placeholder="https://youtube.com/@kalaqila"
             className="mt-1 w-full border border-input bg-white px-3 py-2.5 text-xs outline-none focus:border-accent"
           />
         </div>
@@ -343,7 +343,7 @@ export function SocialSeoSettingsCard({
           type="text"
           value={settings.meta_title}
           onChange={(e) => onChange("meta_title", e.target.value)}
-          placeholder="KiddieQuick — Contemporary Indian Kidswear"
+          placeholder="Kala Qila — Contemporary Indian Kidswear"
           className="mt-1 w-full border border-input bg-white px-3 py-2.5 text-xs outline-none focus:border-accent"
         />
       </div>

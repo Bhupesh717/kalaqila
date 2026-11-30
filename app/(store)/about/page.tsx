@@ -12,7 +12,7 @@ import { WhyChooseUsSection } from "@/components/storefront/why-choose-us-sectio
 export const metadata: Metadata = {
   title: "Our Story",
   description:
-    "Discover KiddieQuick — smart kids wear, contemporary men & women fashion, elegant Indian ethnic kurtas, festive suits, and everyday western apparel.",
+    "Discover Kala Qila — smart kids wear, contemporary men & women fashion, elegant Indian ethnic kurtas, festive suits, and everyday western apparel.",
 };
 
 export default function AboutPage() {
@@ -21,7 +21,7 @@ export default function AboutPage() {
       <SiteHeader />
 
       <PageIntro
-        eyebrow="The house of KiddieQuick"
+        eyebrow="The house of Kala Qila"
         title="Style made simple for the whole family"
         copy="From playful kids wear to refined Indian ethnic suits, kurtas, and sharp western essentials — crafted with comfort, joy, and everyday elegance."
       />

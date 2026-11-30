@@ -3,7 +3,7 @@ import { CartPage } from "@/components/storefront/cart-page";
 
 export const metadata: Metadata = {
   title: "Shopping Cart",
-  description: "Review your selected KiddieQuick pieces before checkout.",
+  description: "Review your selected Kala Qila pieces before checkout.",
 };
 
 export default function ShoppingCartRoute() {

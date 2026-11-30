@@ -62,8 +62,8 @@ export async function generateMetadata({
   const category = await getLiveCategory(slug);
   if (!category) return { title: "Category not found" };
   return {
-    title: `${category.name} · KiddieQuick`,
-    description: `Explore KiddieQuick ${category.name} — smart kids wear, Indian ethnic suits, and modern western apparel.`,
+    title: `${category.name} · Kala Qila`,
+    description: `Explore Kala Qila ${category.name} — smart kids wear, Indian ethnic suits, and modern western apparel.`,
   };
 }
 

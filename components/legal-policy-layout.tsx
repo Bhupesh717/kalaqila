@@ -89,7 +89,7 @@ function PolicyTocSidebar({
   onSelect: (e: MouseEvent<HTMLAnchorElement>, id: string) => void;
 }) {
   const { settings } = useSiteSettings();
-  const email = settings.support_email || "hello@kiddiequick.in";
+  const email = settings.support_email || "hello@kalaqila.in";
 
   return (
     <aside className="sticky top-24 z-10 hidden lg:col-span-4 lg:block">

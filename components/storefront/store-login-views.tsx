@@ -8,7 +8,7 @@ import { useSiteSettings } from "@/components/providers/site-settings-provider";
 
 export function StoreLoginBrandPanel() {
   const { settings } = useSiteSettings();
-  const brand = settings.brand_name || "KiddieQuick";
+  const brand = settings.brand_name || "Kala Qila";
   const city = settings.city || "Jaipur";
 
   return (

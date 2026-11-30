@@ -85,7 +85,7 @@ export function BlogDetail({
               Curated for your family
             </p>
             <h2 className="mt-2 font-serif text-2xl text-primary">
-              Explore KiddieQuick collections
+              Explore Kala Qila collections
             </h2>
             <p className="mt-1 text-xs leading-6 text-muted-foreground">
               Discover smart kids wear, festive Indian kurtas &amp; suits, and crisp western shirts inspired by this story.

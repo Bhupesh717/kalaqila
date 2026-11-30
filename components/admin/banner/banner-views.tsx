@@ -201,7 +201,7 @@ function BannerPreviewBody({
       <div className="relative aspect-video w-full overflow-hidden border border-border bg-secondary">
         <BlogCoverImage
           src={activeBanner.image}
-          alt="KiddieQuick banner preview"
+          alt="Kala Qila banner preview"
           sizes="(max-width: 768px) 100vw, 680px"
           className="object-cover"
         />

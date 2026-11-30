@@ -92,7 +92,7 @@ export default function ContactPage() {
         const errData = await response.json().catch(() => null);
         setErrorMsg(
           errData?.error?.message ||
-            "Unable to submit inquiry. Please check the fields and try again.",
+          "Unable to submit inquiry. Please check the fields and try again.",
         );
         return;
       }
@@ -101,7 +101,7 @@ export default function ContactPage() {
       if (!data?.success) {
         setErrorMsg(
           data?.error?.message ||
-            "Unable to submit inquiry. Please check the fields and try again.",
+          "Unable to submit inquiry. Please check the fields and try again.",
         );
         return;
       }
@@ -133,7 +133,7 @@ export default function ContactPage() {
       <SiteHeader />
       <PageIntro
         eyebrow="We would love to hear from you"
-        title={`Contact ${settings.brand_name || "KiddieQuick"}`}
+        title={`Contact ${settings.brand_name || "Kala Qila"}`}
         copy="Questions about sizing, orders, fabric, or styling? Our team is here to help."
       />
       <section className="mx-auto grid max-w-6xl gap-12 px-5 py-12 pb-20 md:grid-cols-[.8fr_1.2fr] lg:px-8">

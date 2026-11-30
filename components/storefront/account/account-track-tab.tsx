@@ -23,7 +23,7 @@ const STEP_INDEX_BY_STATUS: Record<string, number> = {
 
 function TrackingTimeline({ order }: { order: AccountOrder }) {
   const { settings } = useSiteSettings();
-  const brand = settings.brand_name || "KiddieQuick";
+  const brand = settings.brand_name || "Kala Qila";
   const status = order.orderStatus.toLowerCase();
   const currentStepIndex = STEP_INDEX_BY_STATUS[status] ?? 0;
 
@@ -249,7 +249,7 @@ export function AccountTrackTab({
               href="/contact"
               className="font-semibold text-accent underline underline-offset-2 hover:text-accent/80"
             >
-              Contact {settings.brand_name || "KiddieQuick"} Support →
+              Contact {settings.brand_name || "Kala Qila"} Support →
             </Link>
           </div>
         </div>

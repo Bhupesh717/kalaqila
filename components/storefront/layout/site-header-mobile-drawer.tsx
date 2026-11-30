@@ -116,7 +116,7 @@ export function SiteHeaderMobileDrawer({
             className="flex items-center justify-between rounded-lg bg-accent/10 px-3 py-2.5 text-xs font-bold text-accent"
           >
             <span className="flex items-center gap-2">
-              <User size={16} /> Sign In to {settings.brand_name || "KiddieQuick"}
+              <User size={16} /> Sign In to {settings.brand_name || "Kala Qila"}
             </span>
             <ArrowRight size={14} />
           </Link>

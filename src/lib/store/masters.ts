@@ -64,7 +64,7 @@ export const MASTER_META: Record<
     label: "Category",
     plural: "Categories",
     description:
-      "Manage KiddieQuick main product categories (Kids Wear, Men, Women), cover visuals, and visibility.",
+      "Manage Kala Qila main product categories (Kids Wear, Men, Women), cover visuals, and visibility.",
     placeholderName: "e.g., Kids Wear",
     placeholderDesc: "Short note about this apparel category...",
     supportsImage: true,

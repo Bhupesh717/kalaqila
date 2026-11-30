@@ -18,7 +18,7 @@ import { setAdminToken, setAdminUser } from "@/src/lib/api/auth-token";
 
 export function AdminLoginForm() {
   const router = useRouter();
-  const [email, setEmail] = useState("admin@kiddiequick.in");
+  const [email, setEmail] = useState("admin@kalaqila.in");
   const [password, setPassword] = useState("admin123");
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -92,17 +92,17 @@ export function AdminLoginForm() {
         <Link
           href="/"
           className="inline-flex items-center gap-3 rounded-md bg-background px-4 py-2.5 shadow-sm"
-          aria-label="KiddieQuick Admin home"
+          aria-label="Kala Qila Admin home"
         >
           <Image
             src="/logo.png"
-            alt="KiddieQuick Admin"
+            alt="Kala Qila Admin"
             width={619}
             height={624}
             className="size-10 object-contain"
           />
           <span className="font-serif text-xl font-bold tracking-tight text-primary">
-            KiddieQuick
+            Kala Qila
           </span>
         </Link>
         <div className="max-w-lg">
@@ -114,11 +114,11 @@ export function AdminLoginForm() {
           </h1>
           <p className="mt-6 max-w-md text-sm leading-7 text-amber-200/90">
             A considered space to manage the collections, orders and customers
-            behind KiddieQuick.
+            behind Kala Qila.
           </p>
         </div>
         <p className="text-[10px] uppercase tracking-[0.2em] text-amber-200/90">
-          Authorized team only · KiddieQuick
+          Authorized team only · Kala Qila
         </p>
       </section>
 
@@ -134,11 +134,11 @@ export function AdminLoginForm() {
             <Link
               href="/"
               className="inline-block lg:hidden"
-              aria-label="KiddieQuick home"
+              aria-label="Kala Qila home"
             >
               <Image
                 src="/logo.png"
-                alt="KiddieQuick"
+                alt="Kala Qila"
                 width={619}
                 height={624}
                 sizes="96px"
@@ -182,7 +182,7 @@ export function AdminLoginForm() {
                 autoComplete="username"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="admin@kiddiequick.in"
+                placeholder="admin@kalaqila.in"
                 className="h-12 border border-border bg-white px-4 text-sm outline-none transition focus:border-accent focus:ring-2 focus:ring-accent/15"
               />
             </label>
@@ -216,7 +216,7 @@ export function AdminLoginForm() {
                 type="button"
                 onClick={() =>
                   setNotice(
-                    "Contact administrator to reset credentials or use seeded admin: admin@kiddiequick.in / admin123",
+                    "Contact administrator to reset credentials or use seeded admin: admin@kalaqila.in / admin123",
                   )
                 }
                 className="text-xs text-accent underline underline-offset-4"
@@ -256,7 +256,7 @@ export function AdminLoginForm() {
             <p className="text-[11px] text-muted-foreground">
               Default admin access:{" "}
               <span className="font-semibold text-primary">
-                admin@kiddiequick.in
+                admin@kalaqila.in
               </span>{" "}
               / <span className="font-semibold text-primary">admin123</span>
             </p>

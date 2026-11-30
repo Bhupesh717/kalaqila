@@ -11,7 +11,7 @@ import fashionCtaImg from "@/public/sub-header.png";
 
 export function HomeIntroSection() {
   const { settings } = useSiteSettings();
-  const brand = settings.brand_name || "KiddieQuick";
+  const brand = settings.brand_name || "Kala Qila";
 
   return (
     <section className="border-y border-border bg-popover/60 py-14 sm:py-20">
@@ -104,7 +104,7 @@ export function HomeIntroSection() {
               <div className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl border border-border bg-secondary shadow-md">
                 <Image
                   src={homeIntroImg}
-                  alt="KiddieQuick modern family fashion collection"
+                  alt="Kala Qila modern family fashion collection"
                   fill
                   placeholder="blur"
                   sizes="(max-width: 1024px) 100vw, 42vw"
@@ -132,7 +132,7 @@ const SPOTLIGHTS = [
   {
     key: "kids",
     image: spotlightKidsImg,
-    alt: "KiddieQuick Smart Kids Collection",
+    alt: "Kala Qila Smart Kids Collection",
     badge: "Playful & Gentle",
     title: "Smart Kids Collection",
     copy: "Vibrant baba suits, playful party frocks, newborn organic rompers, and everyday tees made with 100% kid-safe combed cottons.",
@@ -141,7 +141,7 @@ const SPOTLIGHTS = [
   {
     key: "family",
     image: spotlightFamilyImg,
-    alt: "KiddieQuick Contemporary Men & Women Collection",
+    alt: "Kala Qila Contemporary Men & Women Collection",
     badge: "Modern & Festive",
     title: "Men & Women Essentials",
     copy: "Breathable linen shirts, premium pique polos, flowing dresses, and handcrafted festive Indian kurtas & suit sets.",
@@ -207,7 +207,7 @@ export function HomeSpotlightsSection() {
 
 export function HomeStoryCtaSection() {
   const { settings } = useSiteSettings();
-  const brand = settings.brand_name || "KiddieQuick";
+  const brand = settings.brand_name || "Kala Qila";
 
   return (
     <section className="relative overflow-hidden border-t border-border py-10 text-white">

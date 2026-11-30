@@ -43,7 +43,7 @@ function CheckoutForm() {
     <main className="min-h-screen bg-background text-foreground">
       <SiteHeader />
       <PageIntro
-        eyebrow={`${settings.brand_name || "KiddieQuick"} · Secure Checkout`}
+        eyebrow={`${settings.brand_name || "Kala Qila"} · Secure Checkout`}
         title={form.completedOrder ? "Thank you" : "A few details"}
         copy={
           form.completedOrder

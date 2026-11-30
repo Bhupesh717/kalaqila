@@ -124,7 +124,7 @@ export function SiteFooterColumns({
             <Link
               href="/"
               className="inline-flex items-center gap-3"
-              aria-label={`${settings.brand_name || "KiddieQuick"} home`}
+              aria-label={`${settings.brand_name || "Kala Qila"} home`}
             >
               <Image
                 src="/logo.png"
@@ -136,14 +136,9 @@ export function SiteFooterColumns({
               />
               <div className="flex flex-col">
                 <div className="flex items-center gap-2">
-                  <Image
-                    src="/KiddieQuick-Logo.svg"
-                    alt={settings.brand_name || "KiddieQuick"}
-                    width={704}
-                    height={121}
-                    priority
-                    className="h-6 sm:h-[30px] w-auto object-contain"
-                  />
+                  <span className="font-serif text-xl sm:text-2xl font-bold tracking-tight text-primary leading-none">
+                    {settings.brand_name || "Kala Qila"}
+                  </span>
                 </div>
                 <p className=" text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
                   {settings.tagline || "Kids · Men · Women Wear"}
@@ -193,7 +188,7 @@ export function SiteFooterColumns({
 
           <div>
             <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-primary">
-              {settings.brand_name || "KiddieQuick"}
+              {settings.brand_name || "Kala Qila"}
             </p>
             <div className="mt-4 flex flex-col gap-3 text-xs text-muted-foreground">
               <span className="flex items-center gap-2">
@@ -224,7 +219,7 @@ export function SiteFooterColumns({
       <div className="border-t border-border bg-secondary/20">
         <div className="mx-auto container px-4 py-5 sm:px-6 lg:px-12 flex flex-col items-center justify-between gap-3 text-[10px] text-muted-foreground sm:flex-row">
           <span>
-            © {year > 2025 ? `2025–${year}` : year} {settings.brand_name || "KiddieQuick"}. All rights reserved.
+            © {year > 2025 ? `2025–${year}` : year} {settings.brand_name || "Kala Qila"}. All rights reserved.
           </span>
           <div className="flex items-center gap-4 text-[10px]">
             <Link

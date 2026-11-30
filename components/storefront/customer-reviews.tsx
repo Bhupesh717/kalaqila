@@ -33,7 +33,7 @@ const REVIEWS: CustomerReview[] = [
     location: "Mumbai, Maharashtra",
     title: "The fabric softness completely blew me away",
     quote:
-      "Usually kids clothes shrink or fade after the first wash, but KiddieQuick's combed cotton quality is exceptional. My 3-year-old wore the Baba Suit set through an entire birthday party without any scratching or fuss. Highly recommend to all parents!",
+      "Usually kids clothes shrink or fade after the first wash, but Kala Qila's combed cotton quality is exceptional. My 3-year-old wore the Baba Suit set through an entire birthday party without any scratching or fuss. Highly recommend to all parents!",
     rating: 5,
     date: "2 days ago",
     purchasedItem: "Little Champ Baba Suit & Shorts Set",
@@ -147,7 +147,7 @@ export function CustomerReviews() {
               <div className="relative aspect-[4/5] w-full overflow-hidden rounded-2xl border border-border bg-secondary shadow-md">
                 <Image
                   src={imageSrc}
-                  alt="Happy family wearing KiddieQuick"
+                  alt="Happy family wearing Kala Qila"
                   fill
                   placeholder="blur"
                   sizes="(max-width: 1024px) 100vw, 42vw"

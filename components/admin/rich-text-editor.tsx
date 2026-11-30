@@ -169,7 +169,7 @@ export function RichTextEditor({
       return setImageError("Please provide an image URL or upload an image.");
     }
     const safeSrc = escapeHtml(cleanedUrl);
-    const safeAlt = escapeHtml(imageAlt.trim() || "KiddieQuick journal detail");
+    const safeAlt = escapeHtml(imageAlt.trim() || "Kala Qila journal detail");
     const captionHtml = imageCaption.trim()
       ? `<figcaption>${escapeHtml(imageCaption.trim())}</figcaption>`
       : "";

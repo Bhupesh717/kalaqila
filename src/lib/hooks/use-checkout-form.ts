@@ -48,7 +48,7 @@ export function useCheckoutForm(isBuyNow: boolean) {
   useEffect(() => {
     if (!isBuyNow) return;
     try {
-      const stored = window.sessionStorage.getItem("kiddiequick_buynow_item");
+      const stored = window.sessionStorage.getItem("kalaqila_buynow_item");
       if (!stored) return;
       const parsed = JSON.parse(stored) as CartItem;
       if (parsed?.product) setBuyNowItem(parsed);
@@ -330,7 +330,7 @@ export function useCheckoutForm(isBuyNow: boolean) {
     });
     if (isBuyNow) {
       try {
-        window.sessionStorage.removeItem("kiddiequick_buynow_item");
+        window.sessionStorage.removeItem("kalaqila_buynow_item");
       } catch {
         // ignore
       }

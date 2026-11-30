@@ -1,11 +1,11 @@
 /**
- * Admin Authentication & Token Helper for KiddieQuick
+ * Admin Authentication & Token Helper for Kala Qila
  * Handles Laravel Sanctum Bearer token storage and request headers.
  */
 
-const ADMIN_TOKEN_KEY = "kiddiequick_admin_token";
+const ADMIN_TOKEN_KEY = "kalaqila_admin_token";
 const LEGACY_ADMIN_TOKEN_KEY = "majisavesh_admin_token";
-const ADMIN_USER_KEY = "kiddiequick_admin_user";
+const ADMIN_USER_KEY = "kalaqila_admin_user";
 const LEGACY_ADMIN_USER_KEY = "majisavesh_admin_user";
 
 export type AdminUser = {

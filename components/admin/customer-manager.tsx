@@ -144,7 +144,7 @@ export function CustomerManager() {
           </p>
           <h1 className="mt-2 font-serif text-4xl text-primary">Customers</h1>
           <p className="mt-2 max-w-xl text-sm text-muted-foreground">
-            Understand and care for the people who wear KiddieQuick (
+            Understand and care for the people who wear Kala Qila (
             {loading ? "Loading..." : `${customers.length} registered patrons`}).
           </p>
         </div>

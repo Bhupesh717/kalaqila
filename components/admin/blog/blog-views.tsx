@@ -297,7 +297,7 @@ export function BlogDialog({
         <div className="flex items-start justify-between gap-3 border-b border-border pb-4">
           <div>
             <p className="text-[10px] uppercase tracking-[0.2em] text-accent">
-              KiddieQuick journal
+              Kala Qila journal
             </p>
             <h2 id="blog-dialog-title" className="mt-1 font-serif text-2xl text-primary sm:text-3xl">
               {titleText}

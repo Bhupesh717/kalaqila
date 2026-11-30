@@ -19,7 +19,7 @@ export function NewsletterVisualColumn() {
     <div className="relative hidden min-h-[420px] md:flex flex-col justify-between overflow-hidden bg-primary p-6 text-white">
       <Image
         src="/home/spotlight-kids.jpg"
-        alt="KiddieQuick Collection"
+        alt="Kala Qila Collection"
         fill
         sizes="(max-width: 768px) 100vw, 360px"
         className="object-cover object-top opacity-65"
@@ -165,7 +165,7 @@ export function NewsletterCouponSuccess({
 
       <div>
         <span className="text-[10px] font-bold uppercase tracking-[0.22em] text-emerald-700">
-          Welcome to the {settings.brand_name || "KiddieQuick"} Family!
+          Welcome to the {settings.brand_name || "Kala Qila"} Family!
         </span>
         <h3 className="mt-1 font-serif text-2xl font-bold text-primary sm:text-3xl">
           Here is Your 10% Discount

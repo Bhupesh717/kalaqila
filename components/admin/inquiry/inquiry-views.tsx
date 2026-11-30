@@ -396,7 +396,7 @@ export function InquiryDetailDialog({
                 Email Address
               </span>
               <a
-                href={`mailto:${inquiry.email}?subject=Re: ${encodeURIComponent(inquiry.subject || "KiddieQuick Inquiry")}`}
+                href={`mailto:${inquiry.email}?subject=Re: ${encodeURIComponent(inquiry.subject || "Kala Qila Inquiry")}`}
                 className="flex items-center gap-1 font-semibold text-accent hover:underline"
               >
                 <Mail size={12} /> {inquiry.email}
@@ -456,7 +456,7 @@ export function InquiryDetailDialog({
               </select>
             </div>
             <a
-              href={`mailto:${inquiry.email}?subject=Re: ${encodeURIComponent(inquiry.subject || "KiddieQuick Inquiry")}`}
+              href={`mailto:${inquiry.email}?subject=Re: ${encodeURIComponent(inquiry.subject || "Kala Qila Inquiry")}`}
               onClick={() => onUpdateStatus(inquiry.id, "replied")}
               className="inline-flex items-center gap-1.5 rounded-lg bg-accent px-4 py-2 text-xs font-semibold text-white shadow-sm hover:bg-accent/90"
             >

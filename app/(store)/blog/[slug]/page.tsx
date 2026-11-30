@@ -20,7 +20,7 @@ async function fetchPostBySlug(slug: string): Promise<BlogPost | null> {
     if (payload?.success && payload.data) {
       return payload.data;
     }
-  } catch {}
+  } catch { }
   return null;
 }
 
@@ -36,7 +36,7 @@ async function fetchRelatedPosts(excludeId: string): Promise<BlogPost[]> {
         .filter((item: BlogPost) => item.id !== excludeId)
         .slice(0, 3);
     }
-  } catch {}
+  } catch { }
   return [];
 }
 
@@ -51,7 +51,7 @@ export async function generateMetadata({
     return { title: "Story not found" };
   }
   return {
-    title: `${post.title} · KiddieQuick`,
+    title: `${post.title} · Kala Qila`,
     description: post.excerpt,
   };
 }

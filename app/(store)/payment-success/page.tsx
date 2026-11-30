@@ -150,7 +150,7 @@ function PaymentSuccessContent() {
 
 export default function PaymentSuccessPage() {
   const { settings } = useSiteSettings();
-  const brand = settings.brand_name || "KiddieQuick";
+  const brand = settings.brand_name || "Kala Qila";
 
   return (
     <main className="min-h-screen bg-background text-foreground">
