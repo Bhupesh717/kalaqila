@@ -147,7 +147,7 @@ export default async function CategoryPage({
             </p>
             <Link
               href="/collection"
-              className="mt-5 inline-block border border-input px-5 py-3 text-[10px] uppercase tracking-wider"
+              className="mt-5 inline-block rounded-lg border border-input px-5 py-3 text-[10px] uppercase tracking-wider"
             >
               Shop all pieces
             </Link>

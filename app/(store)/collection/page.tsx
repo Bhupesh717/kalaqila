@@ -44,7 +44,7 @@ function CollectionCatalog() {
         <button
           type="button"
           onClick={() => setMobileFiltersOpen((open) => !open)}
-          className="inline-flex items-center gap-2 border border-input bg-white px-4 py-2.5 text-xs font-medium"
+          className="inline-flex items-center gap-2 rounded-lg border border-input bg-white px-4 py-2.5 text-xs font-medium"
         >
           <SlidersHorizontal size={14} />
           {mobileFiltersOpen ? "Hide filters" : "Filter & refine"}
@@ -99,7 +99,7 @@ function CollectionCatalog() {
           </div>
 
           {loading ? (
-            <div className="border border-dashed border-input bg-white px-6 py-16 text-center">
+            <div className="rounded-2xl border border-dashed border-input bg-white px-6 py-16 text-center">
               <p className="font-serif text-2xl">Loading collection from atelier...</p>
             </div>
           ) : visibleProducts.length ? (
@@ -120,7 +120,7 @@ function CollectionCatalog() {
               )}
             </>
           ) : (
-            <div className="border border-dashed border-input bg-white px-6 py-16 text-center">
+            <div className="rounded-2xl border border-dashed border-input bg-white px-6 py-16 text-center">
               <p className="font-serif text-2xl">No pieces match these filters</p>
               <p className="mt-2 text-sm text-muted-foreground">
                 Try clearing your search query, category, or price range.
@@ -128,7 +128,7 @@ function CollectionCatalog() {
               <button
                 type="button"
                 onClick={resetAll}
-                className="mt-5 border border-primary px-5 py-2.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-primary"
+                className="mt-5 rounded-lg border border-primary px-5 py-2.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-primary"
               >
                 Reset filters
               </button>

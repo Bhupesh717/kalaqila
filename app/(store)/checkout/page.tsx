@@ -13,7 +13,7 @@ import { useSiteSettings } from "@/components/providers/site-settings-provider";
 
 function CheckoutEmptyState({ isBuyNow }: { isBuyNow: boolean }) {
   return (
-    <div className="mx-auto max-w-3xl border border-dashed border-input bg-white p-8 text-center">
+    <div className="mx-auto max-w-3xl rounded-2xl border border-dashed border-input bg-white p-8 text-center">
       <h2 className="font-serif text-2xl">
         {isBuyNow ? "No Buy Now item selected" : "Your cart is empty"}
       </h2>
@@ -24,7 +24,7 @@ function CheckoutEmptyState({ isBuyNow }: { isBuyNow: boolean }) {
       </p>
       <Link
         href="/collection"
-        className="mt-5 inline-block bg-primary px-5 py-3 text-[10px] uppercase tracking-[0.18em] text-white"
+        className="mt-5 inline-block rounded-lg bg-primary px-5 py-3 text-[10px] uppercase tracking-[0.18em] text-white"
       >
         Explore the collection
       </Link>

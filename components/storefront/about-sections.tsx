@@ -110,7 +110,7 @@ export function AboutEthosSection() {
     <section className="container mx-auto px-4 py-14 sm:px-6 lg:py-20">
       <div className="grid items-center gap-12 lg:grid-cols-[1.05fr_1fr] lg:gap-16">
         <div className="relative pb-8 sm:pr-8">
-          <div className="relative aspect-[4/5] overflow-hidden border border-border bg-secondary">
+          <div className="relative aspect-[4/5] overflow-hidden rounded-2xl border border-border bg-secondary">
             <Image
               src={heroPortrait}
               alt="Contemporary family ethnic and western fashion"
@@ -121,7 +121,7 @@ export function AboutEthosSection() {
             />
           </div>
 
-          <div className="absolute bottom-0 right-0 hidden w-44 border-4 border-background bg-popover shadow-lg sm:block md:w-52">
+          <div className="absolute bottom-0 right-0 hidden w-44 overflow-hidden rounded-xl border-4 border-background bg-popover shadow-lg sm:block md:w-52">
             <div className="relative aspect-[4/3] overflow-hidden bg-secondary">
               <Image
                 src={kundanImg}
@@ -182,13 +182,13 @@ export function AboutEthosSection() {
           <div className="mt-8 flex flex-wrap items-center gap-4">
             <Link
               href="/collection"
-              className="inline-flex items-center gap-2 bg-primary px-6 py-3.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-white transition hover:bg-primary/90"
+              className="inline-flex items-center gap-2 rounded-lg bg-primary px-6 py-3.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-white transition hover:bg-primary/90"
             >
               Explore collection <ArrowRight size={14} />
             </Link>
             <Link
               href="/blog"
-              className="inline-flex items-center gap-2 border border-input bg-white px-6 py-3.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-primary transition hover:border-primary"
+              className="inline-flex items-center gap-2 rounded-lg border border-input bg-white px-6 py-3.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-primary transition hover:border-primary"
             >
               Read the journal
             </Link>
@@ -220,7 +220,7 @@ export function AboutCraftPillarsSection() {
           {CRAFT_PILLARS.map((pillar) => (
             <article
               key={pillar.number}
-              className="group flex flex-col border border-input bg-popover"
+              className="group flex flex-col overflow-hidden rounded-2xl border border-input bg-popover shadow-xs"
             >
               <div className="relative aspect-[4/3] overflow-hidden bg-secondary">
                 <Image
@@ -275,10 +275,10 @@ export function AboutProcessSection() {
         {PROCESS_STEPS.map((item) => (
           <div
             key={item.step}
-            className="flex flex-col justify-between border border-border bg-white p-6"
+            className="flex flex-col justify-between rounded-xl border border-border bg-white p-6"
           >
             <div>
-              <span className="inline-block border border-border bg-background px-2.5 py-1 font-mono text-[11px] font-semibold text-accent">
+              <span className="inline-block rounded-md border border-border bg-background px-2.5 py-1 font-mono text-[11px] font-semibold text-accent">
                 STEP {item.step}
               </span>
               <h3 className="mt-4 font-serif text-xl text-primary">
@@ -322,7 +322,7 @@ export function AboutQuoteAndSupportSection() {
       </section>
 
       <section className="container mx-auto px-4 py-14 sm:px-6 lg:py-16">
-        <div className="grid gap-8 border border-border bg-popover p-7 sm:p-10 lg:grid-cols-[1.2fr_1fr] lg:items-center">
+        <div className="grid gap-8 rounded-2xl border border-border bg-popover p-7 sm:p-10 lg:grid-cols-[1.2fr_1fr] lg:items-center">
           <div>
             <p className="text-[10px] font-semibold uppercase tracking-[0.28em] text-accent">
               Connect with us
@@ -338,13 +338,13 @@ export function AboutQuoteAndSupportSection() {
             <div className="mt-6 flex flex-wrap gap-3">
               <Link
                 href="/contact"
-                className="inline-flex items-center gap-2 bg-accent px-5 py-3 text-[10px] font-semibold uppercase tracking-[0.18em] text-white transition hover:bg-accent/90"
+                className="inline-flex items-center gap-2 rounded-lg bg-accent px-5 py-3 text-[10px] font-semibold uppercase tracking-[0.18em] text-white transition hover:bg-accent/90"
               >
                 Contact support <ArrowRight size={13} />
               </Link>
               <Link
                 href="/collection"
-                className="inline-flex items-center border border-input bg-white px-5 py-3 text-[10px] font-semibold uppercase tracking-[0.18em] text-primary transition hover:border-primary"
+                className="inline-flex items-center rounded-lg border border-input bg-white px-5 py-3 text-[10px] font-semibold uppercase tracking-[0.18em] text-primary transition hover:border-primary"
               >
                 Shop collection
               </Link>

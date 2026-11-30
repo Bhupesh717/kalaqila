@@ -24,7 +24,7 @@ export function SiteHeaderMegaMenu({
   return (
     <div
       role="menu"
-      className="absolute inset-x-0 top-full w-full max-w-full overflow-hidden border-b border-border bg-popover shadow-2xl animate-in fade-in slide-in-from-top-1"
+      className="absolute inset-x-0 top-full w-full max-w-full overflow-hidden rounded-b-2xl border-b border-border bg-popover shadow-2xl animate-in fade-in slide-in-from-top-1"
       onMouseEnter={onMouseEnter}
       onMouseLeave={onMouseLeave}
     >

@@ -41,11 +41,11 @@ export function CheckoutOrderSummary({
   onApplyPromo,
 }: CheckoutOrderSummaryProps) {
   return (
-    <aside className="h-fit border border-border bg-white p-5">
+    <aside className="h-fit rounded-2xl border border-border bg-white p-5 shadow-xs">
       <div className="flex items-center justify-between border-b border-border pb-3">
         <h2 className="font-serif text-xl">Your order</h2>
         {isBuyNow && (
-          <span className="rounded bg-accent/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-accent">
+          <span className="rounded-md bg-accent/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-accent">
             Buy Now
           </span>
         )}
@@ -54,7 +54,7 @@ export function CheckoutOrderSummary({
         {activeItems.map(
           ({ lineKey, product, size, color, unitPrice, quantity }) => (
             <div key={lineKey} className="flex gap-3">
-              <div className="relative size-14 shrink-0 overflow-hidden bg-secondary">
+              <div className="relative size-14 shrink-0 overflow-hidden rounded-lg bg-secondary">
                 <BlogCoverImage
                   src={product.image}
                   alt={product.name}
@@ -95,13 +95,13 @@ export function CheckoutOrderSummary({
             value={promoInput}
             onChange={(event) => onPromoInputChange(event.target.value)}
             placeholder="WELCOME10"
-            className="min-w-0 flex-1 border border-input px-3 py-2 text-xs uppercase"
+            className="min-w-0 flex-1 rounded-lg border border-input px-3 py-2 text-xs uppercase"
           />
           <button
             type="button"
             disabled={validatingPromo}
             onClick={onApplyPromo}
-            className="border border-primary px-3 py-2 text-[10px] font-semibold uppercase tracking-wider text-primary hover:bg-secondary disabled:opacity-50"
+            className="rounded-lg border border-primary px-3 py-2 text-[10px] font-semibold uppercase tracking-wider text-primary hover:bg-secondary disabled:opacity-50"
           >
             {validatingPromo ? "..." : "Apply"}
           </button>
@@ -139,7 +139,7 @@ export function CheckoutOrderSummary({
       {serverOrderError && (
         <div
           role="alert"
-          className="mt-4 border border-accent/30 bg-accent/10 p-3 text-xs leading-5 text-accent"
+          className="mt-4 rounded-xl border border-accent/30 bg-accent/10 p-3 text-xs leading-5 text-accent"
         >
           {serverOrderError}
         </div>
@@ -148,7 +148,7 @@ export function CheckoutOrderSummary({
       <button
         type="submit"
         disabled={lookingUpPin || submittingOrder}
-        className="mt-5 w-full bg-primary py-4 text-[10px] font-semibold uppercase tracking-[0.18em] text-white transition hover:bg-primary/90 disabled:opacity-50"
+        className="mt-5 w-full rounded-xl bg-primary py-4 text-[10px] font-semibold uppercase tracking-[0.18em] text-white transition hover:bg-primary/90 disabled:opacity-50"
       >
         {submittingOrder
           ? "Initiating UPI..."

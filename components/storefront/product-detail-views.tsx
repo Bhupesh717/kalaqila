@@ -24,7 +24,7 @@ export function ProductDetailGallery({
 }) {
   return (
     <div>
-      <div className="relative aspect-[4/5] overflow-hidden rounded-md bg-secondary shadow-sm">
+      <div className="relative aspect-[4/5] overflow-hidden rounded-2xl bg-secondary shadow-sm">
         <BlogCoverImage
           src={activeImage}
           alt={productName}
@@ -33,7 +33,7 @@ export function ProductDetailGallery({
           className="object-cover"
         />
         {tag && (
-          <span className="absolute left-4 top-4 rounded bg-popover/95 px-3 py-1 text-[9px] font-bold uppercase tracking-wider text-accent shadow-sm backdrop-blur-sm">
+          <span className="absolute left-4 top-4 rounded-md bg-popover/95 px-3 py-1 text-[9px] font-bold uppercase tracking-wider text-accent shadow-sm backdrop-blur-sm">
             {tag}
           </span>
         )}
@@ -49,7 +49,7 @@ export function ProductDetailGallery({
                 type="button"
                 onClick={() => onSelectImage(imgUrl)}
                 aria-label={`View image ${idx + 1} of ${productName}`}
-                className={`relative aspect-[3/4] overflow-hidden rounded border bg-secondary transition ${
+                className={`relative aspect-[3/4] overflow-hidden rounded-xl border bg-secondary transition ${
                   selected
                     ? "border-accent ring-2 ring-accent"
                     : "border-border opacity-80 hover:opacity-100"
@@ -121,7 +121,7 @@ export function ProductVariantSelector({
                   key={color}
                   type="button"
                   onClick={() => onSelectColor(color)}
-                  className={`group relative flex items-center gap-2 rounded-md border px-3.5 py-2 text-xs font-medium transition ${
+                  className={`group relative flex items-center gap-2 rounded-lg border px-3.5 py-2 text-xs font-medium transition ${
                     isSelected
                       ? "border-accent bg-accent/10 text-accent shadow-sm"
                       : "border-input bg-white text-muted-foreground hover:border-accent"
@@ -167,7 +167,7 @@ export function ProductVariantSelector({
                   type="button"
                   disabled={sizeOutOfStock}
                   onClick={() => onSelectSize(size)}
-                  className={`min-w-12 rounded-md border px-3.5 py-2 text-xs font-semibold uppercase tracking-wider transition ${
+                  className={`min-w-12 rounded-lg border px-3.5 py-2 text-xs font-semibold uppercase tracking-wider transition ${
                     isSelected
                       ? "border-accent bg-accent text-white shadow-sm"
                       : sizeOutOfStock
@@ -214,7 +214,7 @@ export function ProductPurchaseSection({
   const { settings } = useSiteSettings();
   return (
     <>
-      <div className="mb-6 flex items-center gap-2 rounded-md border border-border bg-background p-3 text-xs">
+      <div className="mb-6 flex items-center gap-2 rounded-xl border border-border bg-background p-3 text-xs">
         <span
           className={`size-2.5 rounded-full ${
             isOutOfStock
@@ -237,7 +237,7 @@ export function ProductPurchaseSection({
         <p className="mb-2 text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
           Quantity
         </p>
-        <div className="inline-flex items-center rounded border border-input bg-white shadow-sm">
+        <div className="inline-flex items-center rounded-lg border border-input bg-white shadow-sm">
           <button
             type="button"
             onClick={onDecrement}
@@ -267,7 +267,7 @@ export function ProductPurchaseSection({
           type="button"
           disabled={isOutOfStock}
           onClick={onAddToCart}
-          className="flex flex-1 items-center justify-center gap-2.5 rounded-md bg-accent px-5 py-4 text-xs font-semibold uppercase tracking-[0.16em] text-white shadow transition hover:bg-accent/90 disabled:cursor-not-allowed disabled:opacity-50"
+          className="flex flex-1 items-center justify-center gap-2.5 rounded-xl bg-accent px-5 py-4 text-xs font-semibold uppercase tracking-[0.16em] text-white shadow transition hover:bg-accent/90 disabled:cursor-not-allowed disabled:opacity-50"
         >
           <ShoppingBag size={16} />
           {isOutOfStock ? "Out of Stock" : "Add to Shopping Bag"}
@@ -276,7 +276,7 @@ export function ProductPurchaseSection({
           type="button"
           disabled={isOutOfStock}
           onClick={onBuyNow}
-          className="flex flex-1 items-center justify-center rounded-md border border-accent bg-white px-5 py-4 text-xs font-semibold uppercase tracking-[0.16em] text-accent transition hover:bg-accent/10 disabled:cursor-not-allowed disabled:opacity-50"
+          className="flex flex-1 items-center justify-center rounded-xl border border-accent bg-white px-5 py-4 text-xs font-semibold uppercase tracking-[0.16em] text-accent transition hover:bg-accent/10 disabled:cursor-not-allowed disabled:opacity-50"
         >
           Buy Now
         </button>
@@ -285,7 +285,7 @@ export function ProductPurchaseSection({
           onClick={onToggleWishlist}
           aria-label={liked ? "Remove from wishlist" : "Save to wishlist"}
           aria-pressed={liked}
-          className="inline-flex items-center justify-center rounded-md border border-input bg-white px-4 py-4 transition hover:border-accent"
+          className="inline-flex items-center justify-center rounded-xl border border-input bg-white px-4 py-4 transition hover:border-accent"
         >
           <Heart
             size={18}

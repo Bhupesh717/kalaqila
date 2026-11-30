@@ -188,7 +188,7 @@ export function SiteHeaderSearchBar({
         />
         <button
           type="submit"
-          className="bg-primary px-4 py-2 text-[10px] font-semibold uppercase tracking-[0.16em] text-primary-foreground transition hover:opacity-90"
+          className="rounded-lg bg-primary px-4 py-2 text-[10px] font-semibold uppercase tracking-[0.16em] text-primary-foreground transition hover:opacity-90"
         >
           Search
         </button>

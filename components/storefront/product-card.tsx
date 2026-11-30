@@ -10,9 +10,9 @@ function getCardPricing(product: StoreProduct) {
   const discountPercent =
     product.compareAtPrice && product.compareAtPrice > product.price
       ? Math.round(
-          ((product.compareAtPrice - product.price) / product.compareAtPrice) *
-            100,
-        )
+        ((product.compareAtPrice - product.price) / product.compareAtPrice) *
+        100,
+      )
       : null;
   const variantPrices =
     product.variants?.map((v) => v.price).filter(Boolean) ?? [];
@@ -59,7 +59,7 @@ export function ProductCard({ product }: { product: StoreProduct }) {
 
   return (
     <article className="group min-w-0">
-      <div className="relative aspect-[3/4] overflow-hidden bg-secondary">
+      <div className="relative aspect-[3/4] overflow-hidden rounded-xl bg-secondary">
         <ProductCardMedia
           slug={product.slug}
           name={product.name}
@@ -68,11 +68,11 @@ export function ProductCard({ product }: { product: StoreProduct }) {
         />
 
         <div className="pointer-events-none absolute left-3 top-3 z-10 flex flex-col items-start gap-1">
-          <span className="bg-popover/95 px-2 py-1 text-[9px] uppercase tracking-[0.15em] text-foreground">
+          <span className="rounded-md bg-popover/95 px-2 py-1 text-[9px] uppercase tracking-[0.15em] text-foreground">
             {product.tag}
           </span>
           {discountPercent ? (
-            <span className="bg-accent px-2 py-0.5 text-[9px] font-semibold uppercase tracking-[0.12em] text-white">
+            <span className="rounded-md bg-accent px-2 py-0.5 text-[9px] font-semibold uppercase tracking-[0.12em] text-white">
               Save {discountPercent}%
             </span>
           ) : null}

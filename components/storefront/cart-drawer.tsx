@@ -81,7 +81,7 @@ export function CartDrawer({
         open
         aria-modal="true"
         aria-labelledby="cart-title"
-        className="fixed inset-y-0 right-0 left-auto m-0 flex h-full w-full flex-col border-0 bg-popover p-0 shadow-2xl sm:max-w-md"
+        className="fixed inset-y-0 right-0 left-auto m-0 flex h-full w-full flex-col overflow-hidden border-0 bg-popover p-0 shadow-2xl sm:max-w-md sm:rounded-l-2xl"
         onClick={(event) => event.stopPropagation()}
       >
         <header className="flex items-center justify-between border-b border-border px-5 py-5">
@@ -138,7 +138,7 @@ export function CartDrawer({
             <Link
               href="/collection"
               onClick={closeCart}
-              className="mt-5 bg-primary px-5 py-3 text-[10px] uppercase tracking-[0.18em] text-white transition hover:bg-primary/90"
+              className="mt-5 rounded-lg bg-primary px-5 py-3 text-[10px] uppercase tracking-[0.18em] text-white transition hover:bg-primary/90"
             >
               Explore Collection
             </Link>
@@ -156,7 +156,7 @@ export function CartDrawer({
             <Link
               href="/checkout"
               onClick={closeCart}
-              className="mt-4 block w-full bg-accent py-3.5 text-center text-[10px] font-semibold uppercase tracking-[0.2em] text-white transition hover:bg-accent/90"
+              className="mt-4 block w-full rounded-lg bg-accent py-3.5 text-center text-[10px] font-semibold uppercase tracking-[0.2em] text-white transition hover:bg-accent/90"
             >
               Proceed to checkout
             </Link>
@@ -164,7 +164,7 @@ export function CartDrawer({
             <button
               type="button"
               disabled
-              className="mt-4 block w-full cursor-not-allowed bg-muted py-3.5 text-center text-[10px] font-semibold uppercase tracking-[0.2em] text-white"
+              className="mt-4 block w-full cursor-not-allowed rounded-lg bg-muted py-3.5 text-center text-[10px] font-semibold uppercase tracking-[0.2em] text-white"
             >
               Proceed to checkout
             </button>
@@ -213,7 +213,7 @@ function CartDrawerItemRow({
       <Link
         href={`/products/${product.slug}`}
         onClick={closeCart}
-        className="relative size-20 shrink-0 overflow-hidden bg-secondary"
+        className="relative size-20 shrink-0 overflow-hidden rounded-lg bg-secondary"
       >
         <BlogCoverImage
           src={product.image}
@@ -255,7 +255,7 @@ function CartDrawerItemRow({
           </button>
         </div>
         <div className="mt-3 flex items-center justify-between">
-          <div className="flex items-center border border-border">
+          <div className="flex items-center rounded-lg border border-border">
             <button
               type="button"
               aria-label={`Decrease ${product.name} quantity`}

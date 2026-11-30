@@ -58,7 +58,7 @@ export function BlogDetail({
       </div>
 
       <div className="container mx-auto max-w-4xl px-4 pt-8 sm:px-6 sm:pt-10">
-        <figure className="overflow-hidden border border-border bg-secondary">
+        <figure className="overflow-hidden rounded-2xl border border-border bg-secondary">
           <div className="relative aspect-[16/10] w-full overflow-hidden">
             <BlogCoverImage
               src={post.coverImage}
@@ -79,7 +79,7 @@ export function BlogDetail({
       <div className="container mx-auto max-w-3xl px-4 py-10 sm:px-6 sm:py-12">
         <BlogRichContent html={post.contentHtml} />
 
-        <div className="mt-12 flex flex-col justify-between gap-5 border-y border-border bg-secondary/60 p-6 sm:flex-row sm:items-center sm:p-8">
+        <div className="mt-12 flex flex-col justify-between gap-5 rounded-2xl border border-border bg-secondary/60 p-6 sm:flex-row sm:items-center sm:p-8">
           <div>
             <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-accent">
               Curated for your family
@@ -93,7 +93,7 @@ export function BlogDetail({
           </div>
           <Link
             href="/collection"
-            className="inline-flex shrink-0 items-center justify-center gap-2 bg-primary px-5 py-3 text-[10px] font-semibold uppercase tracking-[0.18em] text-white transition hover:bg-primary/90"
+            className="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg bg-primary px-5 py-3 text-[10px] font-semibold uppercase tracking-[0.18em] text-white transition hover:bg-primary/90"
           >
             Shop collection <ArrowRight size={13} />
           </Link>
@@ -133,7 +133,7 @@ export function BlogDetail({
                 <article key={related.id} className="group flex flex-col">
                   <Link
                     href={`/blog/${related.slug}`}
-                    className="relative aspect-[4/3] overflow-hidden border border-border bg-secondary"
+                    className="relative aspect-[4/3] overflow-hidden rounded-xl border border-border bg-secondary"
                   >
                     <BlogCoverImage
                       src={related.coverImage}

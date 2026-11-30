@@ -80,14 +80,14 @@ export function HomeIntroSection() {
             <div className="mt-8 flex flex-wrap items-center gap-4">
               <Link
                 href="/about"
-                className="inline-flex items-center gap-2 bg-primary px-6 py-3.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-white transition hover:bg-primary/90"
+                className="inline-flex items-center gap-2 rounded-lg bg-primary px-6 py-3.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-white transition hover:bg-primary/90"
               >
                 <span>Our Story</span>
                 <ArrowRight size={14} />
               </Link>
               <Link
                 href="/collection"
-                className="inline-flex items-center gap-2 border border-input bg-white px-6 py-3.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-primary transition hover:border-accent hover:text-accent"
+                className="inline-flex items-center gap-2 rounded-lg border border-input bg-white px-6 py-3.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-primary transition hover:border-accent hover:text-accent"
               >
                 <span>Explore Collection</span>
               </Link>
@@ -98,10 +98,10 @@ export function HomeIntroSection() {
             <div className="relative mx-auto max-w-md lg:max-w-none">
               <div
                 aria-hidden="true"
-                className="absolute -bottom-3 -right-3 size-full border-2 border-accent/30 bg-secondary/40 sm:-bottom-4 sm:-right-4"
+                className="absolute -bottom-3 -right-3 size-full rounded-2xl border-2 border-accent/30 bg-secondary/40 sm:-bottom-4 sm:-right-4"
               />
 
-              <div className="relative aspect-[4/3] w-full overflow-hidden border border-border bg-secondary shadow-md">
+              <div className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl border border-border bg-secondary shadow-md">
                 <Image
                   src={homeIntroImg}
                   alt="KiddieQuick modern family fashion collection"
@@ -165,7 +165,7 @@ export function HomeSpotlightsSection() {
         {SPOTLIGHTS.map((item) => (
           <div
             key={item.key}
-            className="group relative overflow-hidden border border-border bg-secondary shadow-sm"
+            className="group relative overflow-hidden rounded-2xl border border-border bg-secondary shadow-sm"
           >
             <div className="relative aspect-[4/5] w-full overflow-hidden sm:aspect-[16/11] md:aspect-[4/5]">
               <Image
@@ -190,7 +190,7 @@ export function HomeSpotlightsSection() {
                 <div className="mt-5">
                   <Link
                     href="/collection"
-                    className="inline-flex items-center gap-2 bg-white px-5 py-3 text-[10px] font-semibold uppercase tracking-[0.18em] text-primary transition duration-300 hover:bg-accent hover:text-white"
+                    className="inline-flex items-center gap-2 rounded-lg bg-white px-5 py-3 text-[10px] font-semibold uppercase tracking-[0.18em] text-primary transition duration-300 hover:bg-accent hover:text-white"
                   >
                     <span>{item.cta}</span>
                     <ArrowRight size={13} />
@@ -236,13 +236,13 @@ export function HomeStoryCtaSection() {
         <div className="mt-8 flex flex-wrap justify-center gap-3">
           <Link
             href="/collection"
-            className="bg-amber-300 px-7 py-3.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-stone-900 transition hover:bg-amber-200 shadow-md"
+            className="rounded-lg bg-amber-300 px-7 py-3.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-stone-900 transition hover:bg-amber-200 shadow-md"
           >
             Explore All Collections
           </Link>
           <Link
             href="/about"
-            className="border border-white/60 bg-white/10 px-7 py-3.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-white backdrop-blur-sm transition hover:bg-white hover:text-stone-900"
+            className="rounded-lg border border-white/60 bg-white/10 px-7 py-3.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-white backdrop-blur-sm transition hover:bg-white hover:text-stone-900"
           >
             Our Story
           </Link>

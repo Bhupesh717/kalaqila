@@ -46,7 +46,7 @@ export function SiteHeaderMobileDrawer({
   return (
     <nav
       aria-label="Mobile navigation"
-      className="absolute inset-x-0 top-full flex max-h-[85vh] flex-col gap-1 overflow-auto border-b border-border bg-background p-5 text-xs uppercase tracking-[0.14em] shadow-xl lg:hidden"
+      className="absolute inset-x-0 top-full flex max-h-[85vh] flex-col gap-1 overflow-auto rounded-b-2xl border-b border-border bg-background p-5 text-xs uppercase tracking-[0.14em] shadow-xl lg:hidden"
     >
       <div className="border-b border-border pb-3.5 mb-1 normal-case">
         {customerLoggedIn ? (

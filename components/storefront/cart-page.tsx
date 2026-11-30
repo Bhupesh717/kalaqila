@@ -75,7 +75,7 @@ export function CartPage() {
                   />
                   <Link
                     href={`/products/${product.slug}`}
-                    className="relative aspect-[3/4] w-full overflow-hidden bg-secondary"
+                    className="relative aspect-[3/4] w-full overflow-hidden rounded-xl bg-secondary"
                   >
                     <BlogCoverImage
                       src={product.image}
@@ -95,7 +95,7 @@ export function CartPage() {
                       {product.category} · {product.fabric}
                     </p>
                     <p className="mt-2 text-sm">{formatPrice(product.price)}</p>
-                    <div className="mt-3 flex w-fit items-center border border-input bg-white">
+                    <div className="mt-3 flex w-fit items-center rounded-lg border border-input bg-white">
                       <button
                         type="button"
                         onClick={() =>
@@ -151,14 +151,14 @@ export function CartPage() {
               </p>
               <Link
                 href="/collection"
-                className="mt-5 inline-block bg-primary px-5 py-3 text-[10px] uppercase tracking-[0.18em] text-white"
+                className="mt-5 inline-block rounded-lg bg-primary px-5 py-3 text-[10px] uppercase tracking-[0.18em] text-white"
               >
                 Explore collection
               </Link>
             </div>
           )}
 
-          <aside className="h-fit border border-border bg-white p-5">
+          <aside className="h-fit rounded-2xl border border-border bg-white p-5 shadow-xs">
             <h2 className="font-serif text-xl">Order summary</h2>
             <div className="mt-5 flex justify-between text-sm">
               <span>Selected items</span>
@@ -188,7 +188,7 @@ export function CartPage() {
             {selectedItems.length > 0 ? (
               <Link
                 href="/checkout"
-                className="mt-5 block bg-primary py-3.5 text-center text-[10px] font-semibold uppercase tracking-[0.18em] text-white transition hover:bg-primary/90"
+                className="mt-5 block rounded-lg bg-primary py-3.5 text-center text-[10px] font-semibold uppercase tracking-[0.18em] text-white transition hover:bg-primary/90"
               >
                 Proceed to checkout
               </Link>
@@ -196,14 +196,14 @@ export function CartPage() {
               <button
                 type="button"
                 disabled
-                className="mt-5 block w-full cursor-not-allowed bg-muted py-3.5 text-center text-[10px] font-semibold uppercase tracking-[0.18em] text-white"
+                className="mt-5 block w-full cursor-not-allowed rounded-lg bg-muted py-3.5 text-center text-[10px] font-semibold uppercase tracking-[0.18em] text-white"
               >
                 Proceed to checkout
               </button>
             )}
             <Link
               href="/collection"
-              className="mt-3 block border border-input py-3 text-center text-[10px] uppercase tracking-wider transition hover:border-primary"
+              className="mt-3 block rounded-lg border border-input py-3 text-center text-[10px] uppercase tracking-wider transition hover:border-primary"
             >
               Continue shopping
             </Link>

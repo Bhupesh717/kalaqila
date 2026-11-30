@@ -36,7 +36,7 @@ export function CollectionFiltersSidebar({
 }) {
   return (
     <aside
-      className={`${mobileFiltersOpen ? "block" : "hidden"} h-fit border border-border bg-white p-5 lg:block`}
+      className={`${mobileFiltersOpen ? "block" : "hidden"} h-fit rounded-2xl border border-border bg-white p-5 shadow-xs lg:block`}
     >
       <div className="flex items-center justify-between">
         <h2 className="flex items-center gap-2 font-serif text-xl">
@@ -59,7 +59,7 @@ export function CollectionFiltersSidebar({
       >
         Search
       </label>
-      <div className="mt-2 flex items-center gap-2 border border-input bg-popover px-3 py-2.5">
+      <div className="mt-2 flex items-center gap-2 rounded-lg border border-input bg-popover px-3 py-2.5">
         <Search size={14} className="shrink-0 text-muted-foreground" />
         <input
           id="collection-search"
@@ -81,7 +81,7 @@ export function CollectionFiltersSidebar({
         id="category-filter"
         value={category}
         onChange={(event) => onCategoryChange(event.target.value)}
-        className="mt-2 w-full border border-input bg-popover px-3 py-3 text-sm"
+        className="mt-2 w-full rounded-lg border border-input bg-popover px-3 py-3 text-sm"
       >
         <option value="all">All categories</option>
         {categoryList.map((item) => (
@@ -91,7 +91,7 @@ export function CollectionFiltersSidebar({
         ))}
       </select>
 
-      <label className="mt-6 flex cursor-pointer items-center justify-between border border-border bg-background px-3 py-2.5 text-xs">
+      <label className="mt-6 flex cursor-pointer items-center justify-between rounded-lg border border-border bg-background px-3 py-2.5 text-xs">
         <span className="flex items-center gap-2">
           <Heart
             size={14}
@@ -122,7 +122,7 @@ export function CollectionFiltersSidebar({
                 const next = Math.max(0, Number(event.target.value) || 0);
                 onMinChange(Math.min(next, maximum));
               }}
-              className="mt-1 w-full border border-input bg-popover px-2 py-2 text-sm text-foreground"
+              className="mt-1 w-full rounded-lg border border-input bg-popover px-2 py-2 text-sm text-foreground"
             />
           </label>
           <label className="text-xs text-muted-foreground">
@@ -136,7 +136,7 @@ export function CollectionFiltersSidebar({
                 const next = Math.max(minimum, Number(event.target.value) || minimum);
                 onMaxChange(Math.min(50000, next));
               }}
-              className="mt-1 w-full border border-input bg-popover px-2 py-2 text-sm text-foreground"
+              className="mt-1 w-full rounded-lg border border-input bg-popover px-2 py-2 text-sm text-foreground"
             />
           </label>
         </div>

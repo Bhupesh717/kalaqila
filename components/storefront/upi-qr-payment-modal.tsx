@@ -129,12 +129,12 @@ export function UpiQrPaymentModal({
       aria-labelledby="upi-qr-modal-title"
       className="fixed inset-0 z-50 m-0 flex h-dvh w-screen max-w-none max-h-none items-center justify-center border-0 bg-black/70 p-4 backdrop-blur-xs animate-in fade-in duration-200"
     >
-      <div className="relative w-full max-w-md border border-border bg-white p-6 text-center shadow-2xl sm:p-8">
+      <div className="relative w-full max-w-md rounded-2xl border border-border bg-white p-6 text-center shadow-2xl sm:p-8">
         <button
           type="button"
           onClick={onCancel}
           aria-label="Cancel payment"
-          className="absolute right-4 top-4 p-1.5 text-muted-foreground transition hover:text-primary"
+          className="absolute right-4 top-4 rounded-full p-1.5 text-muted-foreground transition hover:bg-secondary hover:text-primary"
         >
           <X size={18} />
         </button>
@@ -156,7 +156,7 @@ export function UpiQrPaymentModal({
 
         <div className="mt-5 flex justify-center">
           {qrDataUrl ? (
-            <div className="inline-block border border-border bg-background p-3 shadow-xs">
+            <div className="inline-block rounded-xl border border-border bg-background p-3 shadow-xs">
               <img
                 src={qrDataUrl}
                 alt="PrimeXPay UPI QR Code"
@@ -166,11 +166,11 @@ export function UpiQrPaymentModal({
               />
             </div>
           ) : qrError ? (
-            <div className="border border-dashed border-accent/40 bg-accent/5 p-4 text-xs text-accent">
+            <div className="rounded-xl border border-dashed border-accent/40 bg-accent/5 p-4 text-xs text-accent">
               {qrError}
             </div>
           ) : (
-            <div className="flex size-52 items-center justify-center border border-border bg-secondary">
+            <div className="flex size-52 items-center justify-center rounded-xl border border-border bg-secondary">
               <Loader2 size={24} className="animate-spin text-accent" />
             </div>
           )}
@@ -179,7 +179,7 @@ export function UpiQrPaymentModal({
         {isMobile && upiIntentUrl && (
           <a
             href={upiIntentUrl}
-            className="mt-4 inline-flex w-full items-center justify-center gap-2 bg-accent px-5 py-3 text-xs font-semibold uppercase tracking-[0.16em] text-white transition hover:bg-accent/90"
+            className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-accent px-5 py-3 text-xs font-semibold uppercase tracking-[0.16em] text-white transition hover:bg-accent/90"
           >
             <Smartphone size={15} />
             Open UPI App
@@ -199,7 +199,7 @@ export function UpiQrPaymentModal({
         <button
           type="button"
           onClick={onCancel}
-          className="mt-5 w-full border border-input bg-secondary py-3 text-[11px] font-semibold uppercase tracking-[0.16em] text-primary transition hover:bg-border/50"
+          className="mt-5 w-full rounded-xl border border-input bg-secondary py-3 text-[11px] font-semibold uppercase tracking-[0.16em] text-primary transition hover:bg-border/50"
         >
           Cancel Payment
         </button>

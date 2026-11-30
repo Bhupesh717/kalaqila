@@ -80,7 +80,7 @@ function PinCodeInputField({
             if (fieldError) onValidate(digits);
           }}
           onBlur={() => onValidate()}
-          className={`w-full border px-3 py-3 pr-9 text-sm font-normal text-foreground outline-none ${inputBorderClass(errText)}`}
+          className={`w-full rounded-lg border px-3 py-3 pr-9 text-sm font-normal text-foreground outline-none ${inputBorderClass(errText)}`}
           placeholder="6-digit PIN (e.g. 302001)"
         />
         {lookingUpPin && (
@@ -115,7 +115,7 @@ function PaymentMethodSection() {
         <h2 className="font-serif text-2xl">Payment method</h2>
       </div>
       <div className="mt-4">
-        <label className="flex cursor-pointer items-center justify-between gap-3 border border-primary bg-background px-4 py-3.5 text-xs font-medium">
+        <label className="flex cursor-pointer items-center justify-between gap-3 rounded-xl border border-primary bg-background px-4 py-3.5 text-xs font-medium">
           <span className="flex items-center gap-2.5">
             <input
               type="radio"
@@ -153,7 +153,7 @@ export function CheckoutShippingForm(props: CheckoutShippingFormProps) {
       : "Select city";
 
   return (
-    <section className="border border-border bg-white p-5 sm:p-7">
+    <section className="rounded-2xl border border-border bg-white p-5 shadow-xs sm:p-7">
       <div className="flex items-center gap-2 border-b border-border pb-4">
         <span className="flex size-7 items-center justify-center rounded-full bg-primary text-xs text-white">
           1
@@ -174,7 +174,7 @@ export function CheckoutShippingForm(props: CheckoutShippingFormProps) {
               if (fieldErrors.fullName) onValidateField("fullName", e.target.value);
             }}
             onBlur={() => onValidateField("fullName")}
-            className={`mt-2 w-full border px-3 py-3 text-sm font-normal text-foreground outline-none ${inputBorderClass(fieldErrors.fullName)}`}
+            className={`mt-2 w-full rounded-lg border px-3 py-3 text-sm font-normal text-foreground outline-none ${inputBorderClass(fieldErrors.fullName)}`}
             placeholder="Your full name"
           />
           <FieldErrorAlert message={fieldErrors.fullName} />
@@ -193,7 +193,7 @@ export function CheckoutShippingForm(props: CheckoutShippingFormProps) {
               if (fieldErrors.email) onValidateField("email", e.target.value);
             }}
             onBlur={() => onValidateField("email")}
-            className={`mt-2 w-full border px-3 py-3 text-sm font-normal text-foreground outline-none ${inputBorderClass(fieldErrors.email)}`}
+            className={`mt-2 w-full rounded-lg border px-3 py-3 text-sm font-normal text-foreground outline-none ${inputBorderClass(fieldErrors.email)}`}
             placeholder="you@example.com"
           />
           <FieldErrorAlert message={fieldErrors.email} />
@@ -211,7 +211,7 @@ export function CheckoutShippingForm(props: CheckoutShippingFormProps) {
               if (fieldErrors.address) onValidateField("address", e.target.value);
             }}
             onBlur={() => onValidateField("address")}
-            className={`mt-2 w-full border px-3 py-3 text-sm font-normal text-foreground outline-none ${inputBorderClass(fieldErrors.address)}`}
+            className={`mt-2 w-full rounded-lg border px-3 py-3 text-sm font-normal text-foreground outline-none ${inputBorderClass(fieldErrors.address)}`}
             placeholder="House / flat number, building and street"
           />
           <FieldErrorAlert message={fieldErrors.address} />
@@ -236,7 +236,7 @@ export function CheckoutShippingForm(props: CheckoutShippingFormProps) {
             aria-invalid={Boolean(fieldErrors.stateCode)}
             onChange={(e) => props.onStateChange(e.target.value)}
             onBlur={() => onValidateField("stateCode")}
-            className={`mt-2 w-full border px-3 py-3 text-sm font-normal text-foreground outline-none ${inputBorderClass(fieldErrors.stateCode)}`}
+            className={`mt-2 w-full rounded-lg border px-3 py-3 text-sm font-normal text-foreground outline-none ${inputBorderClass(fieldErrors.stateCode)}`}
           >
             <option value="">Select state</option>
             {props.states.map((item) => (
@@ -261,7 +261,7 @@ export function CheckoutShippingForm(props: CheckoutShippingFormProps) {
               if (fieldErrors.city) onValidateField("city", e.target.value);
             }}
             onBlur={() => onValidateField("city")}
-            className={`mt-2 w-full border px-3 py-3 text-sm font-normal text-foreground outline-none disabled:cursor-not-allowed disabled:bg-secondary/60 ${inputBorderClass(fieldErrors.city)}`}
+            className={`mt-2 w-full rounded-lg border px-3 py-3 text-sm font-normal text-foreground outline-none disabled:cursor-not-allowed disabled:bg-secondary/60 ${inputBorderClass(fieldErrors.city)}`}
           >
             <option value="">{cityPlaceholder}</option>
             {props.cities.map((cityName) => (
@@ -289,7 +289,7 @@ export function CheckoutShippingForm(props: CheckoutShippingFormProps) {
               if (fieldErrors.phone) onValidateField("phone", cleaned);
             }}
             onBlur={() => onValidateField("phone")}
-            className={`mt-2 w-full border px-3 py-3 text-sm font-normal text-foreground outline-none ${inputBorderClass(fieldErrors.phone)}`}
+            className={`mt-2 w-full rounded-lg border px-3 py-3 text-sm font-normal text-foreground outline-none ${inputBorderClass(fieldErrors.phone)}`}
             placeholder="+91 98765 43210"
           />
           {fieldErrors.phone ? (

@@ -77,7 +77,7 @@ function PaymentFailedContent() {
 
   return (
     <section className="container mx-auto max-w-2xl px-4 py-12 sm:px-6 sm:py-16">
-      <div className="border border-border bg-white p-7 text-center sm:p-10">
+      <div className="rounded-2xl border border-border bg-white p-7 text-center shadow-xs sm:p-10">
         {loading ? (
           <div className="py-8">
             <Loader2 size={26} className="mx-auto animate-spin text-accent" />
@@ -109,7 +109,7 @@ function PaymentFailedContent() {
             )}
 
             {errorMsg && (
-              <div className="mt-4 border border-red-200 bg-red-50 p-3 text-xs text-red-700">
+              <div className="mt-4 rounded-xl border border-red-200 bg-red-50 p-3 text-xs text-red-700">
                 {errorMsg}
               </div>
             )}
@@ -119,7 +119,7 @@ function PaymentFailedContent() {
                 type="button"
                 disabled={retrying}
                 onClick={handleRetry}
-                className="inline-flex items-center gap-2 bg-primary px-6 py-3 text-[11px] font-semibold uppercase tracking-[0.16em] text-white transition hover:bg-primary/90 disabled:opacity-50"
+                className="inline-flex items-center gap-2 rounded-lg bg-primary px-6 py-3 text-[11px] font-semibold uppercase tracking-[0.16em] text-white transition hover:bg-primary/90 disabled:opacity-50"
               >
                 {retrying ? (
                   <Loader2 size={15} className="animate-spin" />
@@ -130,7 +130,7 @@ function PaymentFailedContent() {
               </button>
               <Link
                 href="/contact"
-                className="border border-input px-6 py-3 text-[11px] font-semibold uppercase tracking-[0.16em] text-primary transition hover:bg-secondary"
+                className="rounded-lg border border-input px-6 py-3 text-[11px] font-semibold uppercase tracking-[0.16em] text-primary transition hover:bg-secondary"
               >
                 Contact Support
               </Link>

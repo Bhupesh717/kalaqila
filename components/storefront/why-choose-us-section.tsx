@@ -79,7 +79,7 @@ export function WhyChooseUsSection({
             return (
               <div
                 key={item.title}
-                className="group relative flex flex-col justify-between border border-border bg-white p-7 transition duration-300 hover:border-accent hover:shadow-sm"
+                className="group relative flex flex-col justify-between rounded-xl border border-border bg-white p-7 transition duration-300 hover:border-accent hover:shadow-sm"
               >
                 <div>
                   <div className="flex size-11 items-center justify-center rounded-lg bg-accent/10 text-accent transition duration-300 group-hover:bg-accent group-hover:text-white">

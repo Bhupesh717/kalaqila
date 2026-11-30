@@ -131,7 +131,7 @@ export function CategorySlider({
                 onClick={() => scrollByDirection(-1)}
                 disabled={!sliderState.canPrev}
                 aria-label="Previous categories"
-                className="flex size-9 items-center justify-center border border-input bg-popover text-primary transition hover:border-primary hover:bg-primary hover:text-white disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:border-input disabled:hover:bg-popover disabled:hover:text-primary"
+                className="flex size-9 items-center justify-center rounded-full border border-input bg-popover text-primary transition hover:border-primary hover:bg-primary hover:text-white disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:border-input disabled:hover:bg-popover disabled:hover:text-primary"
               >
                 <ChevronLeft size={16} />
               </button>
@@ -140,7 +140,7 @@ export function CategorySlider({
                 onClick={() => scrollByDirection(1)}
                 disabled={!sliderState.canNext}
                 aria-label="Next categories"
-                className="flex size-9 items-center justify-center border border-input bg-popover text-primary transition hover:border-primary hover:bg-primary hover:text-white disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:border-input disabled:hover:bg-popover disabled:hover:text-primary"
+                className="flex size-9 items-center justify-center rounded-full border border-input bg-popover text-primary transition hover:border-primary hover:bg-primary hover:text-white disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:border-input disabled:hover:bg-popover disabled:hover:text-primary"
               >
                 <ChevronRight size={16} />
               </button>
@@ -156,7 +156,7 @@ export function CategorySlider({
             <Link
               key={category.slug}
               href={`/categories/${category.slug}`}
-              className={`group relative overflow-hidden bg-secondary ${SLIDE_SIZE_CLASSES}`}
+              className={`group relative overflow-hidden rounded-xl bg-secondary ${SLIDE_SIZE_CLASSES}`}
             >
               <BlogCoverImage
                 src={category.image}
@@ -180,7 +180,7 @@ export function CategorySlider({
           <Link
             href="/collection"
             aria-label="Explore All Collections"
-            className={`group relative overflow-hidden bg-secondary ${SLIDE_SIZE_CLASSES}`}
+            className={`group relative overflow-hidden rounded-xl bg-secondary ${SLIDE_SIZE_CLASSES}`}
           >
             <Image
               src="/Explore-All-Collections.png"

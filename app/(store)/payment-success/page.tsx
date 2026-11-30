@@ -46,24 +46,24 @@ function PaymentSuccessContent() {
   return (
     <section className="container mx-auto max-w-3xl px-4 py-12 sm:px-6 sm:py-16">
       {loading ? (
-        <div className="flex flex-col items-center justify-center border border-border bg-white p-12 text-center">
+        <div className="flex flex-col items-center justify-center rounded-2xl border border-border bg-white p-12 text-center shadow-xs">
           <Loader2 size={28} className="animate-spin text-accent" />
           <p className="mt-3 text-xs text-muted-foreground">
             Verifying your order details...
           </p>
         </div>
       ) : errorMsg ? (
-        <div className="border border-border bg-white p-8 text-center">
+        <div className="rounded-2xl border border-border bg-white p-8 text-center shadow-xs">
           <p className="text-sm text-accent">{errorMsg}</p>
           <Link
             href="/account?tab=orders"
-            className="mt-5 inline-block bg-primary px-5 py-3 text-[11px] font-semibold uppercase tracking-[0.16em] text-white"
+            className="mt-5 inline-block rounded-lg bg-primary px-5 py-3 text-[11px] font-semibold uppercase tracking-[0.16em] text-white"
           >
             View My Orders
           </Link>
         </div>
       ) : (
-        <div className="border border-border bg-white p-7 sm:p-10">
+        <div className="rounded-2xl border border-border bg-white p-7 shadow-xs sm:p-10">
           <div className="text-center">
             <span className="mx-auto flex size-14 items-center justify-center rounded-full bg-emerald-50 text-emerald-600">
               <CheckCircle2 size={28} />
@@ -130,14 +130,14 @@ function PaymentSuccessContent() {
           <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
             <Link
               href="/account?tab=orders"
-              className="inline-flex items-center gap-2 bg-primary px-6 py-3 text-[11px] font-semibold uppercase tracking-[0.16em] text-white transition hover:bg-primary/90"
+              className="inline-flex items-center gap-2 rounded-lg bg-primary px-6 py-3 text-[11px] font-semibold uppercase tracking-[0.16em] text-white transition hover:bg-primary/90"
             >
               <PackageCheck size={15} />
               View My Orders
             </Link>
             <Link
               href="/collection"
-              className="border border-primary px-6 py-3 text-[11px] font-semibold uppercase tracking-[0.16em] text-primary transition hover:bg-secondary"
+              className="rounded-lg border border-primary px-6 py-3 text-[11px] font-semibold uppercase tracking-[0.16em] text-primary transition hover:bg-secondary"
             >
               Continue Shopping
             </Link>

@@ -52,7 +52,7 @@ export function BlogListing({ posts }: { posts: BlogPost[] }) {
                 role="tab"
                 aria-selected={active}
                 onClick={() => setSelectedCategory(category)}
-                className={`px-3.5 py-2 text-[10px] font-semibold uppercase tracking-[0.16em] transition ${
+                className={`rounded-full px-3.5 py-2 text-[10px] font-semibold uppercase tracking-[0.16em] transition ${
                   active
                     ? "bg-primary text-primary-foreground"
                     : "border border-input bg-white text-foreground/90 hover:border-primary"
@@ -64,7 +64,7 @@ export function BlogListing({ posts }: { posts: BlogPost[] }) {
           })}
         </div>
 
-        <label className="flex w-full items-center gap-2 border border-input bg-white px-3.5 py-2.5 lg:w-72">
+        <label className="flex w-full items-center gap-2 rounded-lg border border-input bg-white px-3.5 py-2.5 lg:w-72">
           <Search size={15} className="shrink-0 text-muted-foreground" />
           <span className="sr-only">Search journal articles</span>
           <input
@@ -78,7 +78,7 @@ export function BlogListing({ posts }: { posts: BlogPost[] }) {
       </div>
 
       {featuredPost && (
-        <article className="mb-12 grid overflow-hidden border border-border bg-white lg:grid-cols-[1.15fr_1fr]">
+        <article className="mb-12 grid overflow-hidden rounded-2xl border border-border bg-white shadow-xs lg:grid-cols-[1.15fr_1fr]">
           <Link
             href={`/blog/${featuredPost.slug}`}
             className="group relative block aspect-[4/3] overflow-hidden bg-secondary lg:aspect-auto lg:min-h-[420px]"
@@ -127,7 +127,7 @@ export function BlogListing({ posts }: { posts: BlogPost[] }) {
               </div>
               <Link
                 href={`/blog/${featuredPost.slug}`}
-                className="mt-5 inline-flex items-center gap-2 bg-primary px-5 py-3 text-[10px] font-semibold uppercase tracking-[0.18em] text-white transition hover:bg-primary/90"
+                className="mt-5 inline-flex items-center gap-2 rounded-lg bg-primary px-5 py-3 text-[10px] font-semibold uppercase tracking-[0.18em] text-white transition hover:bg-primary/90"
               >
                 Read story <ArrowRight size={13} />
               </Link>
@@ -142,7 +142,7 @@ export function BlogListing({ posts }: { posts: BlogPost[] }) {
             <article key={post.id} className="group flex flex-col">
               <Link
                 href={`/blog/${post.slug}`}
-                className="relative aspect-[4/5] overflow-hidden border border-border bg-secondary"
+                className="relative aspect-[4/5] overflow-hidden rounded-xl border border-border bg-secondary"
               >
                 <BlogCoverImage
                   src={post.coverImage}
@@ -184,7 +184,7 @@ export function BlogListing({ posts }: { posts: BlogPost[] }) {
           ))}
         </div>
       ) : !featuredPost ? (
-        <div className="border border-border bg-white px-6 py-16 text-center">
+        <div className="rounded-2xl border border-border bg-white px-6 py-16 text-center">
           <p className="font-serif text-2xl text-primary">
             No stories match that filter yet
           </p>
@@ -199,7 +199,7 @@ export function BlogListing({ posts }: { posts: BlogPost[] }) {
                 setSelectedCategory("All");
                 setQuery("");
               }}
-              className="mt-6 inline-flex items-center gap-2 border border-primary px-5 py-2.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-primary transition hover:bg-primary hover:text-white"
+              className="mt-6 inline-flex items-center gap-2 rounded-lg border border-primary px-5 py-2.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-primary transition hover:bg-primary hover:text-white"
             >
               <RotateCcw size={13} /> Reset filters
             </button>

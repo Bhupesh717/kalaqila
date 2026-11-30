@@ -25,7 +25,7 @@ export function CheckoutSuccessCard({
   completedOrder: CompletedOrder;
 }) {
   return (
-    <section className="mx-auto max-w-3xl border border-border bg-white p-7 sm:p-10">
+    <section className="mx-auto max-w-3xl rounded-2xl border border-border bg-white p-7 shadow-sm sm:p-10">
       <div className="text-center">
         <span className="mx-auto flex size-14 items-center justify-center rounded-full bg-success/10 text-success">
           <Check />
@@ -92,7 +92,7 @@ export function CheckoutSuccessCard({
       <div className="mt-8 text-center">
         <Link
           href="/collection"
-          className="inline-block bg-primary px-6 py-3 text-[10px] uppercase tracking-[0.18em] text-white transition hover:bg-primary/90"
+          className="inline-block rounded-lg bg-primary px-6 py-3 text-[10px] uppercase tracking-[0.18em] text-white transition hover:bg-primary/90"
         >
           Continue shopping
         </Link>

@@ -77,13 +77,13 @@ export function StoreLoginEmailStep({
           value={email}
           onChange={(event) => onEmailChange(event.target.value)}
           placeholder="you@example.com"
-          className="h-12 border border-border bg-white px-4 text-sm outline-none transition focus:border-accent focus:ring-2 focus:ring-accent/15"
+          className="h-12 rounded-xl border border-border bg-white px-4 text-sm outline-none transition focus:border-accent focus:ring-2 focus:ring-accent/15"
         />
       </label>
       <button
         type="submit"
         disabled={loading}
-        className="flex h-12 items-center justify-center gap-2 bg-accent text-[10px] font-semibold uppercase tracking-[0.2em] text-white transition hover:bg-accent/90 disabled:opacity-60"
+        className="flex h-12 items-center justify-center gap-2 rounded-xl bg-accent text-[10px] font-semibold uppercase tracking-[0.2em] text-white transition hover:bg-accent/90 disabled:opacity-60"
       >
         {loading ? (
           <>
@@ -175,13 +175,13 @@ export function StoreLoginVerifyStep({
             onCodeChange(event.target.value.replace(/\D/g, ""))
           }
           placeholder="000000"
-          className="h-12 border border-border bg-white px-4 text-center font-mono text-lg tracking-[0.5em] outline-none transition focus:border-accent focus:ring-2 focus:ring-accent/15"
+          className="h-12 rounded-xl border border-border bg-white px-4 text-center font-mono text-lg tracking-[0.5em] outline-none transition focus:border-accent focus:ring-2 focus:ring-accent/15"
         />
       </label>
       <button
         type="submit"
         disabled={loading || verified}
-        className="flex h-12 items-center justify-center gap-2 bg-accent text-[10px] font-semibold uppercase tracking-[0.2em] text-white transition hover:bg-accent/90 disabled:opacity-60"
+        className="flex h-12 items-center justify-center gap-2 rounded-xl bg-accent text-[10px] font-semibold uppercase tracking-[0.2em] text-white transition hover:bg-accent/90 disabled:opacity-60"
       >
         {loading ? (
           <>

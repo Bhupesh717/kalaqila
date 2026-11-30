@@ -29,9 +29,9 @@ export function CollectionLoadMore({
           <span className="font-semibold text-primary">{totalCount}</span>{" "}
           {totalCount === 1 ? "piece" : "pieces"}
         </p>
-        <div className="h-1 w-full overflow-hidden bg-stone-200">
+        <div className="h-1.5 w-full overflow-hidden rounded-full bg-stone-200">
           <div
-            className="h-full bg-accent transition-[width] duration-300"
+            className="h-full rounded-full bg-accent transition-[width] duration-300"
             style={{ width: `${progressPercent}%` }}
           />
         </div>
@@ -42,7 +42,7 @@ export function CollectionLoadMore({
           type="button"
           onClick={onLoadMore}
           disabled={loadingMore}
-          className="inline-flex min-w-[200px] items-center justify-center gap-2 border border-primary bg-white px-6 py-3 text-[11px] font-semibold uppercase tracking-[0.18em] text-primary transition hover:bg-primary hover:text-white disabled:cursor-not-allowed disabled:opacity-60"
+          className="inline-flex min-w-[200px] items-center justify-center gap-2 rounded-lg border border-primary bg-white px-6 py-3 text-[11px] font-semibold uppercase tracking-[0.18em] text-primary transition hover:bg-primary hover:text-white disabled:cursor-not-allowed disabled:opacity-60"
         >
           {loadingMore ? (
             <>
