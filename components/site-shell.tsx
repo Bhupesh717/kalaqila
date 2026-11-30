@@ -233,7 +233,7 @@ export function SiteFooter() {
       .then((cats) => {
         if (active && cats.length > 0) setCategoryList(cats);
       })
-      .catch(() => {});
+      .catch(() => { });
     return () => {
       active = false;
     };

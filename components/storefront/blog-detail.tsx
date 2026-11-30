@@ -14,7 +14,7 @@ export function BlogDetail({
   return (
     <article className="pb-16">
       <div className="border-b border-border bg-secondary px-4 py-10 sm:px-6 sm:py-14">
-        <div className="container mx-auto max-w-4xl">
+        <div className="container mx-auto max-w-7xl">
           <nav
             aria-label="Breadcrumb"
             className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground"
@@ -57,7 +57,7 @@ export function BlogDetail({
         </div>
       </div>
 
-      <div className="container mx-auto max-w-4xl px-4 pt-8 sm:px-6 sm:pt-10">
+      <div className="container mx-auto max-w-7xl px-4 pt-8 sm:px-6 sm:pt-10">
         <figure className="overflow-hidden rounded-2xl border border-border bg-secondary">
           <div className="relative aspect-[16/10] w-full overflow-hidden">
             <BlogCoverImage
@@ -76,7 +76,7 @@ export function BlogDetail({
         </figure>
       </div>
 
-      <div className="container mx-auto max-w-3xl px-4 py-10 sm:px-6 sm:py-12">
+      <div className="container mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-12">
         <BlogRichContent html={post.contentHtml} />
 
         <div className="mt-12 flex flex-col justify-between gap-5 rounded-2xl border border-border bg-secondary/60 p-6 sm:flex-row sm:items-center sm:p-8">

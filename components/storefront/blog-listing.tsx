@@ -95,7 +95,7 @@ export function BlogListing({ posts }: { posts: BlogPost[] }) {
             <div>
               <div className="flex flex-wrap items-center gap-3 text-[10px] font-semibold uppercase tracking-[0.2em]">
                 <span className="text-accent">Featured story</span>
-                <span className="text-amber-200/90">·</span>
+                <span className="text-emerald-100/80">·</span>
                 <span className="text-muted-foreground">{featuredPost.category}</span>
               </div>
               <h2 className="mt-4 font-serif text-3xl leading-tight text-primary sm:text-4xl">

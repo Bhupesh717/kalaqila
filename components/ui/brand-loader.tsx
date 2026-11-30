@@ -38,7 +38,7 @@ export function BrandLoader({
         {/* Middle counter-clockwise spinning amber glow ring */}
         <div
           aria-hidden="true"
-          className={`absolute rounded-full border-2 border-transparent border-b-amber-500/60 border-l-amber-500/60 ${innerRingSize}`}
+          className={`absolute rounded-full border-2 border-transparent border-b-yellow-500/60 border-l-yellow-500/60 ${innerRingSize}`}
           style={{ animation: "reverseSpin 1.6s linear infinite" }}
         />
 
@@ -77,7 +77,7 @@ export function BrandLoader({
           {/* Micro Progress Bar */}
           <div className="mt-3 h-[2.5px] w-32 overflow-hidden rounded-full bg-border/80">
             <div
-              className="h-full bg-gradient-to-r from-accent via-amber-400 to-accent"
+              className="h-full bg-gradient-to-r from-accent via-yellow-500 to-accent"
               style={{
                 animation: "loaderShimmer 1.4s ease-in-out infinite",
               }}

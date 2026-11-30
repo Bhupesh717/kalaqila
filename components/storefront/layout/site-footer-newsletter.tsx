@@ -99,7 +99,7 @@ export function SiteFooterNewsletter() {
               <button
                 type="submit"
                 disabled={newsletterLoading}
-                className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-lg bg-accent px-5 text-xs font-semibold uppercase tracking-wider text-white shadow-sm transition hover:bg-accent/90 disabled:opacity-60"
+                className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-lg bg-primary px-5 text-xs font-semibold uppercase tracking-wider text-white shadow-sm transition hover:bg-primary/90 disabled:opacity-60"
               >
                 {newsletterLoading ? (
                   <span className="inline-block size-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
@@ -115,11 +115,10 @@ export function SiteFooterNewsletter() {
             {newsletterStatus && (
               <p
                 role="status"
-                className={`mt-2 text-xs font-medium ${
-                  newsletterStatus.type === "success"
+                className={`mt-2 text-xs font-medium ${newsletterStatus.type === "success"
                     ? "text-emerald-700"
                     : "text-accent"
-                }`}
+                  }`}
               >
                 {newsletterStatus.type === "success" ? "✓ " : "✕ "}
                 {newsletterStatus.message}

@@ -22,7 +22,7 @@ export function ShoppableShowcase() {
           />
           <div className="absolute inset-0 bg-black/10 pointer-events-none" />
           <div className="absolute top-4 left-4 z-10">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-accent/90 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.2em] text-white shadow-sm backdrop-blur-sm">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-primary/90 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.2em] text-white shadow-sm backdrop-blur-sm">
               <Sparkles size={11} />
               Kids Play &amp; Party
             </span>
@@ -101,7 +101,7 @@ export function ShoppableShowcase() {
           />
           <div className="absolute inset-0 bg-black/10 pointer-events-none" />
           <div className="absolute top-4 right-4 z-10">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-accent/90 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.2em] text-white shadow-sm backdrop-blur-sm">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-primary/90 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.2em] text-white shadow-sm backdrop-blur-sm">
               <Sparkles size={11} />
               Contemporary &amp; Ethnic
             </span>

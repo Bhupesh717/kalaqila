@@ -106,7 +106,7 @@ export function HeroBanner({ banners }: { banners: StoreBanner[] }) {
           type="button"
           onClick={() => setActiveIndex((prev) => (prev - 1 + count) % count)}
           aria-label="Previous banner"
-          className="absolute left-3 top-1/2 flex size-9 -translate-y-1/2 items-center justify-center rounded-full bg-primary/75 text-white transition hover:bg-primary sm:left-5 sm:size-10"
+          className="absolute left-3 top-1/2 flex size-9 -translate-y-1/2 items-center justify-center rounded-full bg-primary/20 text-white transition hover:bg-primary sm:left-5 sm:size-10"
         >
           <ChevronLeft size={18} />
         </button>
@@ -115,7 +115,7 @@ export function HeroBanner({ banners }: { banners: StoreBanner[] }) {
           type="button"
           onClick={() => setActiveIndex((prev) => (prev + 1) % count)}
           aria-label="Next banner"
-          className="absolute right-3 top-1/2 flex size-9 -translate-y-1/2 items-center justify-center rounded-full bg-primary/75 text-white transition hover:bg-primary sm:right-5 sm:size-10"
+          className="absolute right-3 top-1/2 flex size-9 -translate-y-1/2 items-center justify-center rounded-full bg-primary/20 text-white transition hover:bg-primary sm:right-5 sm:size-10"
         >
           <ChevronRight size={18} />
         </button>
@@ -128,11 +128,10 @@ export function HeroBanner({ banners }: { banners: StoreBanner[] }) {
               onClick={() => setActiveIndex(idx)}
               aria-label={`Show banner ${idx + 1}`}
               aria-current={idx === safeIndex ? "true" : undefined}
-              className={`h-2 rounded-full transition-all ${
-                idx === safeIndex
-                  ? "w-7 bg-popover"
-                  : "w-2 bg-popover/55 hover:bg-popover/85"
-              }`}
+              className={`h-2 rounded-full transition-all ${idx === safeIndex
+                ? "w-7 bg-popover"
+                : "w-2 bg-popover/55 hover:bg-popover/85"
+                }`}
             />
           ))}
         </div>

@@ -91,19 +91,19 @@ export default async function CategoryPage({
           />
         )}
         <div className="container mx-auto px-5 py-16 sm:px-8 sm:py-24">
-          <p className="text-[10px] font-semibold uppercase tracking-[0.28em] text-amber-200/90">
+          <p className="text-[10px] font-semibold uppercase tracking-[0.28em] text-emerald-100/80">
             Shop by category
           </p>
           <h1 className="mt-3 font-serif text-5xl sm:text-7xl">
             {category.name}
           </h1>
-          <p className="mt-4 max-w-xl text-sm leading-7 text-amber-200/90">
+          <p className="mt-4 max-w-xl text-sm leading-7 text-emerald-100/80">
             Explore occasion pieces, selected for their intricate craft,
             considered fabrics and timeless Indian silhouettes.
           </p>
           <nav
             aria-label="Breadcrumb"
-            className="mt-6 flex gap-2 text-xs text-amber-200/90"
+            className="mt-6 flex gap-2 text-xs text-emerald-100/80"
           >
             <Link href="/" className="hover:text-white">
               Home

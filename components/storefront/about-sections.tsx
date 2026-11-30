@@ -309,13 +309,13 @@ export function AboutQuoteAndSupportSection() {
         <div className="mx-auto max-w-3xl">
           <div
             aria-hidden="true"
-            className="mx-auto mb-6 h-px w-16 bg-amber-300"
+            className="mx-auto mb-6 h-px w-16 bg-yellow-400/70"
           />
           <blockquote className="font-serif text-3xl leading-snug sm:text-4xl md:text-5xl">
             “Clothing is at its best when it brings comfort, confidence, and joy
             to everyday moments and celebrations alike.”
           </blockquote>
-          <p className="mt-6 text-[10px] font-semibold uppercase tracking-[0.3em] text-amber-200/90">
+          <p className="mt-6 text-[10px] font-semibold uppercase tracking-[0.3em] text-emerald-100/80">
             House of {brand} · Smart Living &amp; Dressing
           </p>
         </div>

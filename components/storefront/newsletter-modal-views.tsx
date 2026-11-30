@@ -28,8 +28,8 @@ export function NewsletterVisualColumn() {
       <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/40 to-black/20" />
 
       <div className="relative z-10">
-        <span className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-black/40 px-3 py-1 text-[9px] font-semibold uppercase tracking-[0.22em] text-amber-200 backdrop-blur-md">
-          <Sparkles size={11} className="text-amber-300" />
+        <span className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-black/40 px-3 py-1 text-[9px] font-semibold uppercase tracking-[0.22em] text-emerald-100 backdrop-blur-md">
+          <Sparkles size={11} className="text-yellow-300" />
           Jaipur Atelier
         </span>
       </div>
@@ -38,7 +38,7 @@ export function NewsletterVisualColumn() {
         <p className="font-serif text-2xl font-bold leading-tight text-white drop-shadow-sm">
           Everyday Comfort &amp; Festive Elegance
         </p>
-        <p className="text-[11px] leading-relaxed text-amber-100/80">
+        <p className="text-[11px] leading-relaxed text-emerald-50/80">
           Skin-friendly pure cottons, breathable linens and festive silhouettes
           for kids, men &amp; women.
         </p>

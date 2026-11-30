@@ -276,7 +276,7 @@ export function ContactInquiryForm({
       <button
         type="submit"
         disabled={loading}
-        className="mt-2 inline-flex h-12 items-center justify-center gap-2 bg-accent px-6 text-[10px] font-semibold uppercase tracking-[0.2em] text-white transition hover:bg-accent/90 disabled:opacity-60 rounded-lg shadow-sm"
+        className="mt-2 inline-flex h-12 items-center justify-center gap-2 bg-primary px-6 text-[10px] font-semibold uppercase tracking-[0.2em] text-white transition hover:bg-accent/90 disabled:opacity-60 rounded-lg shadow-sm"
       >
         {loading ? (
           <>

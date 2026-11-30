@@ -29,7 +29,7 @@ export function StoreLoginBrandPanel() {
         </span>
       </Link>
       <div className="max-w-md">
-        <p className="text-[10px] font-semibold uppercase tracking-[0.3em] text-amber-200/90">
+        <p className="text-[10px] font-semibold uppercase tracking-[0.3em] text-emerald-100/80">
           Member access
         </p>
         <h1 className="mt-4 font-serif text-4xl leading-tight">
@@ -40,12 +40,12 @@ export function StoreLoginBrandPanel() {
           newest collections for kids, boys, girls, men &amp; women.
         </p>
       </div>
-      <p className="text-[10px] uppercase tracking-[0.2em] text-amber-200/90">
+      <p className="text-[10px] uppercase tracking-[0.2em] text-emerald-100/80">
         {brand} · {city}, India
       </p>
       <div
         aria-hidden="true"
-        className="absolute -bottom-24 -right-16 size-96 rounded-full border border-amber-300/20"
+        className="absolute -bottom-24 -right-16 size-96 rounded-full border border-emerald-200/20"
       />
     </section>
   );

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Check, Heart, Minus, Plus, ShieldCheck, ShoppingBag, Truck } from "lucide-react";
+import { Check, Heart, Minus, Package, Plus, ShieldCheck, ShoppingBag, Truck } from "lucide-react";
 import { normalizeRichContentInput } from "@/src/lib/store/blog";
 import { type ProductVariant, type StoreProduct } from "@/src/lib/store/catalog";
 import { BlogCoverImage } from "@/components/storefront/blog-cover-image";
@@ -49,11 +49,10 @@ export function ProductDetailGallery({
                 type="button"
                 onClick={() => onSelectImage(imgUrl)}
                 aria-label={`View image ${idx + 1} of ${productName}`}
-                className={`relative aspect-[3/4] overflow-hidden rounded-xl border bg-secondary transition ${
-                  selected
-                    ? "border-accent ring-2 ring-accent"
-                    : "border-border opacity-80 hover:opacity-100"
-                }`}
+                className={`relative aspect-[3/4] overflow-hidden rounded-xl border bg-secondary transition ${selected
+                  ? "border-accent ring-2 ring-accent"
+                  : "border-border opacity-80 hover:opacity-100"
+                  }`}
               >
                 <BlogCoverImage
                   src={imgUrl}
@@ -121,11 +120,10 @@ export function ProductVariantSelector({
                   key={color}
                   type="button"
                   onClick={() => onSelectColor(color)}
-                  className={`group relative flex items-center gap-2 rounded-lg border px-3.5 py-2 text-xs font-medium transition ${
-                    isSelected
-                      ? "border-accent bg-accent/10 text-accent shadow-sm"
-                      : "border-input bg-white text-muted-foreground hover:border-accent"
-                  }`}
+                  className={`group relative flex items-center gap-2 rounded-lg border px-3.5 py-2 text-xs font-medium transition ${isSelected
+                    ? "border-accent bg-accent/10 text-accent shadow-sm"
+                    : "border-input bg-white text-muted-foreground hover:border-accent"
+                    }`}
                 >
                   {colorCode && (
                     <span
@@ -167,13 +165,12 @@ export function ProductVariantSelector({
                   type="button"
                   disabled={sizeOutOfStock}
                   onClick={() => onSelectSize(size)}
-                  className={`min-w-12 rounded-lg border px-3.5 py-2 text-xs font-semibold uppercase tracking-wider transition ${
-                    isSelected
-                      ? "border-accent bg-accent text-white shadow-sm"
-                      : sizeOutOfStock
-                        ? "cursor-not-allowed border-border bg-secondary text-muted-foreground/60 line-through"
-                        : "border-input bg-white text-primary hover:border-accent"
-                  }`}
+                  className={`min-w-12 rounded-lg border px-3.5 py-2 text-xs font-semibold uppercase tracking-wider transition ${isSelected
+                    ? "border-accent bg-accent text-white shadow-sm"
+                    : sizeOutOfStock
+                      ? "cursor-not-allowed border-border bg-secondary text-muted-foreground/60 line-through"
+                      : "border-input bg-white text-primary hover:border-accent"
+                    }`}
                 >
                   {size}
                 </button>
@@ -197,6 +194,7 @@ export function ProductPurchaseSection({
   onIncrement,
   onAddToCart,
   onBuyNow,
+  onBulkOrder,
   onToggleWishlist,
 }: {
   currentStock: number;
@@ -209,6 +207,7 @@ export function ProductPurchaseSection({
   onIncrement: () => void;
   onAddToCart: () => void;
   onBuyNow: () => void;
+  onBulkOrder: () => void;
   onToggleWishlist: () => void;
 }) {
   const { settings } = useSiteSettings();
@@ -216,13 +215,12 @@ export function ProductPurchaseSection({
     <>
       <div className="mb-6 flex items-center gap-2 rounded-xl border border-border bg-background p-3 text-xs">
         <span
-          className={`size-2.5 rounded-full ${
-            isOutOfStock
-              ? "bg-accent"
-              : currentStock <= 5
-                ? "bg-amber-500"
-                : "bg-success"
-          }`}
+          className={`size-2.5 rounded-full ${isOutOfStock
+            ? "bg-accent"
+            : currentStock <= 5
+              ? "bg-amber-500"
+              : "bg-success"
+            }`}
         />
         <span className="font-medium text-primary">
           {isOutOfStock
@@ -294,6 +292,20 @@ export function ProductPurchaseSection({
           />
         </button>
       </div>
+
+      <button
+        type="button"
+        onClick={onBulkOrder}
+        className="mt-3 flex w-full items-center justify-between gap-3 rounded-xl border border-primary/25 bg-secondary px-5 py-3.5 text-left transition hover:border-primary hover:bg-primary/85 hover:text-primary-foreground group"
+      >
+        <span className="flex items-center gap-2.5 text-xs font-semibold uppercase tracking-[0.15em]">
+          <Package size={16} className="shrink-0 text-primary transition group-hover:text-primary-foreground" />
+          <span>Order in Bulk</span>
+        </span>
+        <span className="rounded-full bg-white/80 px-2.5 py-0.5 text-[10px] font-semibold tracking-wide text-primary transition group-hover:bg-white/15 group-hover:text-primary-foreground">
+          50+ pcs · Up to 25% OFF
+        </span>
+      </button>
 
       <div className="mt-6 grid grid-cols-2 gap-3 border-y border-border py-4 text-[11px] text-muted-foreground">
         <p className="flex items-start gap-2">

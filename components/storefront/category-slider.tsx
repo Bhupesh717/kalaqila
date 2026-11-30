@@ -171,7 +171,7 @@ export function CategorySlider({
                 </span>
                 <ArrowRight
                   size={14}
-                  className="shrink-0 text-amber-200/90 opacity-80 transition group-hover:translate-x-0.5 group-hover:opacity-100"
+                  className="shrink-0 text-emerald-100/80 opacity-80 transition group-hover:translate-x-0.5 group-hover:opacity-100"
                 />
               </div>
             </Link>

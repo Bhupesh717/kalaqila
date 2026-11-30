@@ -161,7 +161,7 @@ export function NewsletterModal() {
       />
 
       {/* Modal Dialog Box */}
-      <div className="relative z-10 w-full max-w-2xl overflow-hidden rounded-2xl border border-amber-950/15 bg-background shadow-2xl animate-in fade-in zoom-in-95 duration-300">
+      <div className="relative z-10 w-full max-w-2xl overflow-hidden rounded-2xl border border-primary/15 bg-background shadow-2xl animate-in fade-in zoom-in-95 duration-300">
         {/* Close Button */}
         <button
           type="button"

@@ -210,7 +210,7 @@ export function HomeStoryCtaSection() {
   const brand = settings.brand_name || "Kala Qila";
 
   return (
-    <section className="relative overflow-hidden border-t border-border py-10 text-white">
+    <section className="relative overflow-hidden border-t border-border py-14 text-white">
       <Image
         src={fashionCtaImg}
         alt="Fashion Lifestyle"
@@ -219,10 +219,10 @@ export function HomeStoryCtaSection() {
         sizes="100vw"
         className="object-cover object-center"
       />
-      <div className="absolute inset-0 bg-black/60 sm:bg-black/55 backdrop-blur-[1px]" />
+      {/* <div className="absolute inset-0 bg-black/60 sm:bg-black/55 backdrop-blur-[1px]" /> */}
 
       <div className="relative container mx-auto max-w-2xl px-4 text-center sm:px-6">
-        <p className="text-[10px] uppercase tracking-[0.3em] text-amber-300 font-semibold">
+        <p className="text-[10px] uppercase tracking-[0.3em] text-white font-semibold">
           Founded in 2025 · {brand}
         </p>
         <h2 className="mt-3 font-serif text-3xl sm:text-4xl lg:text-5xl text-white leading-tight">
@@ -236,7 +236,7 @@ export function HomeStoryCtaSection() {
         <div className="mt-8 flex flex-wrap justify-center gap-3">
           <Link
             href="/collection"
-            className="rounded-lg bg-amber-300 px-7 py-3.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-stone-900 transition hover:bg-amber-200 shadow-md"
+            className="rounded-lg bg-accent px-7 py-3.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-white transition hover:bg-accent/80 shadow-md"
           >
             Explore All Collections
           </Link>

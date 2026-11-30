@@ -11,16 +11,28 @@ import { CheckoutOrderSummary } from "@/components/storefront/checkout/checkout-
 import { useCheckoutForm } from "@/src/lib/hooks/use-checkout-form";
 import { useSiteSettings } from "@/components/providers/site-settings-provider";
 
-function CheckoutEmptyState({ isBuyNow }: { isBuyNow: boolean }) {
+function CheckoutEmptyState({
+  isBuyNow,
+  isBulk,
+}: {
+  isBuyNow: boolean;
+  isBulk: boolean;
+}) {
   return (
     <div className="mx-auto max-w-3xl rounded-2xl border border-dashed border-input bg-white p-8 text-center">
       <h2 className="font-serif text-2xl">
-        {isBuyNow ? "No Buy Now item selected" : "Your cart is empty"}
+        {isBulk
+          ? "No bulk order items selected"
+          : isBuyNow
+            ? "No Buy Now item selected"
+            : "Your cart is empty"}
       </h2>
       <p className="mt-2 text-sm text-muted-foreground">
-        {isBuyNow
-          ? "Please choose a product and click Buy Now, or browse our collection."
-          : "Add an item before continuing to checkout."}
+        {isBulk
+          ? "Open any product, click Order in Bulk, and select quantities across variants to checkout."
+          : isBuyNow
+            ? "Please choose a product and click Buy Now, or browse our collection."
+            : "Add an item before continuing to checkout."}
       </p>
       <Link
         href="/collection"
@@ -35,8 +47,10 @@ function CheckoutEmptyState({ isBuyNow }: { isBuyNow: boolean }) {
 function CheckoutForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const isBuyNow = searchParams.get("buyNow") === "1";
-  const form = useCheckoutForm(isBuyNow);
+  const isBulk = searchParams.get("bulk") === "1";
+  const isBuyNow = !isBulk && searchParams.get("buyNow") === "1";
+  const checkoutMode = isBulk ? "bulk" : isBuyNow ? "buyNow" : "cart";
+  const form = useCheckoutForm(checkoutMode);
   const { settings } = useSiteSettings();
 
   return (
@@ -89,6 +103,11 @@ function CheckoutForm() {
             />
             <CheckoutOrderSummary
               isBuyNow={isBuyNow}
+              isBulk={isBulk}
+              totalUnits={form.totalUnits}
+              bulkTierPercent={form.bulkTierPercent}
+              bulkDiscount={form.bulkDiscount}
+              bulkNotes={form.bulkNotes}
               activeItems={form.activeItems}
               activeSubtotal={form.activeSubtotal}
               discount={form.discount}
@@ -106,7 +125,7 @@ function CheckoutForm() {
             />
           </form>
         ) : (
-          <CheckoutEmptyState isBuyNow={isBuyNow} />
+          <CheckoutEmptyState isBuyNow={isBuyNow} isBulk={isBulk} />
         )}
       </div>
 

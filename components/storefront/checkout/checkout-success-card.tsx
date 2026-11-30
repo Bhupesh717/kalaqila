@@ -7,6 +7,7 @@ import type { CartItem } from "@/components/storefront/cart-provider";
 
 export type CompletedOrder = {
   reference: string;
+  orderType?: "retail" | "bulk";
   customerName: string;
   city: string;
   stateName: string;
@@ -14,6 +15,7 @@ export type CompletedOrder = {
   paymentMethod: string;
   items: CartItem[];
   subtotal: number;
+  bulkDiscount?: number;
   discount: number;
   shipping: number;
   total: number;
@@ -48,7 +50,7 @@ export function CheckoutSuccessCard({
           Order Summary
         </h3>
         <div className="mt-4 space-y-3">
-          {completedOrder.items.map(({ lineKey, product, quantity }) => (
+          {completedOrder.items.map(({ lineKey, product, color, size, unitPrice, quantity }) => (
             <div
               key={lineKey}
               className="flex items-center justify-between text-sm"
@@ -56,10 +58,10 @@ export function CheckoutSuccessCard({
               <span>
                 {product.name}{" "}
                 <span className="text-xs text-muted-foreground">
-                  (Qty {quantity})
+                  ({[color, size].filter(Boolean).join(" / ")} · Qty {quantity})
                 </span>
               </span>
-              <span>{formatPrice(product.price * quantity)}</span>
+              <span>{formatPrice((unitPrice || product.price) * quantity)}</span>
             </div>
           ))}
         </div>
@@ -68,6 +70,12 @@ export function CheckoutSuccessCard({
             <span>Subtotal</span>
             <span>{formatPrice(completedOrder.subtotal)}</span>
           </div>
+          {Number(completedOrder.bulkDiscount) > 0 && (
+            <div className="flex justify-between text-success">
+              <span>Bulk order savings</span>
+              <span>−{formatPrice(Number(completedOrder.bulkDiscount))}</span>
+            </div>
+          )}
           {completedOrder.discount > 0 && (
             <div className="flex justify-between text-success">
               <span>Promo savings</span>

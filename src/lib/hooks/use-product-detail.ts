@@ -11,6 +11,7 @@ export function useProductDetail(initialProduct: StoreProduct) {
     getRelatedProducts(initialProduct, 4),
   );
   const [quantity, setQuantity] = useState(1);
+  const [bulkOrderOpen, setBulkOrderOpen] = useState(false);
 
   const [selectedColor, setSelectedColor] = useState<string>(() =>
     initialProduct.variants?.length
@@ -172,6 +173,9 @@ export function useProductDetail(initialProduct: StoreProduct) {
     handleColorSelect,
     handleAddToCart,
     handleBuyNow,
+    bulkOrderOpen,
+    openBulkOrder: () => setBulkOrderOpen(true),
+    closeBulkOrder: () => setBulkOrderOpen(false),
     decrementQty: () => setQuantity((v) => Math.max(1, Math.min(currentStock, v) - 1)),
     incrementQty: () => setQuantity((v) => Math.min(currentStock, v + 1)),
     toggleWishlist: () => toggleWishlist(product.id),

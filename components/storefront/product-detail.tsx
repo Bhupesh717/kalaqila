@@ -9,6 +9,7 @@ import {
   ProductRelatedSection,
   ProductVariantSelector,
 } from "@/components/storefront/product-detail-views";
+import { BulkOrderModal } from "@/components/storefront/bulk-order-modal";
 import { useProductDetail } from "@/src/lib/hooks/use-product-detail";
 
 export function ProductDetail({
@@ -128,6 +129,7 @@ export function ProductDetail({
               onIncrement={pd.incrementQty}
               onAddToCart={pd.handleAddToCart}
               onBuyNow={pd.handleBuyNow}
+              onBulkOrder={pd.openBulkOrder}
               onToggleWishlist={pd.toggleWishlist}
             />
           </div>
@@ -139,6 +141,15 @@ export function ProductDetail({
           relatedProducts={pd.relatedProducts}
         />
       </div>
+      <BulkOrderModal
+        open={pd.bulkOrderOpen}
+        onClose={pd.closeBulkOrder}
+        product={pd.product}
+        selectedColor={pd.selectedColor}
+        selectedSize={pd.selectedSize}
+        unitPrice={pd.currentPrice}
+        activeImage={pd.activeImage}
+      />
       <SiteFooter />
     </main>
   );

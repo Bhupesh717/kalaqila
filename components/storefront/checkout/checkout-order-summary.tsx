@@ -7,6 +7,11 @@ import type { CartItem } from "@/components/storefront/cart-provider";
 
 type CheckoutOrderSummaryProps = {
   isBuyNow: boolean;
+  isBulk?: boolean;
+  totalUnits?: number;
+  bulkTierPercent?: number;
+  bulkDiscount?: number;
+  bulkNotes?: string;
   activeItems: CartItem[];
   activeSubtotal: number;
   discount: number;
@@ -25,6 +30,11 @@ type CheckoutOrderSummaryProps = {
 
 export function CheckoutOrderSummary({
   isBuyNow,
+  isBulk = false,
+  totalUnits = 0,
+  bulkTierPercent = 0,
+  bulkDiscount = 0,
+  bulkNotes = "",
   activeItems,
   activeSubtotal,
   discount,
@@ -44,11 +54,15 @@ export function CheckoutOrderSummary({
     <aside className="h-fit rounded-2xl border border-border bg-white p-5 shadow-xs">
       <div className="flex items-center justify-between border-b border-border pb-3">
         <h2 className="font-serif text-xl">Your order</h2>
-        {isBuyNow && (
+        {isBulk ? (
+          <span className="rounded-md bg-primary/10 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-primary">
+            Bulk · {totalUnits} pcs
+          </span>
+        ) : isBuyNow ? (
           <span className="rounded-md bg-accent/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-accent">
             Buy Now
           </span>
-        )}
+        ) : null}
       </div>
       <div className="mt-4 flex flex-col gap-4">
         {activeItems.map(
@@ -121,10 +135,21 @@ export function CheckoutOrderSummary({
         <span>Subtotal</span>
         <strong>{formatPrice(activeSubtotal)}</strong>
       </div>
+      {bulkDiscount > 0 && (
+        <div className="mt-2 flex justify-between text-xs font-medium text-success">
+          <span>Bulk Discount ({bulkTierPercent}% OFF)</span>
+          <span>−{formatPrice(bulkDiscount)}</span>
+        </div>
+      )}
       {discount > 0 && (
         <div className="mt-2 flex justify-between text-xs text-success">
           <span>Discount ({appliedPromo?.code})</span>
           <span>−{formatPrice(discount)}</span>
+        </div>
+      )}
+      {isBulk && bulkNotes.trim() && (
+        <div className="mt-3 rounded-lg border border-border bg-secondary/40 px-3 py-2 text-[11px] text-muted-foreground">
+          <span className="font-semibold text-primary">Order Note:</span> {bulkNotes}
         </div>
       )}
       <p className="mt-2 flex justify-between text-xs text-muted-foreground">
@@ -154,9 +179,11 @@ export function CheckoutOrderSummary({
           ? "Initiating UPI..."
           : lookingUpPin
             ? "Verifying PIN..."
-            : isBuyNow
-              ? `Pay & Complete Buy Now · ${formatPrice(grandTotal)}`
-              : `Pay & Place Order · ${formatPrice(grandTotal)}`}
+            : isBulk
+              ? `Pay & Place Bulk Order · ${formatPrice(grandTotal)}`
+              : isBuyNow
+                ? `Pay & Complete Buy Now · ${formatPrice(grandTotal)}`
+                : `Pay & Place Order · ${formatPrice(grandTotal)}`}
       </button>
       <p className="mt-3 text-center text-[9px] leading-4 text-muted-foreground">
         Authentic handcrafted pieces · Insured pan-India dispatch

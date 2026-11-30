@@ -27,6 +27,7 @@ export type OrderItemDetail = {
 export type AdminOrderDetail = {
   id: string;
   reference: string;
+  orderType?: "retail" | "bulk";
   customerName: string;
   customerEmail: string;
   customerPhone?: string;
@@ -36,10 +37,12 @@ export type AdminOrderDetail = {
   stateName?: string;
   pinCode?: string;
   subtotal: number;
+  bulkDiscount?: number;
   discount: number;
   shipping: number;
   total: number;
   promoCode?: string | null;
+  notes?: string | null;
   paymentMethod?: string;
   paymentStatus: PaymentStatus;
   orderStatus: OrderStatus;
@@ -53,6 +56,7 @@ export type AdminOrderDetail = {
 export type AdminOrderRow = {
   id: string;
   order: string;
+  order_type?: "retail" | "bulk";
   customer: string;
   email: string;
   phone: string;

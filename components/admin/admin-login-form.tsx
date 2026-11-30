@@ -106,18 +106,18 @@ export function AdminLoginForm() {
           </span>
         </Link>
         <div className="max-w-lg">
-          <p className="text-[10px] uppercase tracking-[0.32em] text-amber-200/90">
+          <p className="text-[10px] uppercase tracking-[0.32em] text-emerald-100/80">
             Private workspace
           </p>
           <h1 className="mt-5 font-serif text-6xl leading-[1.02]">
-            Steward the <em className="text-amber-200/90">brand.</em>
+            Steward the <em className="text-emerald-100/80">brand.</em>
           </h1>
-          <p className="mt-6 max-w-md text-sm leading-7 text-amber-200/90">
+          <p className="mt-6 max-w-md text-sm leading-7 text-emerald-100/80">
             A considered space to manage the collections, orders and customers
             behind Kala Qila.
           </p>
         </div>
-        <p className="text-[10px] uppercase tracking-[0.2em] text-amber-200/90">
+        <p className="text-[10px] uppercase tracking-[0.2em] text-emerald-100/80">
           Authorized team only · Kala Qila
         </p>
       </section>

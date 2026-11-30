@@ -6,6 +6,12 @@ import {
   type PromoCodeRule,
 } from "@/src/lib/store/catalog";
 import {
+  BULK_ITEMS_STORAGE_KEY,
+  BULK_NOTES_STORAGE_KEY,
+  computeBulkDiscount,
+  getActiveBulkTier,
+} from "@/src/lib/store/bulk-order";
+import {
   checkoutFormSchema,
   type CheckoutFieldErrors,
   type CheckoutFieldName,
@@ -40,34 +46,70 @@ export type PendingCheckoutPayment = {
   orderPayload: PaymentOrderSummary;
 };
 
-export function useCheckoutForm(isBuyNow: boolean) {
+export type CheckoutMode = "cart" | "buyNow" | "bulk";
+
+export function useCheckoutForm(mode: CheckoutMode) {
+  const isBuyNow = mode === "buyNow";
+  const isBulk = mode === "bulk";
   const { items, selectedTotal, clearSelectedItems } = useCart();
   const { settings } = useSiteSettings();
   const [buyNowItem, setBuyNowItem] = useState<CartItem | null>(null);
+  const [bulkItems, setBulkItems] = useState<CartItem[]>([]);
+  const [bulkNotes, setBulkNotes] = useState<string>("");
 
   useEffect(() => {
-    if (!isBuyNow) return;
-    try {
-      const stored = window.sessionStorage.getItem("kalaqila_buynow_item");
-      if (!stored) return;
-      const parsed = JSON.parse(stored) as CartItem;
-      if (parsed?.product) setBuyNowItem(parsed);
-    } catch {
-      // ignore storage errors
+    if (isBuyNow) {
+      try {
+        const stored = window.sessionStorage.getItem("kalaqila_buynow_item");
+        if (!stored) return;
+        const parsed = JSON.parse(stored) as CartItem;
+        if (parsed?.product) setBuyNowItem(parsed);
+      } catch {
+        // ignore storage errors
+      }
+      return;
     }
-  }, [isBuyNow]);
 
-  const activeItems: CartItem[] = useMemo(
-    () => (isBuyNow && buyNowItem ? [buyNowItem] : items.filter((i) => i.selected)),
-    [isBuyNow, buyNowItem, items],
-  );
+    if (isBulk) {
+      try {
+        const stored = window.sessionStorage.getItem(BULK_ITEMS_STORAGE_KEY);
+        if (stored) {
+          const parsed = JSON.parse(stored) as CartItem[];
+          if (Array.isArray(parsed)) {
+            setBulkItems(parsed.filter((entry) => entry?.product && entry.quantity > 0));
+          }
+        }
+        const storedNotes = window.sessionStorage.getItem(BULK_NOTES_STORAGE_KEY);
+        if (storedNotes) setBulkNotes(storedNotes);
+      } catch {
+        // ignore storage errors
+      }
+    }
+  }, [isBuyNow, isBulk]);
+
+  const activeItems: CartItem[] = useMemo(() => {
+    if (isBulk) return bulkItems;
+    if (isBuyNow && buyNowItem) return [buyNowItem];
+    return items.filter((i) => i.selected);
+  }, [isBulk, bulkItems, isBuyNow, buyNowItem, items]);
 
   const activeSubtotal: number = useMemo(() => {
+    if (isBulk) {
+      return bulkItems.reduce(
+        (sum, item) => sum + (item.unitPrice || item.product.price) * item.quantity,
+        0,
+      );
+    }
     if (isBuyNow && buyNowItem) {
       return (buyNowItem.unitPrice || buyNowItem.product.price) * buyNowItem.quantity;
     }
     return selectedTotal;
-  }, [isBuyNow, buyNowItem, selectedTotal]);
+  }, [isBulk, bulkItems, isBuyNow, buyNowItem, selectedTotal]);
+
+  const totalUnits: number = useMemo(
+    () => activeItems.reduce((sum, item) => sum + item.quantity, 0),
+    [activeItems],
+  );
 
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
@@ -268,8 +310,11 @@ export function useCheckoutForm(isBuyNow: boolean) {
     setFieldErrors((prev) => ({ ...prev, [name]: matchingIssue?.message }));
   }
 
-  const discount = computePromoDiscount(activeSubtotal, appliedPromo);
-  const discountedSubtotal = Math.max(0, activeSubtotal - discount);
+  const activeBulkTier = isBulk ? getActiveBulkTier(totalUnits) : null;
+  const bulkDiscount = isBulk ? computeBulkDiscount(activeSubtotal, totalUnits) : 0;
+  const afterBulkSubtotal = Math.max(0, activeSubtotal - bulkDiscount);
+  const discount = computePromoDiscount(afterBulkSubtotal, appliedPromo);
+  const discountedSubtotal = Math.max(0, afterBulkSubtotal - discount);
   const freeThreshold = Number(settings.free_shipping_threshold) || FREE_SHIPPING_THRESHOLD;
   const standardFee = Number(settings.default_shipping_fee) || STANDARD_SHIPPING_FEE;
   const shippingFee =
@@ -288,7 +333,7 @@ export function useCheckoutForm(isBuyNow: boolean) {
     setValidatingPromo(true);
     setPromoFeedback(null);
     try {
-      const result = await validateCheckoutCoupon(normalized, activeSubtotal);
+      const result = await validateCheckoutCoupon(normalized, afterBulkSubtotal);
       if (!result.ok || !result.coupon) {
         setAppliedPromo(null);
         setPromoFeedback({ ok: false, message: result.message });
@@ -317,6 +362,7 @@ export function useCheckoutForm(isBuyNow: boolean) {
     unpaidOrderIdRef.current = null;
     setCompletedOrder({
       reference: order.reference || `KQ-${order.id}`,
+      orderType: order.orderType || (isBulk ? "bulk" : "retail"),
       customerName: order.customerName,
       city: order.city,
       stateName: order.stateName,
@@ -324,11 +370,19 @@ export function useCheckoutForm(isBuyNow: boolean) {
       paymentMethod: order.paymentMethod || "UPI / QR",
       items: activeItems,
       subtotal: order.subtotal,
+      bulkDiscount: order.bulkDiscount ?? bulkDiscount,
       discount: order.discount,
       shipping: order.shipping,
       total: order.total,
     });
-    if (isBuyNow) {
+    if (isBulk) {
+      try {
+        window.sessionStorage.removeItem(BULK_ITEMS_STORAGE_KEY);
+        window.sessionStorage.removeItem(BULK_NOTES_STORAGE_KEY);
+      } catch {
+        // ignore
+      }
+    } else if (isBuyNow) {
       try {
         window.sessionStorage.removeItem("kalaqila_buynow_item");
       } catch {
@@ -390,6 +444,8 @@ export function useCheckoutForm(isBuyNow: boolean) {
         ? await paymentApiService.retryOrderPayment(unpaidOrderIdRef.current)
         : await createCheckoutOrder({
             ...parsed.data,
+            orderType: isBulk ? "bulk" : "retail",
+            notes: isBulk && bulkNotes.trim() ? bulkNotes.trim() : undefined,
             paymentMethod: "UPI / QR",
             promoCode: appliedPromo?.code,
             items: activeItems.map((item) => ({
@@ -436,6 +492,10 @@ export function useCheckoutForm(isBuyNow: boolean) {
   return {
     activeItems,
     activeSubtotal,
+    totalUnits,
+    bulkTierPercent: activeBulkTier?.percent ?? 0,
+    bulkDiscount,
+    bulkNotes,
     fullName,
     setFullName,
     email,

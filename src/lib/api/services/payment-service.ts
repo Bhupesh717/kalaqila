@@ -17,6 +17,7 @@ export type PaymentOrderItemSummary = {
 export type PaymentOrderSummary = {
   id: string;
   reference: string;
+  orderType?: "retail" | "bulk";
   customerName: string;
   customerEmail: string;
   customerPhone: string;
@@ -26,6 +27,7 @@ export type PaymentOrderSummary = {
   stateName: string;
   pinCode: string;
   subtotal: number;
+  bulkDiscount?: number;
   discount: number;
   shipping: number;
   total: number;

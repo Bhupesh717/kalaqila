@@ -68,9 +68,16 @@ export function OrdersTable({
             return (
               <tr key={o.id} className="border-t border-border transition hover:bg-stone-50/70">
                 <td className="px-5 py-4">
-                  <span className="font-mono text-sm font-bold tracking-wide text-primary">
-                    {o.order}
-                  </span>
+                  <div className="flex items-center gap-2">
+                    <span className="font-mono text-sm font-bold tracking-wide text-primary">
+                      {o.order}
+                    </span>
+                    {(o.order_type === "bulk" || o.details?.orderType === "bulk") && (
+                      <span className="rounded bg-primary/10 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider text-primary">
+                        Bulk
+                      </span>
+                    )}
+                  </div>
                 </td>
                 <td className="px-5 py-4">
                   <div className="flex flex-col">
@@ -424,6 +431,16 @@ function OrderCustomerAndSummaryGrid({ order }: { order: AdminOrderDetail }) {
               {order.city}, {order.stateName} {order.pinCode}
             </p>
           </div>
+          {order.notes && (
+            <div className="border-t border-border/60 pt-3">
+              <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                Customer / Bulk Notes
+              </p>
+              <p className="mt-1 rounded bg-secondary/50 p-2 text-xs text-primary">
+                {order.notes}
+              </p>
+            </div>
+          )}
         </div>
       </div>
 
@@ -454,6 +471,12 @@ function OrderCustomerAndSummaryGrid({ order }: { order: AdminOrderDetail }) {
             <span className="text-stone-600">Subtotal:</span>
             <span className="font-medium text-primary">Rs. {formatInr(Number(order.subtotal))}</span>
           </div>
+          {Number(order.bulkDiscount) > 0 && (
+            <div className="flex justify-between text-emerald-700">
+              <span>Bulk Order Discount:</span>
+              <span>- Rs. {formatInr(Number(order.bulkDiscount))}</span>
+            </div>
+          )}
           {order.discount > 0 && (
             <div className="flex justify-between text-emerald-700">
               <span>Discount {order.promoCode ? `(${order.promoCode})` : ""}:</span>
@@ -541,6 +564,11 @@ export function OrderDetailDialog({
               <h2 id="order-detail-title" className="font-mono text-2xl font-bold text-primary">
                 {order?.reference ?? `#MV-${selectedOrderId}`}
               </h2>
+              {order?.orderType === "bulk" && (
+                <span className="inline-flex items-center border border-primary/25 bg-primary/10 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-primary">
+                  Bulk Order
+                </span>
+              )}
               {order && (
                 <span
                   className={`inline-flex items-center gap-1 border px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider ${ORDER_STATUS_CONFIG[order.orderStatus]?.badgeClass || ""

@@ -177,7 +177,7 @@ export function GlobalLoaderProvider({
           className="fixed top-0 inset-x-0 z-[99999] h-[3px] bg-border overflow-hidden"
         >
           <div
-            className="h-full bg-gradient-to-r from-accent via-amber-400 to-accent animate-pulse"
+            className="h-full bg-gradient-to-r from-accent via-yellow-500 to-accent animate-pulse"
             style={{
               animation: "topBarSlide 1.2s ease-in-out infinite",
             }}
