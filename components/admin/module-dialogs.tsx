@@ -20,13 +20,14 @@ export function ModuleDetailDialog({
       aria-modal="true"
       aria-labelledby="module-detail-title"
       className="fixed inset-0 z-50 m-0 flex h-dvh w-screen max-w-none max-h-none items-center justify-center overflow-y-auto border-0 bg-black/50 p-5"
-      onClick={(event) => {
-        if (event.target === event.currentTarget) onClose();
-      }}
-      onKeyDown={(event) => {
-        if (event.key === "Escape") onClose();
-      }}
     >
+      <button
+        type="button"
+        tabIndex={-1}
+        aria-hidden="true"
+        onClick={onClose}
+        className="fixed inset-0 -z-10 cursor-default bg-transparent"
+      />
       <div
         className="relative my-auto w-full max-w-md border border-border bg-popover p-6 shadow-xl"
       >
@@ -101,13 +102,14 @@ export function ModuleCreateDialog({
       aria-modal="true"
       aria-labelledby="module-create-title"
       className="fixed inset-0 z-50 m-0 flex h-dvh w-screen max-w-none max-h-none items-center justify-center overflow-y-auto border-0 bg-black/50 p-5"
-      onClick={(event) => {
-        if (event.target === event.currentTarget) onClose();
-      }}
-      onKeyDown={(event) => {
-        if (event.key === "Escape") onClose();
-      }}
     >
+      <button
+        type="button"
+        tabIndex={-1}
+        aria-hidden="true"
+        onClick={onClose}
+        className="fixed inset-0 -z-10 cursor-default bg-transparent"
+      />
       <div
         className="relative my-auto w-full max-w-md border border-border bg-popover p-6 shadow-xl"
       >

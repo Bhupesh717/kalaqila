@@ -106,19 +106,19 @@ export function OrdersTable({
                           (o.details?.paymentStatus || o.payment_status) === "paid"
                             ? "font-semibold text-emerald-700"
                             : (o.details?.paymentStatus || o.payment_status) === "failed"
-                            ? "font-semibold text-rose-700"
-                            : (o.details?.paymentStatus || o.payment_status) === "refunded"
-                            ? "font-semibold text-purple-700"
-                            : "font-semibold text-amber-700"
+                              ? "font-semibold text-rose-700"
+                              : (o.details?.paymentStatus || o.payment_status) === "refunded"
+                                ? "font-semibold text-purple-700"
+                                : "font-semibold text-amber-700"
                         }
                       >
                         {(o.details?.paymentStatus || o.payment_status) === "paid"
                           ? "Paid"
                           : (o.details?.paymentStatus || o.payment_status) === "failed"
-                          ? "Failed"
-                          : (o.details?.paymentStatus || o.payment_status) === "refunded"
-                          ? "Refunded"
-                          : "Pending"}
+                            ? "Failed"
+                            : (o.details?.paymentStatus || o.payment_status) === "refunded"
+                              ? "Refunded"
+                              : "Pending"}
                       </span>
                     </span>
                   </div>
@@ -444,9 +444,8 @@ function OrderCustomerAndSummaryGrid({ order }: { order: AdminOrderDetail }) {
           <div className="flex items-center justify-between">
             <span className="text-stone-600">Payment Status:</span>
             <span
-              className={`border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider ${
-                PAYMENT_STATUS_CONFIG[order.paymentStatus]?.badgeClass || ""
-              }`}
+              className={`border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider ${PAYMENT_STATUS_CONFIG[order.paymentStatus]?.badgeClass || ""
+                }`}
             >
               {order.paymentStatus}
             </span>
@@ -475,7 +474,7 @@ function OrderCustomerAndSummaryGrid({ order }: { order: AdminOrderDetail }) {
           </div>
         </div>
       </div>
-    </dialog>
+    </div>
   );
 }
 
@@ -520,10 +519,16 @@ export function OrderDetailDialog({
       aria-modal="true"
       aria-labelledby="order-detail-title"
       className="fixed inset-0 z-50 m-0 flex h-dvh w-screen max-w-none max-h-none items-center justify-center overflow-y-auto border-0 bg-black/60 p-3 sm:p-5 backdrop-blur-xs"
-      onMouseDown={(e) => {
-        if (e.target === e.currentTarget && !updatingStatus) onClose();
-      }}
     >
+      <button
+        type="button"
+        tabIndex={-1}
+        aria-hidden="true"
+        onClick={() => {
+          if (!updatingStatus) onClose();
+        }}
+        className="fixed inset-0 -z-10 cursor-default bg-transparent"
+      />
       <div
         className="relative my-auto flex max-h-[92vh] w-full max-w-4xl flex-col overflow-hidden border border-border bg-white shadow-2xl"
       >
@@ -538,9 +543,8 @@ export function OrderDetailDialog({
               </h2>
               {order && (
                 <span
-                  className={`inline-flex items-center gap-1 border px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider ${
-                    ORDER_STATUS_CONFIG[order.orderStatus]?.badgeClass || ""
-                  }`}
+                  className={`inline-flex items-center gap-1 border px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider ${ORDER_STATUS_CONFIG[order.orderStatus]?.badgeClass || ""
+                    }`}
                 >
                   {ORDER_STATUS_CONFIG[order.orderStatus]?.label || order.orderStatus}
                 </span>
@@ -638,10 +642,16 @@ export function OrderCancelDialog({
       aria-modal="true"
       aria-labelledby="cancel-dialog-title"
       className="fixed inset-0 z-50 m-0 flex h-dvh w-screen max-w-none max-h-none items-center justify-center overflow-y-auto border-0 bg-black/60 p-4"
-      onMouseDown={(e) => {
-        if (e.target === e.currentTarget && !busy) onClose();
-      }}
     >
+      <button
+        type="button"
+        tabIndex={-1}
+        aria-hidden="true"
+        onClick={() => {
+          if (!busy) onClose();
+        }}
+        className="fixed inset-0 -z-10 cursor-default bg-transparent"
+      />
       <div
         className="relative my-auto w-full max-w-sm border border-border bg-white p-6 shadow-2xl"
       >

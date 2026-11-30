@@ -114,7 +114,7 @@ export function HomeIntroSection() {
 
               <div className="absolute -bottom-3 -left-3 rounded-lg border border-border bg-white/95 px-4 py-2.5 shadow-md backdrop-blur-sm sm:-bottom-4 sm:-left-4">
                 <p className="text-[9px] font-semibold uppercase tracking-[0.2em] text-accent">
-                  KiddieQuick Atelier
+                  {brand} Atelier
                 </p>
                 <p className="font-serif text-sm font-semibold text-primary">
                   Smart Living &amp; Dressing

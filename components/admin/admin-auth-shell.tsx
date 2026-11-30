@@ -26,7 +26,7 @@ export function AdminAuthShell({ children }: { children: ReactNode }) {
 
     const token = getAdminToken();
     if (!token) {
-      router.replace("/admin/login");
+      window.location.replace("/admin/login");
     } else {
       setAuthorized(true);
     }

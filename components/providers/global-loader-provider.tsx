@@ -21,8 +21,8 @@ type LoaderContextType = {
 
 const LoaderContext = createContext<LoaderContextType>({
   isLoading: false,
-  showLoader: () => {},
-  hideLoader: () => {},
+  showLoader: () => { },
+  hideLoader: () => { },
   withLoading: (p) => p,
 });
 
@@ -201,9 +201,8 @@ export function GlobalLoaderProvider({
       {/* Fullscreen Initial Preloader with smooth fade-out */}
       {initialLoading && (
         <div
-          className={`fixed inset-0 z-[99999] transition-opacity duration-400 ease-out ${
-            fadeInitial ? "opacity-0 pointer-events-none" : "opacity-100"
-          }`}
+          className={`fixed inset-0 z-[99999] transition-opacity duration-400 ease-out ${fadeInitial ? "opacity-0 pointer-events-none" : "opacity-100"
+            }`}
         >
           <BrandLoader fullscreen text="KiddieQuick" subtext="Welcome to KiddieQuick" />
         </div>
