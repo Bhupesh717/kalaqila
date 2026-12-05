@@ -28,6 +28,47 @@ type CheckoutOrderSummaryProps = {
   onApplyPromo: () => void;
 };
 
+function OrderModeBadge({
+  isBulk,
+  isBuyNow,
+  totalUnits,
+}: {
+  isBulk: boolean;
+  isBuyNow: boolean;
+  totalUnits: number;
+}) {
+  if (isBulk) {
+    return (
+      <span className="rounded-md bg-primary/10 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-primary">
+        Bulk · {totalUnits} pcs
+      </span>
+    );
+  }
+  if (isBuyNow) {
+    return (
+      <span className="rounded-md bg-accent/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-accent">
+        Buy Now
+      </span>
+    );
+  }
+  return null;
+}
+
+function getCheckoutSubmitLabel(
+  submittingOrder: boolean,
+  lookingUpPin: boolean,
+  isBulk: boolean,
+  isBuyNow: boolean,
+  grandTotal: number,
+): string {
+  if (submittingOrder) return "Initiating UPI...";
+  if (lookingUpPin) return "Verifying PIN...";
+  const totalText = formatPrice(grandTotal);
+  if (isBulk) return `Pay & Place Bulk Order · ${totalText}`;
+  if (isBuyNow) return `Pay & Complete Buy Now · ${totalText}`;
+  return `Pay & Place Order · ${totalText}`;
+}
+
 export function CheckoutOrderSummary({
   isBuyNow,
   isBulk = false,
@@ -50,50 +91,45 @@ export function CheckoutOrderSummary({
   onPromoInputChange,
   onApplyPromo,
 }: CheckoutOrderSummaryProps) {
+  const submitLabel = getCheckoutSubmitLabel(
+    submittingOrder,
+    lookingUpPin,
+    isBulk,
+    isBuyNow,
+    grandTotal,
+  );
+
   return (
     <aside className="h-fit rounded-2xl border border-border bg-white p-5 shadow-xs">
       <div className="flex items-center justify-between border-b border-border pb-3">
         <h2 className="font-serif text-xl">Your order</h2>
-        {isBulk ? (
-          <span className="rounded-md bg-primary/10 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-primary">
-            Bulk · {totalUnits} pcs
-          </span>
-        ) : isBuyNow ? (
-          <span className="rounded-md bg-accent/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-accent">
-            Buy Now
-          </span>
-        ) : null}
+        <OrderModeBadge isBulk={isBulk} isBuyNow={isBuyNow} totalUnits={totalUnits} />
       </div>
+
       <div className="mt-4 flex flex-col gap-4">
-        {activeItems.map(
-          ({ lineKey, product, size, color, unitPrice, quantity }) => (
-            <div key={lineKey} className="flex gap-3">
-              <div className="relative size-14 shrink-0 overflow-hidden rounded-lg bg-secondary">
-                <BlogCoverImage
-                  src={product.image}
-                  alt={product.name}
-                  sizes="56px"
-                  className="object-cover"
-                />
-              </div>
-              <div className="min-w-0 flex-1">
-                <p className="font-serif text-sm font-medium text-primary">
-                  {product.name}
-                </p>
-                <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-[10px] text-muted-foreground">
-                  {color && (
-                    <span className="font-medium text-primary">{color}</span>
-                  )}
-                  {size && size !== "standard" && <span>· Size: {size}</span>}
-                  <span>· Qty {quantity}</span>
-                </div>
-              </div>
-              <span className="text-xs font-semibold text-accent">
-                {formatPrice((unitPrice || product.price) * quantity)}
-              </span>
+        {activeItems.map(({ lineKey, product, size, color, unitPrice, quantity }) => (
+          <div key={lineKey} className="flex gap-3">
+            <div className="relative size-14 shrink-0 overflow-hidden rounded-lg bg-secondary">
+              <BlogCoverImage
+                src={product.image}
+                alt={product.name}
+                sizes="56px"
+                className="object-cover"
+              />
             </div>
-          ),
-        )}
+            <div className="min-w-0 flex-1">
+              <p className="font-serif text-sm font-medium text-primary">{product.name}</p>
+              <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-[10px] text-muted-foreground">
+                {color && <span className="font-medium text-primary">{color}</span>}
+                {size && size !== "standard" && <span>· {size}</span>}
+                <span>· Qty {quantity}</span>
+              </div>
+            </div>
+            <span className="text-xs font-semibold text-accent">
+              {formatPrice((unitPrice || product.price) * quantity)}
+            </span>
+          </div>
+        ))}
       </div>
 
       <div className="mt-5 border-t border-border pt-4">
@@ -121,11 +157,7 @@ export function CheckoutOrderSummary({
           </button>
         </div>
         {promoFeedback && (
-          <p
-            className={`mt-2 text-[11px] ${
-              promoFeedback.ok ? "text-success" : "text-accent"
-            }`}
-          >
+          <p className={`mt-2 text-[11px] ${promoFeedback.ok ? "text-success" : "text-accent"}`}>
             {promoFeedback.message}
           </p>
         )}
@@ -175,18 +207,10 @@ export function CheckoutOrderSummary({
         disabled={lookingUpPin || submittingOrder}
         className="mt-5 w-full rounded-xl bg-primary py-4 text-[10px] font-semibold uppercase tracking-[0.18em] text-white transition hover:bg-primary/90 disabled:opacity-50"
       >
-        {submittingOrder
-          ? "Initiating UPI..."
-          : lookingUpPin
-            ? "Verifying PIN..."
-            : isBulk
-              ? `Pay & Place Bulk Order · ${formatPrice(grandTotal)}`
-              : isBuyNow
-                ? `Pay & Complete Buy Now · ${formatPrice(grandTotal)}`
-                : `Pay & Place Order · ${formatPrice(grandTotal)}`}
+        {submitLabel}
       </button>
       <p className="mt-3 text-center text-[9px] leading-4 text-muted-foreground">
-        Authentic handcrafted pieces · Insured pan-India dispatch
+        Quality-assured products · Pan-India &amp; global dispatch
       </p>
     </aside>
   );

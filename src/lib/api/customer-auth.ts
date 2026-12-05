@@ -1,85 +1,54 @@
-/**
- * Customer Authentication & Token Helper for Kala Qila
- * Handles customer Bearer tokens, profile storage, and event broadcasting.
- */
+import { apiFetch } from "@/src/lib/api/http-client";
 
-export const CUSTOMER_TOKEN_KEY = "kalaqila_customer_token";
-export const LEGACY_CUSTOMER_TOKEN_KEY = "majisavesh_customer_token";
-export const CUSTOMER_USER_KEY = "kalaqila_customer_user";
-export const LEGACY_CUSTOMER_USER_KEY = "majisavesh_customer_user";
+const CUSTOMER_USER_KEY = "kalaqila_customer_user";
 
-export type CustomerUser = {
-  id: string | number;
+export interface CustomerUser {
+  id: number | string;
   name: string;
-  email: string;
+  email: string | null;
   phone?: string | null;
-  role?: string;
-  status?: string;
+  role: string;
   totalOrders?: number;
   totalSpent?: number;
-  createdAt?: string;
-};
-
-export function getCustomerToken(): string | null {
-  if (typeof window === "undefined") return null;
-  return (
-    window.localStorage.getItem(CUSTOMER_TOKEN_KEY) ||
-    window.localStorage.getItem(LEGACY_CUSTOMER_TOKEN_KEY)
-  );
-}
-
-export function setCustomerToken(token: string): void {
-  if (typeof window === "undefined") return;
-  window.localStorage.setItem(CUSTOMER_TOKEN_KEY, token);
-  window.localStorage.setItem(LEGACY_CUSTOMER_TOKEN_KEY, token);
-  notifyCustomerAuthChanged();
-}
-
-export function removeCustomerToken(): void {
-  if (typeof window === "undefined") return;
-  window.localStorage.removeItem(CUSTOMER_TOKEN_KEY);
-  window.localStorage.removeItem(LEGACY_CUSTOMER_TOKEN_KEY);
-  window.localStorage.removeItem(CUSTOMER_USER_KEY);
-  window.localStorage.removeItem(LEGACY_CUSTOMER_USER_KEY);
-  notifyCustomerAuthChanged();
 }
 
 export function getCustomerUser(): CustomerUser | null {
   if (typeof window === "undefined") return null;
+  const raw = window.localStorage.getItem(CUSTOMER_USER_KEY);
+  if (!raw) return null;
   try {
-    const raw =
-      window.localStorage.getItem(CUSTOMER_USER_KEY) ||
-      window.localStorage.getItem(LEGACY_CUSTOMER_USER_KEY);
-    return raw ? JSON.parse(raw) : null;
+    return JSON.parse(raw) as CustomerUser;
   } catch {
     return null;
   }
 }
 
-export function setCustomerUser(user: CustomerUser, notify = false): void {
+export function setCustomerUser(user: CustomerUser, notify = true): void {
   if (typeof window === "undefined") return;
-  const json = JSON.stringify(user);
-  window.localStorage.setItem(CUSTOMER_USER_KEY, json);
-  window.localStorage.setItem(LEGACY_CUSTOMER_USER_KEY, json);
+  window.localStorage.setItem(CUSTOMER_USER_KEY, JSON.stringify(user));
   if (notify) {
     notifyCustomerAuthChanged();
   }
 }
 
-export function isCustomerAuthenticated(): boolean {
-  return Boolean(getCustomerToken());
+export function clearCustomerUser(notify = true): void {
+  if (typeof window === "undefined") return;
+  window.localStorage.removeItem(CUSTOMER_USER_KEY);
+  if (notify) {
+    notifyCustomerAuthChanged();
+  }
+}
+
+export function hasCustomerSessionSnapshot(): boolean {
+  return Boolean(getCustomerUser());
 }
 
 export function getCustomerAuthHeaders(includeContentType = true): HeadersInit {
-  const token = getCustomerToken();
   const headers: Record<string, string> = {
     Accept: "application/json",
   };
   if (includeContentType) {
     headers["Content-Type"] = "application/json";
-  }
-  if (token) {
-    headers["Authorization"] = `Bearer ${token}`;
   }
   return headers;
 }
@@ -99,17 +68,42 @@ export function subscribeCustomerAuth(callback: () => void): () => void {
   };
 }
 
-export async function customerLogout(): Promise<void> {
-  const token = getCustomerToken();
-  if (token) {
-    try {
-      await fetch("/api/auth/logout", {
-        method: "POST",
-        headers: getCustomerAuthHeaders(),
-      });
-    } catch {
-      // Ignore network errors on logout
+export async function fetchCustomerSession(): Promise<{
+  authenticated: boolean;
+  user: CustomerUser | null;
+}> {
+  try {
+    const response = await apiFetch("/api/auth/session", { cache: "no-store" });
+    if (!response.ok) {
+      return { authenticated: false, user: null };
     }
+    const payload = (await response.json().catch(() => null)) as {
+      success?: boolean;
+      data?: { authenticated?: boolean; user?: CustomerUser | null };
+    } | null;
+
+    const isAuthed = Boolean(payload?.success && payload.data?.authenticated && payload.data.user);
+    if (!isAuthed || !payload?.data?.user) {
+      clearCustomerUser(false);
+      return { authenticated: false, user: null };
+    }
+
+    setCustomerUser(payload.data.user, false);
+    return { authenticated: true, user: payload.data.user };
+  } catch {
+    return { authenticated: false, user: null };
   }
-  removeCustomerToken();
+}
+
+export async function customerLogout(): Promise<void> {
+  try {
+    await apiFetch("/api/auth/logout", {
+      method: "POST",
+      headers: getCustomerAuthHeaders(false),
+    });
+  } catch {
+    // Ignore network errors on logout
+  } finally {
+    clearCustomerUser();
+  }
 }

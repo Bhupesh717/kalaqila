@@ -52,7 +52,9 @@ export function useWebsiteSettings() {
       setSaving(true);
       setFeedback(null);
       try {
-        const updated = await settingsApiService.updateAdminSettings(settings);
+        const { bulk_discount_tiers: _omitBulkTiers, ...settingsPayload } = settings;
+        void _omitBulkTiers;
+        const updated = await settingsApiService.updateAdminSettings(settingsPayload);
         setSettings((prev) => ({ ...prev, ...updated }));
         setFeedback({
           type: "success",

@@ -18,16 +18,26 @@ function mergeUniqueProducts(existing: StoreProduct[], incoming: StoreProduct[])
   return [...existing, ...additions];
 }
 
+export type CollectionInitialData = {
+  initialProducts?: StoreProduct[];
+  initialTotal?: number;
+  initialCategories?: Array<{ name: string; slug: string }>;
+};
+
 /** Manages server-filtered, Load-More-paginated collection state and URL filter synchronization. */
-export function useCollectionCatalog() {
+export function useCollectionCatalog(initialData?: CollectionInitialData) {
   const searchParams = useSearchParams();
   const { isWishlisted, wishlistCount } = useCart();
 
-  const [products, setProducts] = useState<StoreProduct[]>([]);
-  const [totalCount, setTotalCount] = useState(0);
+  const initialItems = initialData?.initialProducts ?? [];
+  const initialTotalCount = initialData?.initialTotal ?? initialItems.length;
+  const initialCats = initialData?.initialCategories ?? [];
+
+  const [products, setProducts] = useState<StoreProduct[]>(initialItems);
+  const [totalCount, setTotalCount] = useState(initialTotalCount);
   const [page, setPage] = useState(1);
-  const [categoryList, setCategoryList] = useState<Array<{ name: string; slug: string }>>([]);
-  const [loading, setLoading] = useState(true);
+  const [categoryList, setCategoryList] = useState<Array<{ name: string; slug: string }>>(initialCats);
+  const [loading, setLoading] = useState(initialItems.length === 0);
   const [loadingMore, setLoadingMore] = useState(false);
 
   const [query, setQuery] = useState(() => searchParams.get("q") ?? "");
@@ -48,15 +58,25 @@ export function useCollectionCatalog() {
   const [debouncedMax, setDebouncedMax] = useState(maximum);
 
   const loadMoreAbortRef = useRef<AbortController | null>(null);
+  const hasInitialUrlFilters = Boolean(
+    searchParams.get("q") ||
+      searchParams.get("category") ||
+      searchParams.get("subcategory") ||
+      searchParams.get("wishlist") === "1",
+  );
+  const skipInitialFetchRef = useRef(
+    !hasInitialUrlFilters && initialItems.length > 0,
+  );
 
   useEffect(() => {
+    if (initialCats.length > 0) return;
     storefrontApiService
       .getCategories()
       .then((cats) => {
         if (Array.isArray(cats)) setCategoryList(cats);
       })
       .catch(() => {});
-  }, []);
+  }, [initialCats.length]);
 
   useEffect(() => {
     setQuery(searchParams.get("q") ?? "");
@@ -75,6 +95,12 @@ export function useCollectionCatalog() {
   }, [query, minimum, maximum]);
 
   useEffect(() => {
+    if (skipInitialFetchRef.current) {
+      skipInitialFetchRef.current = false;
+      setLoading(false);
+      return;
+    }
+
     loadMoreAbortRef.current?.abort();
     const controller = new AbortController();
     setLoading(true);

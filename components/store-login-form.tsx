@@ -5,7 +5,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, Check, Mail } from "lucide-react";
-import { setCustomerToken, setCustomerUser } from "@/src/lib/api/customer-auth";
+import { apiFetch } from "@/src/lib/api/http-client";
+import { setCustomerUser } from "@/src/lib/api/customer-auth";
 import {
   StoreLoginBrandPanel,
   StoreLoginEmailStep,
@@ -35,7 +36,7 @@ export function StoreLoginForm() {
     setError("");
     setLoading(true);
     try {
-      const response = await fetch("/api/auth/otp", {
+      const response = await apiFetch("/api/auth/otp", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -72,7 +73,7 @@ export function StoreLoginForm() {
     setError("");
     setLoading(true);
     try {
-      const response = await fetch("/api/auth/otp", {
+      const response = await apiFetch("/api/auth/otp", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -96,12 +97,9 @@ export function StoreLoginForm() {
       }
       setError("");
       setVerified(true);
-      if (payload.data?.token) {
-        setCustomerToken(payload.data.token);
-      }
       const customerData = payload.data?.user || payload.data?.customer;
       if (customerData) {
-        setCustomerUser(customerData, false);
+        setCustomerUser(customerData, true);
       }
 
       const targetUrl =
@@ -134,19 +132,17 @@ export function StoreLoginForm() {
             </Link>
             <Link
               href="/"
-              className="inline-flex items-center gap-2 lg:hidden"
+              className="inline-flex items-center lg:hidden"
               aria-label="Kala Qila home"
             >
               <Image
-                src="/logo.png"
-                alt="Kala Qila Logo"
-                width={619}
-                height={624}
-                className="size-8 object-contain"
+                src="/logo.svg"
+                alt="Kala Qila"
+                width={2014}
+                height={416}
+                priority
+                className="h-8 w-auto object-contain"
               />
-              <span className="font-serif text-lg font-bold text-primary">
-                Kala Qila
-              </span>
             </Link>
           </div>
           <div className="mt-10 lg:mt-14">

@@ -1,5 +1,5 @@
 import { getAuthHeaders } from "@/src/lib/api/auth-token";
-import { parseApiEnvelope } from "@/src/lib/api/http-client";
+import { apiFetch, parseApiEnvelope } from "@/src/lib/api/http-client";
 
 export type CustomerStatus = "active" | "blocked";
 
@@ -71,7 +71,7 @@ export type CustomerDetail = {
 
 export const customerApiService = {
   async list(): Promise<CustomerItem[]> {
-    const res = await fetch("/api/admin/customers", {
+    const res = await apiFetch("/api/admin/customers", {
       headers: getAuthHeaders(false),
       cache: "no-store",
     });
@@ -84,7 +84,7 @@ export const customerApiService = {
   },
 
   async getDetail(id: string): Promise<CustomerDetail> {
-    const res = await fetch(`/api/admin/customers/${encodeURIComponent(id)}`, {
+    const res = await apiFetch(`/api/admin/customers/${encodeURIComponent(id)}`, {
       headers: getAuthHeaders(false),
       cache: "no-store",
     });
@@ -102,7 +102,7 @@ export const customerApiService = {
     is_blocked: boolean;
     message: string;
   }> {
-    const res = await fetch(
+    const res = await apiFetch(
       `/api/admin/customers/${encodeURIComponent(id)}/toggle-block`,
       {
         method: "PATCH",

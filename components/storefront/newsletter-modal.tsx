@@ -3,6 +3,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { usePathname } from "next/navigation";
 import { X } from "lucide-react";
+import { apiFetch } from "@/src/lib/api/http-client";
 import {
   NewsletterCouponSuccess,
   NewsletterOfferForm,
@@ -92,7 +93,7 @@ export function NewsletterModal() {
     setError(null);
 
     try {
-      const response = await fetch("/api/newsletter/subscribe", {
+      const response = await apiFetch("/api/newsletter/subscribe", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

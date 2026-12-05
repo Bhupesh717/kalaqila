@@ -39,7 +39,8 @@ export function ProductCard({ product }: { product: StoreProduct }) {
   );
   const primaryImage = gallery[0] ?? product.image;
   const hoverImage = gallery[1] ?? null;
-  const firstVariant = product.variants?.[0];
+  const firstVariant =
+    product.variants?.find((v) => v.stock > 0) ?? product.variants?.[0];
 
   function handleQuickAdd() {
     if (firstVariant) {

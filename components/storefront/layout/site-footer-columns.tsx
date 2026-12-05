@@ -1,8 +1,10 @@
 "use client";
 
+import { useState, type FormEvent } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Mail, MapPin, Phone } from "lucide-react";
+import { ArrowRight, Mail, MapPin, Phone } from "lucide-react";
+import { apiFetch } from "@/src/lib/api/http-client";
 import type { StoreCategory } from "@/src/lib/store/catalog";
 import { useSiteSettings } from "@/components/providers/site-settings-provider";
 
@@ -14,7 +16,7 @@ function FooterSocialLinks() {
 
   return (
     <div className="mt-5">
-      <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-primary">
+      <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-slate-300">
         Follow Us
       </p>
       <div className="mt-2.5 flex items-center gap-2">
@@ -25,7 +27,7 @@ function FooterSocialLinks() {
             rel="noopener noreferrer"
             aria-label={`Follow ${settings.brand_name} on Instagram`}
             title="Instagram"
-            className="flex size-8 items-center justify-center rounded-full border border-border bg-card text-foreground transition hover:border-accent hover:bg-accent/10 hover:text-accent hover:scale-110"
+            className="flex size-8 items-center justify-center rounded-full border border-white/15 bg-white/[0.07] text-slate-200 transition hover:border-rose-400/60 hover:bg-white/15 hover:text-white hover:scale-105"
           >
             <svg
               viewBox="0 0 24 24"
@@ -51,7 +53,7 @@ function FooterSocialLinks() {
             rel="noopener noreferrer"
             aria-label={`Connect with ${settings.brand_name} on Facebook`}
             title="Facebook"
-            className="flex size-8 items-center justify-center rounded-full border border-border bg-card text-foreground transition hover:border-accent hover:bg-accent/10 hover:text-accent hover:scale-110"
+            className="flex size-8 items-center justify-center rounded-full border border-white/15 bg-white/10 text-white transition hover:border-rose-300 hover:bg-white/20 hover:text-rose-200 hover:scale-110"
           >
             <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor">
               <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" />
@@ -66,7 +68,7 @@ function FooterSocialLinks() {
             rel="noopener noreferrer"
             aria-label={`Watch ${settings.brand_name} on YouTube`}
             title="YouTube"
-            className="flex size-8 items-center justify-center rounded-full border border-border bg-card text-foreground transition hover:border-accent hover:bg-accent/10 hover:text-accent hover:scale-110"
+            className="flex size-8 items-center justify-center rounded-full border border-white/15 bg-white/10 text-white transition hover:border-rose-300 hover:bg-white/20 hover:text-rose-200 hover:scale-110"
           >
             <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor">
               <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z" />
@@ -81,7 +83,7 @@ function FooterSocialLinks() {
             rel="noopener noreferrer"
             aria-label={`Chat with ${settings.brand_name} on WhatsApp`}
             title="WhatsApp Support"
-            className="flex size-8 items-center justify-center rounded-full border border-border bg-card text-foreground transition hover:border-emerald-500 hover:bg-emerald-50 hover:text-emerald-600 hover:scale-110"
+            className="flex size-8 items-center justify-center rounded-full border border-white/15 bg-white/10 text-white transition hover:border-emerald-300 hover:bg-emerald-500/20 hover:text-emerald-200 hover:scale-110"
           >
             <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor">
               <path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z" />
@@ -111,6 +113,66 @@ export function SiteFooterColumns({
 }) {
   const { settings } = useSiteSettings();
   const year = new Date().getFullYear();
+  const [newsletterEmail, setNewsletterEmail] = useState("");
+  const [newsletterLoading, setNewsletterLoading] = useState(false);
+  const [newsletterStatus, setNewsletterStatus] = useState<{
+    type: "success" | "error";
+    message: string;
+  } | null>(null);
+
+  async function handleNewsletterSubmit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const cleanEmail = newsletterEmail.trim();
+    if (!cleanEmail) return;
+
+    setNewsletterLoading(true);
+    setNewsletterStatus(null);
+
+    try {
+      const response = await apiFetch("/api/newsletter/subscribe", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
+        body: JSON.stringify({ email: cleanEmail, source: "footer" }),
+      });
+
+      if (!response.ok) {
+        const errData = await response.json().catch(() => null);
+        setNewsletterStatus({
+          type: "error",
+          message:
+            errData?.error?.message || "Failed to subscribe. Please try again.",
+        });
+        return;
+      }
+
+      const data = await response.json().catch(() => null);
+      if (!data?.success) {
+        setNewsletterStatus({
+          type: "error",
+          message:
+            data?.error?.message || "Failed to subscribe. Please try again.",
+        });
+        return;
+      }
+
+      setNewsletterStatus({
+        type: "success",
+        message: "Thank you for subscribing!",
+      });
+      setNewsletterEmail("");
+      setTimeout(() => setNewsletterStatus(null), 5000);
+    } catch {
+      setNewsletterStatus({
+        type: "error",
+        message: "Unable to connect. Please try again.",
+      });
+    } finally {
+      setNewsletterLoading(false);
+    }
+  }
 
   const formattedAddress = settings.address
     ? `${settings.address}, ${settings.city} - ${settings.pincode}`
@@ -123,45 +185,36 @@ export function SiteFooterColumns({
           <div>
             <Link
               href="/"
-              className="inline-flex items-center gap-3"
+              className="inline-flex items-center"
               aria-label={`${settings.brand_name || "Kala Qila"} home`}
             >
               <Image
-                src="/logo.png"
-                alt="Logo"
-                width={619}
-                height={624}
+                src="/logo.svg"
+                alt={settings.brand_name || "Kala Qila"}
+                width={2014}
+                height={416}
                 priority
-                className="size-9 sm:size-10 object-contain shrink-0"
+                className="h-10 w-auto sm:h-11 object-contain brightness-0 invert"
               />
-              <div className="flex flex-col">
-                <div className="flex items-center gap-2">
-                  <span className="font-serif text-xl sm:text-2xl font-bold tracking-tight text-primary leading-none">
-                    {settings.brand_name || "Kala Qila"}
-                  </span>
-                </div>
-                <p className=" text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
-                  {settings.tagline || "Kids · Men · Women Wear"}
-                </p>
-              </div>
             </Link>
-            <p className="mt-3 max-w-xs text-xs leading-6 text-muted-foreground">
-              Delivering quality everyday and celebration wear for kids, boys,
-              girls, men, and women with contemporary Indian aesthetics.
+            <p className="mt-3.5 max-w-xs text-xs leading-6 text-slate-300/80">
+              Bridging authentic Indian handloom textiles and artisanal
+              handicrafts with D2C e-commerce, global export logistics, and
+              enterprise IT.
             </p>
             <FooterSocialLinks />
           </div>
 
           <div>
-            <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-primary">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-white">
               Shop by Category
             </p>
-            <div className="mt-4 flex flex-col gap-2 text-xs text-muted-foreground">
+            <div className="mt-4 flex flex-col gap-2.5 text-xs text-slate-300/80">
               {categoryList.map((category) => (
                 <Link
                   key={category.slug}
                   href={`/categories/${category.slug}`}
-                  className="hover:text-accent transition"
+                  className="hover:text-white transition"
                 >
                   {category.name}
                 </Link>
@@ -170,15 +223,15 @@ export function SiteFooterColumns({
           </div>
 
           <div>
-            <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-primary">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-white">
               Customer Care
             </p>
-            <div className="mt-4 flex flex-col gap-2 text-xs text-muted-foreground">
+            <div className="mt-4 flex flex-col gap-2.5 text-xs text-slate-300/80">
               {CUSTOMER_CARE_LINKS.map((item) => (
                 <Link
                   key={item.href}
                   href={item.href}
-                  className="hover:text-accent transition"
+                  className="hover:text-white transition"
                 >
                   {item.label}
                 </Link>
@@ -187,65 +240,94 @@ export function SiteFooterColumns({
           </div>
 
           <div>
-            <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-primary">
-              {settings.brand_name || "Kala Qila"}
+            <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-rose-300">
+              Stay Connected
             </p>
-            <div className="mt-4 flex flex-col gap-3 text-xs text-muted-foreground">
-              <span className="flex items-center gap-2">
-                <MapPin size={14} className="text-accent shrink-0" /> {formattedAddress}
-              </span>
-              <a
-                href={`tel:${settings.support_phone}`}
-                className="flex items-center gap-2 hover:text-accent transition"
+            <h3 className="mt-2 font-serif text-lg font-semibold text-white">
+              Join the {settings.brand_name || "Kala Qila"} Network
+            </h3>
+            <p className="mt-1.5 text-xs leading-5 text-slate-300/75">
+              New textile &amp; craft drops, export insights &amp; platform updates.
+            </p>
+
+            <form
+              onSubmit={handleNewsletterSubmit}
+              className="mt-3.5 flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/[0.07] p-1 focus-within:border-white/35"
+            >
+              <input
+                type="email"
+                required
+                aria-label="Email address for newsletter"
+                value={newsletterEmail}
+                onChange={(e) => setNewsletterEmail(e.target.value)}
+                placeholder="Enter your email"
+                className="h-9 min-w-0 flex-1 bg-transparent px-3 text-xs text-white placeholder:text-slate-300/55 outline-none"
+              />
+              <button
+                type="submit"
+                disabled={newsletterLoading}
+                aria-label="Subscribe to newsletter"
+                className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-lg bg-accent px-3.5 text-[10px] font-semibold uppercase tracking-wider text-white transition hover:bg-accent/90 disabled:opacity-60"
               >
-                <Phone size={14} className="text-accent shrink-0" /> {settings.support_phone}
-              </a>
-              <a
-                href={`mailto:${settings.support_email}`}
-                className="flex items-center gap-2 hover:text-accent transition"
+                {newsletterLoading ? (
+                  <span className="inline-block size-3.5 animate-spin rounded-full border-2 border-white border-t-transparent" />
+                ) : (
+                  <>
+                    <span>Join</span>
+                    <ArrowRight size={13} />
+                  </>
+                )}
+              </button>
+            </form>
+
+            {newsletterStatus && (
+              <p
+                role="status"
+                className={`mt-2 text-[11px] font-medium ${newsletterStatus.type === "success"
+                  ? "text-teal-300"
+                  : "text-rose-300"
+                  }`}
               >
-                <Mail size={14} className="text-accent shrink-0" /> {settings.support_email}
-              </a>
-              <div className="mt-2 text-[11px] text-muted-foreground/80 leading-5">
-                Customer Support Hours:
-                <br />
-                Mon – Sat: 9:30 AM – 7:00 PM IST
-              </div>
-            </div>
+                {newsletterStatus.type === "success" ? "✓ " : "✕ "}
+                {newsletterStatus.message}
+              </p>
+            )}
+
+
           </div>
         </div>
       </div>
 
-      <div className="border-t border-border bg-secondary/20">
-        <div className="mx-auto container px-4 py-5 sm:px-6 lg:px-12 flex flex-col items-center justify-between gap-3 text-[10px] text-muted-foreground sm:flex-row">
+      <div className="border-t border-white/10 bg-black/25">
+        <div className="mx-auto container px-4 py-5 sm:px-6 lg:px-12 flex flex-col items-center justify-between gap-3 text-[10px] text-slate-300/65 sm:flex-row">
           <span>
             © {year > 2025 ? `2025–${year}` : year} {settings.brand_name || "Kala Qila"}. All rights reserved.
           </span>
           <div className="flex items-center gap-4 text-[10px]">
             <Link
               href="/faq"
-              className="transition hover:text-accent hover:underline underline-offset-4"
+              className="transition hover:text-white hover:underline underline-offset-4"
             >
               FAQ
             </Link>
-            <span className="text-border">·</span>
+            <span className="text-white/20">·</span>
             <Link
               href="/privacy"
-              className="transition hover:text-accent hover:underline underline-offset-4"
+              className="transition hover:text-white hover:underline underline-offset-4"
             >
               Privacy Policy
             </Link>
-            <span className="text-border">·</span>
+            <span className="text-white/20">·</span>
             <Link
               href="/terms"
-              className="transition hover:text-accent hover:underline underline-offset-4"
+              className="transition hover:text-white hover:underline underline-offset-4"
             >
               Terms &amp; Conditions
             </Link>
-            <span className="text-border">·</span>
+            <span className="text-white/20">·</span>
             <Link
               href="/admin/login"
-              className="transition hover:text-accent hover:underline underline-offset-4"
+              className="transition hover:text-white hover:underline underline-offset-4"
             >
               Admin Portal
             </Link>

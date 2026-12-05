@@ -11,8 +11,8 @@ import {
   Sparkles,
   Star,
 } from "lucide-react";
-import reviewsImg from "@/public/home/reviews-family.png";
-import fallbackImg from "@/public/about/about-hero.jpg";
+import reviewsImg from "@/public/about/about-hero.jpg";
+import fallbackImg from "@/public/home/home-intro.jpg";
 
 export type CustomerReview = {
   id: string;
@@ -23,69 +23,69 @@ export type CustomerReview = {
   rating: number;
   date: string;
   purchasedItem: string;
-  category: "Kids" | "Men" | "Women" | "Newborn";
+  category: "Textile" | "Handicraft" | "E-Commerce" | "Export" | "IT";
 };
 
 const REVIEWS: CustomerReview[] = [
   {
     id: "rev-1",
-    name: "Pooja & Kabir Singhania",
+    name: "Aarav & Nidhi Singhania",
     location: "Mumbai, Maharashtra",
-    title: "The fabric softness completely blew me away",
+    title: "Exceptional handloom silk weave and zari finish",
     quote:
-      "Usually kids clothes shrink or fade after the first wash, but Kala Qila's combed cotton quality is exceptional. My 3-year-old wore the Baba Suit set through an entire birthday party without any scratching or fuss. Highly recommend to all parents!",
+      "We sourced pure handloom zari silk and Bagru indigo cottons for our boutique studio. The weave density, AZO-free dye fastness, and finishing surpassed expectations.",
     rating: 5,
     date: "2 days ago",
-    purchasedItem: "Little Champ Baba Suit & Shorts Set",
-    category: "Kids",
+    purchasedItem: "Jaipur Handloom Zari Silk Poshak",
+    category: "Textile",
   },
   {
     id: "rev-2",
     name: "Rohit Malhotra",
     location: "Bengaluru, Karnataka",
-    title: "Unmatched comfort in warm & humid weather",
+    title: "Authentic Jaipur blue pottery packed safely for gifting",
     quote:
-      "Finding a linen shirt that doesn't feel stiff or scratchy is rare at this price point. The cut is clean, breathable, and looks effortlessly premium for both casual Fridays and Sunday family gatherings.",
+      "Every blue pottery vase and brass-inlaid Sheesham wood box arrived in flawless condition. Our hospitality clients loved the heritage craftsmanship.",
     rating: 5,
     date: "1 week ago",
-    purchasedItem: "Men Premium Breathable Linen Shirt",
-    category: "Men",
+    purchasedItem: "Jaipur Blue Pottery Hand-Painted Vase",
+    category: "Handicraft",
   },
   {
     id: "rev-3",
-    name: "Dr. Shalini Verma",
-    location: "New Delhi",
-    title: "My daughter twirled all evening without any itchy seams",
+    name: "Elena Vance",
+    location: "London, United Kingdom",
+    title: "Seamless export documentation and AQL-checked table linens",
     quote:
-      "The soft 100% cotton inner lining is pure genius. Usually festive party frocks irritate children's skin, but this dress is lightweight, stunning in photos, and so comfortable that she refused to take it off at bedtime!",
+      "Kala Qila handled our 100-unit organic cotton table linen lot with complete HS-code paperwork, moisture-safe eco wrapping, and on-time air freight delivery.",
     rating: 5,
     date: "2 weeks ago",
-    purchasedItem: "Kids Floral Twirl Party Frock",
-    category: "Kids",
+    purchasedItem: "Export-Grade Block Print Table Linen Lot",
+    category: "Export",
   },
   {
     id: "rev-4",
     name: "Meera Rathi",
     location: "Jaipur, Rajasthan",
-    title: "Graceful festive drape with modern all-day ease",
+    title: "Turnkey D2C packaging and gift bundles saved us weeks",
     quote:
-      "Ordered this kurti set for our family festivities. The subtle gold detailing on the neckline falls so gracefully, and the fabric moves with ease. The sizing was spot-on and it arrived in just 2 days in beautiful care packaging.",
+      "Their eco-kraft mailer kits and curated artisanal hampers came barcode-ready and drop-tested—our unboxing ratings jumped immediately.",
     rating: 5,
     date: "3 weeks ago",
-    purchasedItem: "Women Handcrafted Floral Kurti & Palazzo Set",
-    category: "Women",
+    purchasedItem: "D2C Artisanal Gift Hamper & Retail Bundle",
+    category: "E-Commerce",
   },
   {
     id: "rev-5",
-    name: "Ananya & Dev Kulkarni",
+    name: "Siddharth Kulkarni",
     location: "Pune, Maharashtra",
-    title: "The safest, gentlest clothing for our newborn",
+    title: "Reliable omnichannel ERP & B2B export portal",
     quote:
-      "As first-time parents, we were anxious about chemical dyes and synthetic fabrics. These organic rompers are buttery soft, stretch naturally, and have smooth nickel-free snaps that make midnight diaper changes so easy.",
+      "Deploying Kala Qila's Next.js + Laravel ERP suite unified our warehouse stock, GST billing, and international RFQ workflows into one fast dashboard.",
     rating: 5,
     date: "1 month ago",
-    purchasedItem: "New Born Organic Cotton Romper Set",
-    category: "Newborn",
+    purchasedItem: "Kala Qila Omnichannel E-Commerce & ERP Suite",
+    category: "IT",
   },
 ];
 
@@ -131,7 +131,7 @@ export function CustomerReviews() {
   return (
     <section
       aria-label="Customer Reviews & Testimonials"
-      className="border-t border-border bg-stone-50/60 py-16 sm:py-24"
+      className="border-t border-border bg-background py-16 sm:py-24"
     >
       <div className="container mx-auto px-4 sm:px-6">
         <div className="grid grid-cols-1 items-stretch gap-10 lg:grid-cols-12 lg:gap-14">
@@ -147,7 +147,7 @@ export function CustomerReviews() {
               <div className="relative aspect-[4/5] w-full overflow-hidden rounded-2xl border border-border bg-secondary shadow-md">
                 <Image
                   src={imageSrc}
-                  alt="Happy family wearing Kala Qila"
+                  alt="Kala Qila handloom textiles and artisanal crafts"
                   fill
                   placeholder="blur"
                   sizes="(max-width: 1024px) 100vw, 42vw"
@@ -159,7 +159,7 @@ export function CustomerReviews() {
                 <div className="absolute top-4 left-4 z-10">
                   <span className="inline-flex items-center gap-1.5 rounded-full bg-white/90 px-3.5 py-1 text-[10px] font-semibold uppercase tracking-[0.2em] text-primary shadow-sm backdrop-blur-md">
                     <Heart size={12} className="fill-accent text-accent" />
-                    Loved by 15,000+ Patrons
+                    Loved by 15,000+ Buyers &amp; Partners
                   </span>
                 </div>
 
@@ -185,8 +185,8 @@ export function CustomerReviews() {
                     </span>
                   </div>
                   <p className="mt-2 text-[11px] leading-relaxed text-muted-foreground">
-                    Based on verified parent reviews for kids playwear, festive
-                    kurtas &amp; daily family essentials.
+                    Based on verified buyer &amp; partner reviews across
+                    Textile, Handicraft, E-Commerce, Export &amp; IT.
                   </p>
                 </div>
               </div>
@@ -202,7 +202,7 @@ export function CustomerReviews() {
                   <Sparkles size={12} /> Real Stories
                 </span>
                 <h2 className="mt-2 font-serif text-3xl sm:text-4xl lg:text-5xl text-primary leading-tight">
-                  What Families Say
+                  What Buyers &amp; Partners Say
                 </h2>
               </div>
 
@@ -268,7 +268,7 @@ export function CustomerReviews() {
                   </div>
 
                   <span className="rounded-full bg-secondary px-3 py-1 text-[10px] font-semibold uppercase tracking-wider text-accent">
-                    {current.category} Collection
+                    {current.category}
                   </span>
                 </div>
 

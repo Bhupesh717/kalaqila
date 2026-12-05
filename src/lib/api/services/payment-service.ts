@@ -1,5 +1,5 @@
 import { getCustomerAuthHeaders } from "@/src/lib/api/customer-auth";
-import { parseApiEnvelope } from "@/src/lib/api/http-client";
+import { apiFetch, parseApiEnvelope } from "@/src/lib/api/http-client";
 
 export type PaymentOrderItemSummary = {
   id: string;
@@ -69,7 +69,7 @@ export const paymentApiService = {
    * Poll PrimeXPay payment status for an active UPI Intent / QR session.
    */
   async checkStatus(orderNo: string): Promise<PaymentStatusResponse> {
-    const response = await fetch("/api/primexpay/check-status", {
+    const response = await apiFetch("/api/primexpay/check-status", {
       method: "POST",
       headers: getCustomerAuthHeaders(true),
       body: JSON.stringify({ order_no: orderNo }),
@@ -82,7 +82,7 @@ export const paymentApiService = {
    * Create a fresh PrimeXPay UPI Intent for an unpaid / failed order.
    */
   async retryOrderPayment(orderId: string): Promise<CheckoutInitiationResponse> {
-    const response = await fetch(
+    const response = await apiFetch(
       `/api/orders/${encodeURIComponent(orderId)}/retry`,
       {
         method: "POST",
@@ -96,7 +96,7 @@ export const paymentApiService = {
    * Fetch order details by numeric ID or #KQ-XXXX reference.
    */
   async getOrder(orderId: string): Promise<PaymentOrderSummary> {
-    const response = await fetch(
+    const response = await apiFetch(
       `/api/orders/${encodeURIComponent(orderId)}`,
       {
         headers: getCustomerAuthHeaders(false),

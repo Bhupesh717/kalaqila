@@ -108,6 +108,7 @@ export function ProductDetail({
             <div className="my-5 border-t border-border" />
 
             <ProductVariantSelector
+              categorySlug={pd.product.categorySlug}
               variants={pd.product.variants}
               availableColors={pd.availableColors}
               availableSizes={pd.availableSizes}

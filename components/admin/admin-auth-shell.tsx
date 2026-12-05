@@ -7,9 +7,9 @@ import { usePathname, useRouter } from "next/navigation";
 import { LogOut } from "lucide-react";
 import { AdminSidebar } from "@/components/admin/admin-sidebar";
 import {
-  getAdminToken,
+  adminLogout,
+  fetchAdminSession,
   getAdminUser,
-  removeAdminToken,
 } from "@/src/lib/api/auth-token";
 
 export function AdminAuthShell({ children }: { children: ReactNode }) {
@@ -24,12 +24,25 @@ export function AdminAuthShell({ children }: { children: ReactNode }) {
       return;
     }
 
-    const token = getAdminToken();
-    if (!token) {
-      window.location.replace("/admin/login");
-    } else {
-      setAuthorized(true);
-    }
+    let active = true;
+    fetchAdminSession()
+      .then(({ authenticated }) => {
+        if (!active) return;
+        if (!authenticated) {
+          window.location.replace("/admin/login");
+          return;
+        }
+        setAuthorized(true);
+      })
+      .catch(() => {
+        if (active) {
+          window.location.replace("/admin/login");
+        }
+      });
+
+    return () => {
+      active = false;
+    };
   }, [isLogin, pathname, router]);
 
   if (isLogin) return <>{children}</>;
@@ -42,8 +55,8 @@ export function AdminAuthShell({ children }: { children: ReactNode }) {
     );
   }
 
-  function handleLogout() {
-    removeAdminToken();
+  async function handleLogout() {
+    await adminLogout();
     router.push("/admin/login");
   }
 
@@ -66,17 +79,17 @@ export function AdminAuthShell({ children }: { children: ReactNode }) {
     <div className="min-h-screen bg-background text-foreground">
       <header className="border-b border-border bg-white px-4 py-3 lg:hidden">
         <div className="flex items-center justify-between">
-          <Link href="/admin" className="inline-flex items-center gap-2">
+          <Link href="/admin" className="inline-flex items-center gap-2.5">
             <Image
-              src="/logo.png"
+              src="/logo.svg"
               alt="Kala Qila"
-              width={619}
-              height={624}
-              sizes="90px"
-              className="h-9 w-auto object-contain"
+              width={2014}
+              height={416}
+              priority
+              className="h-8 w-auto object-contain"
             />
             <span className="text-[10px] font-semibold uppercase tracking-[0.14em] text-accent">
-              Kala Qila Admin
+              Admin
             </span>
           </Link>
           <div className="flex items-center gap-3">

@@ -4,8 +4,11 @@ import {
   type DiscountItem,
   type DiscountStatus,
 } from "@/src/lib/api/services/discount-service";
+import { settingsApiService } from "@/src/lib/api/services/settings-service";
+import { normalizeBulkTiers } from "@/src/lib/store/bulk-order";
 import { useTablePagination } from "@/components/admin/use-table-pagination";
 import type { DiscountDraft } from "@/components/admin/discount/discount-views";
+import type { BulkTierDraftRow } from "@/components/admin/discount/bulk-discount-tiers-card";
 
 const EMPTY_DRAFT: DiscountDraft = {
   code: "",
@@ -33,10 +36,36 @@ export function useDiscountManager() {
     null,
   );
 
+  const [bulkRows, setBulkRows] = useState<BulkTierDraftRow[]>([]);
+  const [bulkLoading, setBulkLoading] = useState(true);
+  const [bulkSaving, setBulkSaving] = useState(false);
+  const [bulkError, setBulkError] = useState("");
+  const rowCounterRef = useRef(0);
+
+  const toDraftRows = useCallback(
+    (tiers: ReturnType<typeof normalizeBulkTiers>): BulkTierDraftRow[] =>
+      tiers.map((tier) => {
+        rowCounterRef.current += 1;
+        return {
+          key: `tier-${rowCounterRef.current}`,
+          minUnits: String(tier.minUnits),
+          percent: String(tier.percent),
+        };
+      }),
+    [],
+  );
+
   const loadDiscounts = useCallback(async () => {
     setLoading(true);
+    setBulkLoading(true);
     try {
-      setItems(await discountApiService.list());
+      const [discountList, adminSettings] = await Promise.all([
+        discountApiService.list(),
+        settingsApiService.getAdminSettings().catch(() => null),
+      ]);
+      setItems(discountList);
+      const resolvedTiers = normalizeBulkTiers(adminSettings?.bulk_discount_tiers);
+      setBulkRows(toDraftRows(resolvedTiers));
     } catch (err) {
       console.error("Failed to fetch admin discounts", err);
       setFeedback({
@@ -45,8 +74,9 @@ export function useDiscountManager() {
       });
     } finally {
       setLoading(false);
+      setBulkLoading(false);
     }
-  }, []);
+  }, [toDraftRows]);
 
   useEffect(() => {
     loadDiscounts();
@@ -193,6 +223,75 @@ export function useDiscountManager() {
     }
   }
 
+  function addBulkTierRow() {
+    setBulkError("");
+    rowCounterRef.current += 1;
+    const maxExisting = bulkRows.reduce(
+      (max, r) => Math.max(max, Math.trunc(Number(r.minUnits) || 0)),
+      0,
+    );
+    setBulkRows((prev) => [
+      ...prev,
+      {
+        key: `tier-${rowCounterRef.current}`,
+        minUnits: String(maxExisting > 0 ? maxExisting * 2 : 50),
+        percent: "5",
+      },
+    ]);
+  }
+
+  function changeBulkTierRow(key: string, field: "minUnits" | "percent", value: string) {
+    setBulkError("");
+    setBulkRows((prev) =>
+      prev.map((row) => (row.key === key ? { ...row, [field]: value } : row)),
+    );
+  }
+
+  function removeBulkTierRow(key: string) {
+    setBulkError("");
+    setBulkRows((prev) => prev.filter((row) => row.key !== key));
+  }
+
+  async function saveBulkTiers() {
+    setBulkError("");
+    setFeedback(null);
+
+    const parsed: Array<{ minUnits: number; percent: number }> = [];
+    const seenQty = new Set<number>();
+
+    for (const row of bulkRows) {
+      const minUnits = Number(row.minUnits);
+      const percent = Number(row.percent);
+      if (!Number.isInteger(minUnits) || minUnits < 1 || minUnits > 100000) {
+        return setBulkError("Each tier's minimum quantity must be a whole number between 1 and 100,000.");
+      }
+      if (Number.isNaN(percent) || percent < 0 || percent > 90) {
+        return setBulkError("Discount percentage must be between 0% and 90%.");
+      }
+      if (seenQty.has(minUnits)) {
+        return setBulkError(`Duplicate minimum quantity (${minUnits} pcs) is not allowed.`);
+      }
+      seenQty.add(minUnits);
+      parsed.push({ minUnits, percent });
+    }
+
+    parsed.sort((a, b) => a.minUnits - b.minUnits);
+    setBulkSaving(true);
+    try {
+      const updatedSettings = await settingsApiService.updateBulkTiers(parsed);
+      const savedTiers = normalizeBulkTiers(updatedSettings.bulk_discount_tiers);
+      setBulkRows(toDraftRows(savedTiers));
+      setFeedback({
+        type: "success",
+        message: "Bulk order quantity discounts updated successfully!",
+      });
+    } catch (err) {
+      setBulkError(err instanceof Error ? err.message : "Failed to save bulk discount tiers.");
+    } finally {
+      setBulkSaving(false);
+    }
+  }
+
   return {
     items,
     loading,
@@ -220,5 +319,13 @@ export function useDiscountManager() {
     handleSubmit,
     toggleStatus,
     handleDelete,
+    bulkRows,
+    bulkLoading,
+    bulkSaving,
+    bulkError,
+    addBulkTierRow,
+    changeBulkTierRow,
+    removeBulkTierRow,
+    saveBulkTiers,
   };
 }

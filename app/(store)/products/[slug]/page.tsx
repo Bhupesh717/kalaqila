@@ -1,28 +1,22 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ProductDetail } from "@/components/storefront/product-detail";
-import type { StoreProduct } from "@/src/lib/store/catalog";
-import { getServerApiUrl } from "@/src/lib/api/config";
+import { JsonLd } from "@/src/lib/seo/json-ld";
+import {
+  buildBreadcrumbSchema,
+  buildProductSchema,
+} from "@/src/lib/seo/schema-builders";
+import { createPageMetadata } from "@/src/lib/seo/site-metadata";
+import {
+  fetchAllProducts,
+  fetchProductBySlug,
+} from "@/src/lib/seo/storefront-server";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
 
-async function getLiveProduct(slug: string): Promise<StoreProduct | null> {
-  try {
-    const res = await fetch(
-      getServerApiUrl(`/api/products/${encodeURIComponent(slug)}`),
-      {
-        cache: "no-store",
-      },
-    );
-    if (!res.ok) return null;
-    const payload = await res.json().catch(() => null);
-    if (payload?.success && payload.data) {
-      return payload.data;
-    }
-  } catch (e) {
-    console.error("Failed to fetch product by slug", e);
-  }
-  return null;
+export async function generateStaticParams(): Promise<Array<{ slug: string }>> {
+  const { items } = await fetchAllProducts(100, 300);
+  return items.filter((p) => Boolean(p.slug)).map((p) => ({ slug: p.slug }));
 }
 
 export async function generateMetadata({
@@ -31,12 +25,28 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const product = await getLiveProduct(slug);
-  if (!product) return { title: "Product not found" };
-  return {
-    title: `${product.name} · Kala Qila`,
-    description: product.description,
-  };
+  const product = await fetchProductBySlug(slug, 60);
+  if (!product) {
+    return createPageMetadata({
+      title: "Product not found",
+      path: `/products/${slug}`,
+      noIndex: true,
+    });
+  }
+
+  return createPageMetadata({
+    title: product.name,
+    description: product.description || product.longDescription,
+    path: `/products/${product.slug}`,
+    image: product.image,
+    keywords: [
+      product.name,
+      product.category,
+      product.subCategory || "",
+      product.fabric || "",
+      "Kala Qila",
+    ].filter(Boolean),
+  });
 }
 
 export default async function ProductPage({
@@ -45,7 +55,26 @@ export default async function ProductPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const product = await getLiveProduct(slug);
+  const product = await fetchProductBySlug(slug, 60);
   if (!product) notFound();
-  return <ProductDetail key={product.id} product={product} />;
+
+  return (
+    <>
+      <JsonLd
+        data={[
+          buildProductSchema(product),
+          buildBreadcrumbSchema([
+            { name: "Home", path: "/" },
+            { name: "Collection", path: "/collection" },
+            {
+              name: product.category,
+              path: `/categories/${product.categorySlug}`,
+            },
+            { name: product.name, path: `/products/${product.slug}` },
+          ]),
+        ]}
+      />
+      <ProductDetail key={product.id} product={product} />
+    </>
+  );
 }

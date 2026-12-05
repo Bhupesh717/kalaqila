@@ -3,10 +3,37 @@ import { ApiRequestError, type ApiEnvelope } from "./types/common"
 
 type RequestOptions = Omit<RequestInit, "body"> & { body?: unknown; next?: NextFetchRequestConfig; retries?: number }
 
+export function apiUrl(path: string): string {
+  if (/^https?:\/\//i.test(path)) return path
+  const base = apiConfig.baseUrl.replace(/\/+$/, "")
+  const normalized = path.startsWith("/") ? path : `/${path}`
+  if (base.endsWith("/api") && (normalized === "/api" || normalized.startsWith("/api/"))) {
+    return `${base}${normalized.slice(4)}`
+  }
+  return `${base}${normalized}`
+}
+
+export function apiFetch(path: string, init: RequestInit = {}): Promise<Response> {
+  const isFormData = typeof FormData !== "undefined" && init.body instanceof FormData
+  const headers = new Headers(init.headers)
+  if (!headers.has("Accept")) {
+    headers.set("Accept", "application/json")
+  }
+  if (init.body !== undefined && !isFormData && !headers.has("Content-Type")) {
+    headers.set("Content-Type", "application/json")
+  }
+
+  return fetch(apiUrl(path), {
+    ...init,
+    headers,
+    credentials: init.credentials ?? "include",
+  })
+}
+
 async function fetchWithTimeout(input: RequestInfo | URL, init: RequestInit, timeoutMs: number) {
   const controller = new AbortController()
   const timeout = setTimeout(() => controller.abort(), timeoutMs)
-  try { return await fetch(input, { ...init, signal: controller.signal }) } finally { clearTimeout(timeout) }
+  try { return await fetch(input, { ...init, credentials: init.credentials ?? "include", signal: controller.signal }) } finally { clearTimeout(timeout) }
 }
 
 export async function apiRequest<T>(path: string, options: RequestOptions = {}, accessToken?: string): Promise<T> {
@@ -14,7 +41,7 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}, 
   let lastError: unknown
   for (let attempt = 0; attempt <= retries; attempt++) {
     try {
-      const response = await fetchWithTimeout(`${apiConfig.baseUrl}${path}`, { ...init, headers: { Accept: "application/json", ...(body ? { "Content-Type": "application/json" } : {}), ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}), ...headers }, body: body === undefined ? undefined : JSON.stringify(body), next: options.next }, apiConfig.timeoutMs)
+      const response = await fetchWithTimeout(apiUrl(path), { ...init, headers: { Accept: "application/json", ...(body ? { "Content-Type": "application/json" } : {}), ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}), ...headers }, body: body === undefined ? undefined : JSON.stringify(body), next: options.next }, apiConfig.timeoutMs)
       if (!response.ok) {
         const errPayload = await response.json().catch(() => null) as ApiEnvelope<T> | null
         const error = errPayload?.error

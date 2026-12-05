@@ -53,13 +53,17 @@ export function BrandLoader({
           className={`relative z-10 flex items-center justify-center rounded-full bg-white shadow-md border border-border/80 ${logoBoxSize}`}
         >
           <Image
-            src="/k-logo.png"
+            src="/favicon.png"
             alt="Kala Qila"
-            width={logoImgSize}
-            height={logoImgSize}
+            width={852}
+            height={661}
             priority
             className="object-contain animate-pulse"
-            style={{ animationDuration: "1.8s" }}
+            style={{
+              animationDuration: "1.8s",
+              width: "auto",
+              height: logoImgSize,
+            }}
           />
         </div>
       </div>

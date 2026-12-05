@@ -1,14 +1,17 @@
 import { useEffect, useState, useSyncExternalStore, type FormEvent } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
-  getCustomerToken,
+  clearCustomerUser,
+  fetchCustomerSession,
   getCustomerUser,
   setCustomerUser,
   customerLogout,
   getCustomerAuthHeaders,
+  hasCustomerSessionSnapshot,
   subscribeCustomerAuth,
   type CustomerUser,
 } from "@/src/lib/api/customer-auth";
+import { apiFetch } from "@/src/lib/api/http-client";
 import {
   accountApiService,
   type AccountAddress,
@@ -37,7 +40,11 @@ export function useCustomerAccount() {
   const initialRef = searchParams.get("reference") || searchParams.get("order") || "";
 
   const isMounted = useSyncExternalStore(emptySubscribe, () => true, () => false);
-  const token = useSyncExternalStore(subscribeCustomerAuth, getCustomerToken, () => null);
+  const hasSnapshot = useSyncExternalStore(subscribeCustomerAuth, hasCustomerSessionSnapshot, () => false);
+  const [sessionState, setSessionState] = useState<{ checked: boolean; authenticated: boolean }>({
+    checked: false,
+    authenticated: false,
+  });
   const [activeTab, setActiveTab] = useState<AccountTabType>(initialTab);
 
   const [user, setUser] = useState<CustomerUser | null>(null);
@@ -79,8 +86,6 @@ export function useCustomerAccount() {
   }, [searchParams]);
 
   useEffect(() => {
-    const storedToken = getCustomerToken();
-    if (!storedToken) return;
     let active = true;
 
     const cached = getCustomerUser();
@@ -93,42 +98,64 @@ export function useCustomerAccount() {
       });
     }
 
-    accountApiService
-      .getProfile()
-      .then((res) => {
+    fetchCustomerSession()
+      .then((session) => {
         if (!active) return;
-        if (res.unauthorized) {
-          customerLogout();
+        setSessionState({ checked: true, authenticated: session.authenticated });
+        if (!session.authenticated || !session.user) {
+          clearCustomerUser(false);
           setUser(null);
           return;
         }
-        if (res.user) {
-          setUser(res.user);
-          setCustomerUser(res.user, false);
-          setNameInput(res.user.name || "");
-          setPhoneInput(res.user.phone || "");
+
+        setUser(session.user);
+        setCustomerUser(session.user, false);
+        setNameInput(session.user.name || "");
+        setPhoneInput(session.user.phone || "");
+
+        accountApiService
+          .getProfile()
+          .then((res) => {
+            if (!active) return;
+            if (res.unauthorized) {
+              void customerLogout();
+              setUser(null);
+              setSessionState({ checked: true, authenticated: false });
+              return;
+            }
+            if (res.user) {
+              setUser(res.user);
+              setCustomerUser(res.user, false);
+              setNameInput(res.user.name || "");
+              setPhoneInput(res.user.phone || "");
+            }
+          })
+          .catch(() => {});
+
+        accountApiService
+          .getAddresses()
+          .then((list) => {
+            if (active) setAddresses(list);
+          })
+          .catch(() => {});
+
+        accountApiService
+          .getOrders()
+          .then((list) => {
+            if (active) setOrders(list);
+          })
+          .catch(() => {});
+      })
+      .catch(() => {
+        if (active) {
+          setSessionState({ checked: true, authenticated: false });
         }
-      })
-      .catch(() => {});
-
-    accountApiService
-      .getAddresses()
-      .then((list) => {
-        if (active) setAddresses(list);
-      })
-      .catch(() => {});
-
-    accountApiService
-      .getOrders()
-      .then((list) => {
-        if (active) setOrders(list);
-      })
-      .catch(() => {});
+      });
 
     return () => {
       active = false;
     };
-  }, []);
+  }, [hasSnapshot]);
 
   useEffect(() => {
     if (!initialRef || initialTab !== "track") return;
@@ -177,7 +204,7 @@ export function useCustomerAccount() {
     setProfileMessage(null);
     setSavingProfile(true);
     try {
-      const res = await fetch("/api/users/me", {
+      const res = await apiFetch("/api/users/me", {
         method: "PUT",
         headers: getCustomerAuthHeaders(),
         body: JSON.stringify({
@@ -217,7 +244,7 @@ export function useCustomerAccount() {
     e.preventDefault();
     setSavingAddress(true);
     try {
-      const res = await fetch("/api/users/me/addresses", {
+      const res = await apiFetch("/api/users/me/addresses", {
         method: "POST",
         headers: getCustomerAuthHeaders(),
         body: JSON.stringify({ ...newAddress, isDefault: addresses.length === 0 }),
@@ -283,9 +310,13 @@ export function useCustomerAccount() {
     router.replace(`/account?tab=${tab}`);
   }
 
+  const isAuthenticated = sessionState.checked ? sessionState.authenticated : hasSnapshot;
+  const isLoadingSession = !isMounted || (!sessionState.checked && !hasSnapshot);
+
   return {
     isMounted,
-    token,
+    isAuthenticated,
+    isLoadingSession,
     activeTab,
     selectTab,
     user,

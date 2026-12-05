@@ -24,21 +24,21 @@ export type BlogPostInput = Omit<BlogPost, "id" | "updatedAt"> & {
 export const BLOG_STORAGE_KEY = "kalaqila_blogs_v1";
 
 export const BLOG_CATEGORIES = [
-  "Kids Fashion",
-  "Festive Ethnic",
-  "Western Style Notes",
-  "Style Notes",
-  "Textile Archive",
+  "Textile & Export",
+  "Handicraft",
+  "E-Commerce",
+  "IT & Automation",
+  "Trade Insights",
   "Studio Stories",
 ] as const;
 
 export const AVAILABLE_BLOG_IMAGES = [
-  { label: "Festive Maroon Ensemble", value: "/hero-ethnic-wear.png" },
-  { label: "Teal Velvet Kurti Set", value: "/products/teal-poshak.png" },
-  { label: "Mustard Zari Suit", value: "/products/mustard-poshak.png" },
-  { label: "Mogra Rose Silk", value: "/products/rose-silk.png" },
-  { label: "Kundan Rani Haar", value: "/products/kundan-haar.png" },
-  { label: "Kala Qila Banner", value: "/Majisavesh_Banner.png" },
+  { label: "Jaipur Handloom Studio", value: "/about/about-hero.jpg" },
+  { label: "Handloom Silk & Zari", value: "/about/pillar-textile.jpg" },
+  { label: "Blue Pottery & Brassware", value: "/about/pillar-handicraft.jpg" },
+  { label: "D2C Packaging & IT Desk", value: "/about/pillar-trade-it.jpg" },
+  { label: "Global Export & Craft Studio", value: "/home/home-intro.jpg" },
+  { label: "Heritage Textile Archive", value: "/hero-ethnic-wear.png" },
 ] as const;
 
 export function slugifyBlogTitle(input: string): string {

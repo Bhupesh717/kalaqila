@@ -1,5 +1,5 @@
 import { getAuthHeaders } from "@/src/lib/api/auth-token";
-import { parseApiEnvelope } from "@/src/lib/api/http-client";
+import { apiFetch, parseApiEnvelope } from "@/src/lib/api/http-client";
 
 export type ContactInquiry = {
   id: number;
@@ -59,7 +59,7 @@ export const inquiryApiService = {
     if (params?.status && params.status !== "all") sp.set("status", params.status);
     if (params?.q?.trim()) sp.set("q", params.q.trim());
 
-    const res = await fetch(`/api/admin/inquiries?${sp.toString()}`, {
+    const res = await apiFetch(`/api/admin/inquiries?${sp.toString()}`, {
       headers: getAuthHeaders(),
     });
     if (!res.ok) return { items: [] };
@@ -83,7 +83,7 @@ export const inquiryApiService = {
     const sp = new URLSearchParams();
     if (params?.q?.trim()) sp.set("q", params.q.trim());
 
-    const res = await fetch(`/api/admin/subscribers?${sp.toString()}`, {
+    const res = await apiFetch(`/api/admin/subscribers?${sp.toString()}`, {
       headers: getAuthHeaders(),
     });
     if (!res.ok) return { items: [] };
@@ -105,7 +105,7 @@ export const inquiryApiService = {
     id: number,
     body: { status?: string; admin_notes?: string },
   ): Promise<ContactInquiry> {
-    const res = await fetch(`/api/admin/inquiries/${id}`, {
+    const res = await apiFetch(`/api/admin/inquiries/${id}`, {
       method: "PATCH",
       headers: getAuthHeaders(),
       body: JSON.stringify(body),
@@ -118,7 +118,7 @@ export const inquiryApiService = {
   },
 
   async deleteInquiry(id: number): Promise<boolean> {
-    const res = await fetch(`/api/admin/inquiries/${id}`, {
+    const res = await apiFetch(`/api/admin/inquiries/${id}`, {
       method: "DELETE",
       headers: getAuthHeaders(),
     });
@@ -126,7 +126,7 @@ export const inquiryApiService = {
   },
 
   async deleteSubscriber(id: number): Promise<boolean> {
-    const res = await fetch(`/api/admin/subscribers/${id}`, {
+    const res = await apiFetch(`/api/admin/subscribers/${id}`, {
       method: "DELETE",
       headers: getAuthHeaders(),
     });

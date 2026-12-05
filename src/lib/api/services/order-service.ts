@@ -1,5 +1,5 @@
 import { getAuthHeaders } from "@/src/lib/api/auth-token";
-import { parseApiEnvelope } from "@/src/lib/api/http-client";
+import { apiFetch, parseApiEnvelope } from "@/src/lib/api/http-client";
 
 export type OrderStatus =
   | "placed"
@@ -73,7 +73,7 @@ export type AdminOrderRow = {
 
 export const orderApiService = {
   async list(): Promise<AdminOrderRow[]> {
-    const res = await fetch("/api/admin/orders", {
+    const res = await apiFetch("/api/admin/orders", {
       headers: getAuthHeaders(false),
       cache: "no-store",
     });
@@ -86,7 +86,7 @@ export const orderApiService = {
   },
 
   async get(id: string): Promise<AdminOrderDetail> {
-    const res = await fetch(`/api/admin/orders/${encodeURIComponent(id)}`, {
+    const res = await apiFetch(`/api/admin/orders/${encodeURIComponent(id)}`, {
       headers: getAuthHeaders(false),
       cache: "no-store",
     });
@@ -107,7 +107,7 @@ export const orderApiService = {
       notes?: string;
     },
   ): Promise<AdminOrderDetail> {
-    const res = await fetch(`/api/admin/orders/${encodeURIComponent(id)}`, {
+    const res = await apiFetch(`/api/admin/orders/${encodeURIComponent(id)}`, {
       method: "PATCH",
       headers: getAuthHeaders(true),
       body: JSON.stringify(data),
@@ -116,7 +116,7 @@ export const orderApiService = {
   },
 
   async cancel(id: string, notes?: string): Promise<AdminOrderDetail> {
-    const res = await fetch(
+    const res = await apiFetch(
       `/api/admin/orders/${encodeURIComponent(id)}/cancel`,
       {
         method: "POST",

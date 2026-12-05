@@ -223,8 +223,8 @@ export function AccountOrdersTab({
             No orders placed yet
           </h3>
           <p className="mx-auto mt-2 max-w-sm text-xs leading-5 text-muted-foreground">
-            You haven&apos;t placed any orders with this account yet. Discover our newest smart
-            kids and family fashion collections!
+            You haven&apos;t placed any orders with this account yet. Discover our
+            Textile, Handicraft, E-Commerce, Export &amp; IT catalog!
           </p>
           <Link
             href="/collection"

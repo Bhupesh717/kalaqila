@@ -1,6 +1,7 @@
 "use client";
 
-import { Plus, RotateCcw, Search, X } from "lucide-react";
+import Link from "next/link";
+import { Boxes, Plus, RotateCcw, Search, X } from "lucide-react";
 import { TablePagination } from "@/components/admin/table-pagination";
 import { ProductTable } from "@/components/admin/product/product-table";
 import { ProductViewBody } from "@/components/admin/product/product-view-dialog";
@@ -24,6 +25,12 @@ export function ProductManager() {
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
+          <Link
+            href="/admin/inventory"
+            className="inline-flex items-center justify-center gap-2 border border-border bg-white px-3 py-3 text-xs text-primary hover:border-accent"
+          >
+            <Boxes size={14} className="text-accent" /> SKU Inventory
+          </Link>
           <button
             type="button"
             onClick={pm.loadLiveProducts}
@@ -63,6 +70,7 @@ export function ProductManager() {
         <ProductTable
           products={pm.pagination.paginatedItems}
           onAdjustStock={pm.adjustStock}
+          onToggleStatus={pm.toggleStatus}
           onToggleFeatured={pm.toggleFeatured}
           onView={(id) => {
             pm.setActiveId(id);

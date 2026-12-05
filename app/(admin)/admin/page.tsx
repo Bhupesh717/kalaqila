@@ -37,14 +37,15 @@ const initialEmptyData: DashboardData = {
 
 const quickActions = [
   { label: "Manage homepage banners", href: "/admin/banners" },
-  { label: "Manage products & stock", href: "/admin/products" },
+  { label: "Manage products & catalog", href: "/admin/products" },
+  { label: "Manage SKU inventory & stock logs", href: "/admin/inventory" },
   {
     label: "Manage masters (Category, Tag, Color, Size)",
     href: "/admin/master",
   },
   { label: "Manage blog posts", href: "/admin/blogs" },
   { label: "Review all orders", href: "/admin/orders" },
-  { label: "Create festive discount", href: "/admin/discounts" },
+  { label: "Create discount coupon", href: "/admin/discounts" },
   { label: "Configure website settings", href: "/admin/settings" },
 ] as const;
 
@@ -142,7 +143,7 @@ export default function AdminPage() {
             Good day, {adminName}
           </h1>
           <p className="mt-2 text-sm text-muted-foreground">
-            Atelier Management Suite · Rajasthan Heritage Studio
+            Operations &amp; Catalog Suite · Textile, Handicraft, E-Commerce, Export &amp; IT
           </p>
         </div>
         <Link

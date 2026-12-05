@@ -1,5 +1,5 @@
 import { getAuthHeaders } from "@/src/lib/api/auth-token";
-import { parseApiEnvelope } from "@/src/lib/api/http-client";
+import { apiFetch, parseApiEnvelope } from "@/src/lib/api/http-client";
 
 export type AdminTransaction = {
   id: string;
@@ -32,7 +32,7 @@ export const transactionApiService = {
     const qs = searchParams.toString();
     const endpoint = `/api/admin/transactions${qs ? `?${qs}` : ""}`;
 
-    const response = await fetch(endpoint, {
+    const response = await apiFetch(endpoint, {
       headers: getAuthHeaders(false),
       cache: "no-store",
     });
@@ -41,7 +41,7 @@ export const transactionApiService = {
   },
 
   async getById(id: string): Promise<AdminTransaction> {
-    const response = await fetch(`/api/admin/transactions/${encodeURIComponent(id)}`, {
+    const response = await apiFetch(`/api/admin/transactions/${encodeURIComponent(id)}`, {
       headers: getAuthHeaders(false),
       cache: "no-store",
     });
@@ -54,7 +54,7 @@ export const transactionApiService = {
     status: "success" | "pending" | "failed" | "refunded",
     notes?: string,
   ): Promise<any> {
-    const response = await fetch(
+    const response = await apiFetch(
       `/api/admin/transactions/${encodeURIComponent(id)}/status`,
       {
         method: "PATCH",

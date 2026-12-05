@@ -133,7 +133,7 @@ export function CartDrawer({
             <ShoppingBag className="text-muted-foreground" size={32} />
             <h3 className="mt-4 font-serif text-xl">Your bag is empty</h3>
             <p className="mt-2 text-sm text-muted-foreground">
-              Explore smart collections for Kids, Men, and Women.
+              Explore curated offerings across Textile, Handicraft, E-Commerce, Export, and IT.
             </p>
             <Link
               href="/collection"

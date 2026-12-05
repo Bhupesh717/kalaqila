@@ -18,7 +18,7 @@ function createEmptyDraft(type: MasterType): MasterDraft {
   return {
     name: "",
     slug: "",
-    categorySlug: type === "size" ? "kids" : "",
+    categorySlug: type === "size" ? "textile" : "",
     colorCode: type === "color" ? "#800020" : "",
     description: "",
     image: "",

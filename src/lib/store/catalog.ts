@@ -33,12 +33,15 @@ export type StoreProduct = {
   sizes?: string[]
   isFeatured?: boolean
   is_featured?: boolean
+  status?: "active" | "inactive"
+  available?: boolean
 }
 
 export type StoreCategory = {
   name: string
   slug: string
   image: string
+  description: string
 }
 
 export type PromoCodeRule = {
@@ -53,12 +56,12 @@ export const FREE_SHIPPING_THRESHOLD = 2000
 export const STANDARD_SHIPPING_FEE = 150
 
 export const AVAILABLE_PRODUCT_IMAGES = [
-  { label: "Boys T-Shirts", value: "https://ecom-backendnew.kiddiequick.in/category-images/1753650754_f824ace74015d7d1daffa8a650187476.jpg" },
-  { label: "Girls Frocks & Dresses", value: "https://ecom-backendnew.kiddiequick.in/category-images/1753650743_kiddiquick6.jpg" },
-  { label: "New Born Rompers", value: "https://ecom-backendnew.kiddiequick.in/category-images/1753650836_5791b6bfc3e3da0d6826bac66f837fa3.jpg" },
-  { label: "Men Wear", value: "https://ecom-backendnew.kiddiequick.in/category-images/1759071445_1405dd66-a756-4cb9-8d93-07157709b41f1706782615754-Mast--Harbour-Men-Shirts-8221706782614906-1.jpeg" },
-  { label: "Women Wear", value: "https://ecom-backendnew.kiddiequick.in/category-images/1759071469_KSR4sbqb_7d03bb1c6a5148d5aed27e9e05f7da1b.jpeg" },
-  { label: "Fashion Accessories", value: "https://ecom-backendnew.kiddiequick.in/category-images/1760195567_3791878_89281.png" },
+  { label: "Handloom Textiles", value: "/about/pillar-textile.jpg" },
+  { label: "Heritage Silk Ensemble", value: "/hero-ethnic-wear.png" },
+  { label: "Indian Handicrafts", value: "/about/pillar-handicraft.jpg" },
+  { label: "D2C E-Commerce Bundle", value: "/home/home-intro.jpg" },
+  { label: "Global Export Consignment", value: "/home/spotlight-export-it.jpg" },
+  { label: "Enterprise IT & ERP Portal", value: "/about/pillar-trade-it.jpg" },
 ] as const
 
 export const DEMO_PROMO_CODES: PromoCodeRule[] = []

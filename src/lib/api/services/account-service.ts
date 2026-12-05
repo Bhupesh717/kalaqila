@@ -2,7 +2,7 @@ import {
   getCustomerAuthHeaders,
   type CustomerUser,
 } from "@/src/lib/api/customer-auth";
-import { parseApiEnvelope } from "@/src/lib/api/http-client";
+import { apiFetch, parseApiEnvelope } from "@/src/lib/api/http-client";
 
 export type AccountAddress = {
   id: string | number;
@@ -55,18 +55,14 @@ export type AccountOrder = {
 };
 
 export const accountApiService = {
-  async getProfile(overrideToken?: string): Promise<{
+  async getProfile(): Promise<{
     unauthorized: boolean;
     user: CustomerUser | null;
   }> {
-    const headers: HeadersInit = overrideToken
-      ? {
-          Accept: "application/json",
-          Authorization: `Bearer ${overrideToken}`,
-        }
-      : getCustomerAuthHeaders();
-
-    const response = await fetch("/api/users/me", { headers });
+    const response = await apiFetch("/api/users/me", {
+      headers: getCustomerAuthHeaders(false),
+      cache: "no-store",
+    });
     if (response.status === 401) {
       return { unauthorized: true, user: null };
     }
@@ -89,7 +85,7 @@ export const accountApiService = {
   },
 
   async getAddresses(): Promise<AccountAddress[]> {
-    const response = await fetch("/api/users/me/addresses", {
+    const response = await apiFetch("/api/users/me/addresses", {
       headers: getCustomerAuthHeaders(),
     });
     const data = await parseApiEnvelope<AccountAddress[]>(
@@ -101,7 +97,7 @@ export const accountApiService = {
   },
 
   async getOrders(): Promise<AccountOrder[]> {
-    const response = await fetch("/api/orders", {
+    const response = await apiFetch("/api/orders", {
       headers: getCustomerAuthHeaders(),
     });
     const data = await parseApiEnvelope<AccountOrder[]>(
@@ -121,7 +117,7 @@ export const accountApiService = {
     if (phone?.trim()) {
       params.set("phone", phone.trim());
     }
-    const response = await fetch(`/api/orders/track?${params.toString()}`);
+    const response = await apiFetch(`/api/orders/track?${params.toString()}`);
     return parseApiEnvelope<AccountOrder>(
       response,
       "No matching order found. Please check your order reference number.",

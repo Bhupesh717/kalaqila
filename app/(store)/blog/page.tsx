@@ -1,41 +1,42 @@
 import type { Metadata } from "next";
 import { PageIntro, SiteFooter, SiteHeader } from "@/components/site-shell";
 import { BlogListing } from "@/components/storefront/blog-listing";
-import type { BlogPost } from "@/src/lib/store/blog";
-import { getServerApiUrl } from "@/src/lib/api/config";
+import { JsonLd } from "@/src/lib/seo/json-ld";
+import { buildBreadcrumbSchema } from "@/src/lib/seo/schema-builders";
+import { createPageMetadata } from "@/src/lib/seo/site-metadata";
+import { fetchBlogPosts } from "@/src/lib/seo/storefront-server";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 300;
 
-export const metadata: Metadata = {
+export const metadata: Metadata = createPageMetadata({
   title: "Blog & Journal",
   description:
-    "Stories from Kala Qila — kids fashion tips, Indian ethnic wear guides, modern western styling notes, and fabric care.",
-};
-
-async function getLiveBlogs(): Promise<BlogPost[]> {
-  try {
-    const res = await fetch(getServerApiUrl("/api/blogs?status=active"), {
-      cache: "no-store",
-    });
-    if (!res.ok) return [];
-    const payload = await res.json().catch(() => null);
-    if (payload?.success && Array.isArray(payload.data)) {
-      return payload.data;
-    }
-  } catch { }
-  return [];
-}
+    "Insights from Kala Qila — handloom textile craft, Indian handicrafts, D2C e-commerce, global export compliance, and enterprise IT.",
+  path: "/blog",
+  keywords: [
+    "Kala Qila Journal",
+    "Handloom craft stories",
+    "Textile export guide India",
+    "Jaipur handicraft blog",
+  ],
+});
 
 export default async function BlogPage() {
-  const activePosts = await getLiveBlogs();
+  const activePosts = await fetchBlogPosts(300);
 
   return (
     <main className="min-h-screen bg-background text-foreground">
+      <JsonLd
+        data={buildBreadcrumbSchema([
+          { name: "Home", path: "/" },
+          { name: "Blog & Journal", path: "/blog" },
+        ])}
+      />
       <SiteHeader />
       <PageIntro
         eyebrow="The Kala Qila Journal"
-        title="Stories & Styling Guides"
-        copy="Practical kids fashion tips, festive ethnic wear guides, and thoughtful everyday textile care from Kala Qila."
+        title="Stories &amp; Trade Insights"
+        copy="Craft notes, export guides, D2C e-commerce strategies, and enterprise IT insights from Kala Qila."
       />
       <BlogListing posts={activePosts} />
       <SiteFooter />

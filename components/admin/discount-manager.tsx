@@ -8,6 +8,7 @@ import {
   DiscountFormDialog,
   DiscountTable,
 } from "@/components/admin/discount/discount-views";
+import { BulkDiscountTiersCard } from "@/components/admin/discount/bulk-discount-tiers-card";
 import { useDiscountManager } from "@/src/lib/hooks/use-discount-manager";
 
 export function DiscountManager() {
@@ -130,6 +131,17 @@ export function DiscountManager() {
           itemLabel="discounts"
         />
       </div>
+
+      <BulkDiscountTiersCard
+        rows={dm.bulkRows}
+        loading={dm.bulkLoading}
+        saving={dm.bulkSaving}
+        error={dm.bulkError}
+        onAddRow={dm.addBulkTierRow}
+        onChangeRow={dm.changeBulkTierRow}
+        onRemoveRow={dm.removeBulkTierRow}
+        onSave={dm.saveBulkTiers}
+      />
 
       {dm.dialog && (
         <DiscountFormDialog

@@ -1,5 +1,5 @@
 import { getAuthHeaders } from "@/src/lib/api/auth-token";
-import { parseApiEnvelope } from "@/src/lib/api/http-client";
+import { apiFetch, parseApiEnvelope } from "@/src/lib/api/http-client";
 
 export type DashboardData = {
   stats: {
@@ -37,7 +37,7 @@ export type DashboardData = {
 
 export const dashboardApiService = {
   async getOverview(): Promise<DashboardData> {
-    const res = await fetch("/api/admin/dashboard", {
+    const res = await apiFetch("/api/admin/dashboard", {
       headers: getAuthHeaders(false),
       cache: "no-store",
     });

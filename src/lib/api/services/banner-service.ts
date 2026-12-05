@@ -1,5 +1,5 @@
 import { getAuthHeaders } from "@/src/lib/api/auth-token";
-import { parseApiEnvelope } from "@/src/lib/api/http-client";
+import { apiFetch, parseApiEnvelope } from "@/src/lib/api/http-client";
 import type {
   BannerStatus,
   StoreBanner,
@@ -16,7 +16,7 @@ export const bannerApiService = {
   async list(status: BannerStatus | "all" = "all", isAdmin = true): Promise<StoreBanner[]> {
     const query = status === "all" ? "" : `?status=${encodeURIComponent(status)}`;
     const endpoint = isAdmin ? `/api/admin/banners${query}` : `/api/banners${query}`;
-    const response = await fetch(endpoint, {
+    const response = await apiFetch(endpoint, {
       headers: isAdmin ? getAuthHeaders(false) : { Accept: "application/json" },
       cache: "no-store",
     });
@@ -24,7 +24,7 @@ export const bannerApiService = {
   },
 
   async create(input: StoreBannerInput): Promise<StoreBanner> {
-    const response = await fetch("/api/admin/banners", {
+    const response = await apiFetch("/api/admin/banners", {
       method: "POST",
       headers: getAuthHeaders(true),
       body: JSON.stringify(input),
@@ -36,7 +36,7 @@ export const bannerApiService = {
     id: string,
     patch: Partial<StoreBannerInput>,
   ): Promise<StoreBanner> {
-    const response = await fetch(
+    const response = await apiFetch(
       `/api/admin/banners/${encodeURIComponent(id)}`,
       {
         method: "PATCH",
@@ -48,7 +48,7 @@ export const bannerApiService = {
   },
 
   async move(id: string, direction: "up" | "down"): Promise<StoreBanner[]> {
-    const response = await fetch("/api/admin/banners", {
+    const response = await apiFetch("/api/admin/banners", {
       method: "POST",
       headers: getAuthHeaders(true),
       body: JSON.stringify({ action: "reorder", id, direction }),
@@ -57,7 +57,7 @@ export const bannerApiService = {
   },
 
   async remove(id: string): Promise<StoreBanner> {
-    const response = await fetch(
+    const response = await apiFetch(
       `/api/admin/banners/${encodeURIComponent(id)}`,
       {
         method: "DELETE",
@@ -77,7 +77,7 @@ export const bannerApiService = {
     const headers = getAuthHeaders(false) as Record<string, string>;
     delete headers["Content-Type"];
 
-    const response = await fetch("/api/admin/banners/upload", {
+    const response = await apiFetch("/api/admin/banners/upload", {
       method: "POST",
       headers,
       body: formData,

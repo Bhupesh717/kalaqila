@@ -1,3 +1,4 @@
+import { apiFetch } from "@/src/lib/api/http-client";
 import { getCustomerAuthHeaders } from "@/src/lib/api/customer-auth";
 import type { CheckoutInitiationResponse } from "@/src/lib/api/services/payment-service";
 import type {
@@ -47,7 +48,7 @@ export async function lookupCheckoutPincode(
   pin: string,
   signal?: AbortSignal,
 ): Promise<PincodeLookupData> {
-  const res = await fetch(`/api/shipping/pincode/${encodeURIComponent(pin)}`, {
+  const res = await apiFetch(`/api/shipping/pincode/${encodeURIComponent(pin)}`, {
     signal,
   });
   if (!res.ok) {
@@ -67,7 +68,7 @@ export async function lookupCheckoutPincode(
 }
 
 export async function fetchIndiaCitiesByState(stateCode: string): Promise<string[]> {
-  const res = await fetch(
+  const res = await apiFetch(
     `/api/locations/india?stateCode=${encodeURIComponent(stateCode)}`,
   );
   if (!res.ok) return [];
@@ -88,7 +89,7 @@ export async function validateCheckoutCoupon(
   coupon?: CouponValidationData;
   message: string;
 }> {
-  const res = await fetch("/api/coupons/validate", {
+  const res = await apiFetch("/api/coupons/validate", {
     method: "POST",
     headers: { "Content-Type": "application/json", Accept: "application/json" },
     body: JSON.stringify({ code, subtotal, cartTotal: subtotal }),
@@ -127,7 +128,7 @@ export async function validateCheckoutCoupon(
 export async function createCheckoutOrder(
   body: Record<string, unknown>,
 ): Promise<CheckoutInitiationResponse> {
-  const res = await fetch("/api/checkout", {
+  const res = await apiFetch("/api/checkout", {
     method: "POST",
     headers: getCustomerAuthHeaders(),
     body: JSON.stringify(body),

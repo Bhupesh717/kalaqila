@@ -14,39 +14,39 @@ import { useSiteSettings } from "@/components/providers/site-settings-provider";
 const WHY_CHOOSE_US = [
   {
     icon: Smile,
-    title: "Skin-Friendly & Baby-Safe",
+    title: "Authentic Artisan Sourcing",
     description:
-      "100% combed cottons, pure breathable linens, and certified non-toxic dyes gentle on sensitive skin.",
+      "Direct partnerships with Jaipur handloom weavers, Bagru block printers, and GI-tagged handicraft collectives.",
   },
   {
     icon: Sparkles,
-    title: "All-Day Active Comfort",
+    title: "D2C E-Commerce Ready",
     description:
-      "Tagless neck labels, soft itch-free seams, and flexible stretch cuts designed for happy movement.",
+      "Barcode-tagged SKUs, eco-kraft retail packaging, and curated gift bundles engineered for fast online fulfillment.",
   },
   {
     icon: Gem,
-    title: "Curated Family Wardrobe",
+    title: "Handloom & Craft Excellence",
     description:
-      "One destination for smart kids wear, festive Indian kurtas & suits, and elevated western styles.",
+      "AZO-free natural dyes, pure mulberry silks, seasoned Sheesham wood, and heirloom brassware crafted to last.",
   },
   {
     icon: ShieldCheck,
-    title: "Tested Durability",
+    title: "Export-Grade Compliance",
     description:
-      "Double-needle reinforced seams and colorfast fabrics crafted to withstand active days and repeated washes.",
+      "AQL quality inspection, HS-code documentation, and moisture-barrier packing for EU, UK, US & global buyers.",
   },
   {
     icon: Truck,
-    title: "Pan-India Express Dispatch",
+    title: "Pan-India & Global Logistics",
     description:
-      "Prompt delivery across 20,000+ pin codes in India with real-time tracking straight to your doorstep.",
+      "Reliable domestic courier dispatch and container-ready air or sea freight with live shipment tracking.",
   },
   {
     icon: RotateCcw,
-    title: "Easy 7-Day Returns & Exchanges",
+    title: "Integrated IT & ERP Spine",
     description:
-      "Hassle-free size exchanges and smooth returns backed by friendly customer support via WhatsApp & phone.",
+      "Real-time inventory sync, automated GST/export invoicing, and B2B buyer portals powered by modern web tech.",
   },
 ] as const;
 

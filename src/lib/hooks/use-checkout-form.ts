@@ -10,6 +10,7 @@ import {
   BULK_NOTES_STORAGE_KEY,
   computeBulkDiscount,
   getActiveBulkTier,
+  normalizeBulkTiers,
 } from "@/src/lib/store/bulk-order";
 import {
   checkoutFormSchema,
@@ -23,7 +24,7 @@ import {
   type CheckoutInitiationResponse,
   type PaymentOrderSummary,
 } from "@/src/lib/api/services/payment-service";
-import { getCustomerToken, getCustomerUser } from "@/src/lib/api/customer-auth";
+import { fetchCustomerSession, getCustomerUser, type CustomerUser } from "@/src/lib/api/customer-auth";
 import {
   storefrontApiService,
   type IndianStateOption,
@@ -219,44 +220,42 @@ export function useCheckoutForm(mode: CheckoutMode) {
   // Auto-prefill details for signed-in customers
   useEffect(() => {
     let active = true;
-    const user = getCustomerUser();
-    if (!user) return;
+    const cachedUser = getCustomerUser();
 
-    const applyUserBasics = () => {
-      if (user.name) setFullName((prev) => prev || user.name);
-      if (user.email) setEmail((prev) => prev || user.email);
-      if (user.phone) setPhone((prev) => prev || user.phone || "");
+    const applyUserBasics = (resolvedUser: CustomerUser) => {
+      if (resolvedUser.name) setFullName((prev) => prev || resolvedUser.name);
+      if (resolvedUser.email) setEmail((prev) => prev || resolvedUser.email || "");
+      if (resolvedUser.phone) setPhone((prev) => prev || resolvedUser.phone || "");
     };
 
-    if (!getCustomerToken()) {
+    if (cachedUser) {
       Promise.resolve().then(() => {
-        if (active) applyUserBasics();
+        if (active) applyUserBasics(cachedUser);
       });
-      return () => {
-        active = false;
-      };
     }
 
-    accountApiService
-      .getAddresses()
-      .then((addrs) => {
-        if (!active) return;
-        applyUserBasics();
-        const defaultAddr = addrs.find((a) => a.isDefault) || addrs[0];
-        if (!defaultAddr) return;
-        if (defaultAddr.addressLine) setAddress((prev) => prev || defaultAddr.addressLine || "");
-        if (defaultAddr.city) setCity((prev) => prev || defaultAddr.city || "");
-        if (defaultAddr.stateName && !stateNameRef.current) {
-          stateNameRef.current = defaultAddr.stateName;
-        }
-        if (defaultAddr.stateCode) setStateCode((prev) => prev || defaultAddr.stateCode || "");
-        if (defaultAddr.phone) setPhone((prev) => prev || defaultAddr.phone || "");
-        if (defaultAddr.pincode) {
-          setPinCode((prev) => prev || defaultAddr.pincode || "");
-          if (/^[1-9][0-9]{5}$/.test(defaultAddr.pincode)) {
-            void verifyPinCode(defaultAddr.pincode);
+    fetchCustomerSession()
+      .then((session) => {
+        if (!active || !session.authenticated || !session.user) return;
+        applyUserBasics(session.user);
+        return accountApiService.getAddresses().then((addrs) => {
+          if (!active) return;
+          const defaultAddr = addrs.find((a) => a.isDefault) || addrs[0];
+          if (!defaultAddr) return;
+          if (defaultAddr.addressLine) setAddress((prev) => prev || defaultAddr.addressLine || "");
+          if (defaultAddr.city) setCity((prev) => prev || defaultAddr.city || "");
+          if (defaultAddr.stateName && !stateNameRef.current) {
+            stateNameRef.current = defaultAddr.stateName;
           }
-        }
+          if (defaultAddr.stateCode) setStateCode((prev) => prev || defaultAddr.stateCode || "");
+          if (defaultAddr.phone) setPhone((prev) => prev || defaultAddr.phone || "");
+          if (defaultAddr.pincode) {
+            setPinCode((prev) => prev || defaultAddr.pincode || "");
+            if (/^[1-9][0-9]{5}$/.test(defaultAddr.pincode)) {
+              void verifyPinCode(defaultAddr.pincode);
+            }
+          }
+        });
       })
       .catch(() => {});
 
@@ -310,8 +309,12 @@ export function useCheckoutForm(mode: CheckoutMode) {
     setFieldErrors((prev) => ({ ...prev, [name]: matchingIssue?.message }));
   }
 
-  const activeBulkTier = isBulk ? getActiveBulkTier(totalUnits) : null;
-  const bulkDiscount = isBulk ? computeBulkDiscount(activeSubtotal, totalUnits) : 0;
+  const bulkTiers = useMemo(
+    () => normalizeBulkTiers(settings.bulk_discount_tiers),
+    [settings.bulk_discount_tiers],
+  );
+  const activeBulkTier = isBulk ? getActiveBulkTier(totalUnits, bulkTiers) : null;
+  const bulkDiscount = isBulk ? computeBulkDiscount(activeSubtotal, totalUnits, bulkTiers) : 0;
   const afterBulkSubtotal = Math.max(0, activeSubtotal - bulkDiscount);
   const discount = computePromoDiscount(afterBulkSubtotal, appliedPromo);
   const discountedSubtotal = Math.max(0, afterBulkSubtotal - discount);

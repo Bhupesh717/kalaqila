@@ -2,88 +2,100 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, Clock, Gem, Mail, MapPin, Phone, Sparkles } from "lucide-react";
+import {
+  ArrowRight,
+  Clock,
+  Gem,
+  Mail,
+  MapPin,
+  Phone,
+  Sparkles,
+} from "lucide-react";
 import { useSiteSettings } from "@/components/providers/site-settings-provider";
 import heroPortrait from "@/public/about/about-hero.jpg";
-import kundanImg from "@/public/products/kundan-haar.png";
-import pillarKidsImg from "@/public/about/pillar-kids.jpg";
-import pillarEthnicImg from "@/public/about/pillar-ethnic.jpg";
-import pillarWesternImg from "@/public/about/pillar-western.jpg";
+import craftDetailImg from "@/public/about/pillar-craft-detail.jpg";
+import pillarTextileImg from "@/public/about/pillar-textile.jpg";
+import pillarHandicraftImg from "@/public/about/pillar-handicraft.jpg";
+import pillarTradeItImg from "@/public/about/pillar-trade-it.jpg";
 
 const ATELIER_METRICS = [
   {
-    value: "50k+",
-    label: "Happy families",
-    detail: "Dressed across India in premium comfort and vibrant styles",
+    value: "5 Verticals",
+    label: "Integrated Ecosystem",
+    detail:
+      "Textile, Handicraft, E-Commerce, Global Export & Enterprise IT under one roof",
   },
   {
     value: "100%",
-    label: "Quality fabrics",
-    detail: "Breathable combed cottons, pure linen & kid-friendly textiles",
+    label: "Export & Craft QA",
+    detail:
+      "AZO-free natural dyes, GI-tagged handicrafts, and multi-stage quality inspection",
   },
   {
-    value: "4.9/5",
-    label: "Customer rating",
-    detail: "Loved for fit, durability, and contemporary family silhouettes",
+    value: "25+ Markets",
+    label: "Global Trade Reach",
+    detail:
+      "Compliant container & air-freight dispatch across India, EU, UK, US & Middle East",
   },
   {
-    value: "Pan-India",
-    label: "Express dispatch",
-    detail: "Doorstep delivery across 20,000+ pin codes with easy returns",
+    value: "24/7 Tech",
+    label: "Digital & ERP Spine",
+    detail:
+      "Real-time SKU inventory, B2B RFQ portals, and omnichannel e-commerce automation",
   },
 ] as const;
 
 const CRAFT_PILLARS = [
   {
     number: "01",
-    title: "Smart Kids & Toddlers",
-    image: pillarKidsImg,
-    alt: "Kids comfortable everyday and festive outfits",
-    copy: "Playful frocks, comfy baba suits, organic rompers, and graphic tees engineered for all-day smiles, soft touch, and easy movement.",
+    title: "Handloom Textiles & Zari Weaves",
+    image: pillarTextileImg,
+    alt: "Pure handloom silk and block-printed textiles from Jaipur",
+    copy: "Pure mulberry silks, Bagru & Sanganeri organic cottons, Chanderi weaves, and handworked zari ensembles sourced directly from master weaver clusters.",
   },
   {
     number: "02",
-    title: "Contemporary Indian Wear",
-    image: pillarEthnicImg,
-    alt: "Refined Indian ethnic suit and kurta set",
-    copy: "From flowing ethnic suit sets and festive kurtas to elegant co-ords, each ensemble balances ceremonial grace with lightweight, all-day ease.",
+    title: "Authentic Indian Handicrafts",
+    image: pillarHandicraftImg,
+    alt: "Artisanal Jaipur handicrafts, blue pottery, and brassware",
+    copy: "GI-tagged Jaipur blue pottery, seasoned Sheesham wood carvings, Moradabad brassware, and handwoven cotton dhurries crafted for global interiors and gifting.",
   },
   {
     number: "03",
-    title: "Elevated Western & Daily Wear",
-    image: pillarWesternImg,
-    alt: "Smart western shirts, polos and dresses",
-    copy: "Breathable linen shirts, premium pique polos, relaxed dresses, and versatile everyday essentials designed for modern, effortless lifestyles.",
+    title: "E-Commerce, Global Export & IT",
+    image: pillarTradeItImg,
+    alt: "D2C e-commerce packaging, bulk export lots, and digital IT platforms",
+    copy: "Ready-to-ship D2C bundles, sustainable kraft packaging, HS-coded export consignments, and custom Next.js + Laravel ERP platforms built for modern trade.",
   },
 ] as const;
 
 const PROCESS_STEPS = [
   {
     step: "01",
-    title: "Fabric Selection & Safety",
-    copy: "We curate skin-friendly combed cottons, breathable linens, and lightweight silks tested for maximum softness and durability.",
+    title: "Artisan Cluster Sourcing",
+    copy: "We partner directly with handloom weavers, block printers, and craft collectives across Rajasthan and India, verifying raw material purity and fair wages.",
   },
   {
     step: "02",
-    title: "Ergonomic Tailoring & Cut",
-    copy: "Master pattern-makers balance ease, flexible comfort for kids, and sharp flattering silhouettes for men and women.",
+    title: "D2C Packaging & Merchandising",
+    copy: "Products are barcoded, quality-graded, and packed in eco-friendly kraft mailers and cotton dust bags ready for immediate e-commerce fulfillment.",
   },
   {
     step: "03",
-    title: "Vibrant Dyes & Reinforced Stitch",
-    copy: "Skin-safe and colorfast dyes meet clean, double-needle reinforced stitching built to withstand active days and festive celebrations.",
+    title: "Export Documentation & Logistics",
+    copy: "Bulk wholesale lots undergo AQL inspection, HS-code classification, and moisture-safe export crating for seamless international air and sea freight.",
   },
   {
     step: "04",
-    title: "Quality Care & Express Dispatch",
-    copy: "Every piece undergoes multi-point inspection and arrives neatly packaged ready to wear for your next occasion.",
+    title: "IT Platforms & ERP Automation",
+    copy: "Our in-house engineering team powers storefronts, live multi-warehouse inventory sync, GST/export invoicing, and B2B buyer portals.",
   },
 ] as const;
 
 export function AboutHighlightsSection() {
   return (
     <section
-      aria-label="Atelier highlights"
+      aria-label="Company highlights"
       className="border-b border-border bg-popover"
     >
       <div className="container mx-auto grid grid-cols-2 divide-x divide-y divide-border px-0 sm:px-6 lg:grid-cols-4 lg:divide-y-0">
@@ -113,7 +125,7 @@ export function AboutEthosSection() {
           <div className="relative aspect-[4/5] overflow-hidden rounded-2xl border border-border bg-secondary">
             <Image
               src={heroPortrait}
-              alt="Contemporary family ethnic and western fashion"
+              alt="Kala Qila heritage textiles and craftsmanship"
               fill
               placeholder="blur"
               sizes="(max-width: 1024px) 100vw, 48vw"
@@ -124,8 +136,8 @@ export function AboutEthosSection() {
           <div className="absolute bottom-0 right-0 hidden w-44 overflow-hidden rounded-xl border-4 border-background bg-popover shadow-lg sm:block md:w-52">
             <div className="relative aspect-[4/3] overflow-hidden bg-secondary">
               <Image
-                src={kundanImg}
-                alt="Curated handcrafted accessory details"
+                src={craftDetailImg}
+                alt="Handloom textile and craft curation"
                 fill
                 placeholder="blur"
                 sizes="208px"
@@ -133,7 +145,7 @@ export function AboutEthosSection() {
               />
             </div>
             <p className="px-3 py-2 text-[9px] font-semibold uppercase tracking-[0.18em] text-accent">
-              Kala Qila · Fashion Studio
+              Kala Qila · Craft &amp; Tech
             </p>
           </div>
         </div>
@@ -143,38 +155,39 @@ export function AboutEthosSection() {
             <Sparkles size={13} /> Our purpose &amp; ethos
           </p>
           <h2 className="mt-4 font-serif text-4xl leading-[1.12] text-primary sm:text-5xl">
-            Thoughtful fashion. Made for every milestone.
+            From Traditional Looms to Global Commerce &amp; IT.
           </h2>
           <p className="mt-6 text-sm leading-8 text-muted-foreground sm:text-base sm:leading-8">
-            Kala Qila began with a clear purpose: high quality, beautiful
-            fashion for kids, men, and women shouldn&apos;t be complicated or
-            overpriced. Too often, festive and daily clothing forces a
-            compromise between comfort, durability, and contemporary style.
+            Kala Qila was founded to unite India&apos;s timeless textile and
+            handicraft heritage with modern e-commerce infrastructure, reliable
+            global export operations, and custom enterprise IT software.
           </p>
           <p className="mt-4 text-sm leading-8 text-muted-foreground">
-            Working side by side with experienced fabric mills, skilled
-            tailoring masters, and ethical manufacturing partners, we curate
-            smart kids wear, Indian ethnic suits, festive kurtas, and sharp
-            western dressing built to be treasured and worn with joy.
+            Whether you are sourcing AZO-free Bagru cotton yardage, GI-tagged
+            blue pottery, ready-to-ship D2C retail bundles, bulk export
+            consignments, or scalable omnichannel ERP portals, our teams deliver
+            precision at every stage.
           </p>
 
           <div className="mt-8 grid gap-4 border-t border-border pt-6 sm:grid-cols-2">
             <div>
               <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-primary">
-                <Gem size={14} className="text-accent" /> Honest fabrics
+                <Gem size={14} className="text-accent" /> Authentic Craft &amp;
+                QA
               </p>
               <p className="mt-1.5 text-xs leading-6 text-muted-foreground">
-                Every batch of fabric, button, and seam is inspected for
-                durability and comfort prior to finishing.
+                Every textile weave, brass inlay, and ceramic glaze undergoes
+                strict durability and export-grade quality inspection.
               </p>
             </div>
             <div>
               <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-primary">
-                <Clock size={14} className="text-accent" /> Conscious batches
+                <Clock size={14} className="text-accent" /> Global Export &amp;
+                IT
               </p>
               <p className="mt-1.5 text-xs leading-6 text-muted-foreground">
-                Carefully proportioned releases ensure exceptional fit, zero
-                needless waste, and uncompromised quality.
+                Integrated digital inventory, automated trade paperwork, and
+                dependable dispatch for domestic and international buyers.
               </p>
             </div>
           </div>
@@ -184,13 +197,13 @@ export function AboutEthosSection() {
               href="/collection"
               className="inline-flex items-center gap-2 rounded-lg bg-primary px-6 py-3.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-white transition hover:bg-primary/90"
             >
-              Explore collection <ArrowRight size={14} />
+              Explore catalog <ArrowRight size={14} />
             </Link>
             <Link
               href="/blog"
               className="inline-flex items-center gap-2 rounded-lg border border-input bg-white px-6 py-3.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-primary transition hover:border-primary"
             >
-              Read the journal
+              Read trade insights
             </Link>
           </div>
         </div>
@@ -205,14 +218,14 @@ export function AboutCraftPillarsSection() {
       <div className="container mx-auto px-4 sm:px-6">
         <div className="mx-auto max-w-2xl text-center">
           <p className="text-[10px] font-semibold uppercase tracking-[0.3em] text-accent">
-            The craft pillars
+            Our core pillars
           </p>
           <h2 className="mt-3 font-serif text-3xl text-primary sm:text-5xl">
-            What makes a Kala Qila piece
+            Five Domains, One Unified Vision
           </h2>
           <p className="mt-3 text-sm leading-7 text-muted-foreground">
-            Three disciplines guide every weave, stitch, and finish leaving our
-            studio.
+            Connecting artisan workshops, D2C storefronts, international trade
+            lanes, and enterprise technology.
           </p>
         </div>
 
@@ -257,17 +270,17 @@ export function AboutProcessSection() {
       <div className="flex flex-col justify-between gap-4 border-b border-border pb-6 md:flex-row md:items-end">
         <div>
           <p className="text-[10px] font-semibold uppercase tracking-[0.3em] text-accent">
-            Thoughtful design
+            End-to-end operations
           </p>
           <h2 className="mt-2 font-serif text-3xl text-primary sm:text-4xl">
-            How every piece is made
+            From Artisan Cluster to Global Delivery
           </h2>
         </div>
         <Link
           href="/contact"
           className="inline-flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-primary underline underline-offset-4 transition hover:text-accent"
         >
-          Custom enquiries <ArrowRight size={13} />
+          Bulk &amp; IT enquiries <ArrowRight size={13} />
         </Link>
       </div>
 
@@ -298,8 +311,17 @@ export function AboutProcessSection() {
 export function AboutQuoteAndSupportSection() {
   const { settings } = useSiteSettings();
   const brand = settings.brand_name || "Kala Qila";
-  const addressStr = [settings.address, settings.city, settings.state, settings.pincode, "India"].filter(Boolean).join(", ");
-  const phone = settings.whatsapp_number || settings.support_phone || "+91 (882) 470-0161";
+  const addressStr = [
+    settings.address,
+    settings.city,
+    settings.state,
+    settings.pincode,
+    "India",
+  ]
+    .filter(Boolean)
+    .join(", ");
+  const phone =
+    settings.whatsapp_number || settings.support_phone || "+91 98765 43210";
   const cleanPhone = phone.replace(/[^0-9+]/g, "");
   const email = settings.support_email || "hello@kalaqila.in";
 
@@ -312,11 +334,11 @@ export function AboutQuoteAndSupportSection() {
             className="mx-auto mb-6 h-px w-16 bg-yellow-400/70"
           />
           <blockquote className="font-serif text-3xl leading-snug sm:text-4xl md:text-5xl">
-            “Clothing is at its best when it brings comfort, confidence, and joy
-            to everyday moments and celebrations alike.”
+            “True enterprise honors both the artisan&apos;s hand and the
+            technology that carries their craft across borders.”
           </blockquote>
           <p className="mt-6 text-[10px] font-semibold uppercase tracking-[0.3em] text-emerald-100/80">
-            House of {brand} · Smart Living &amp; Dressing
+            House of {brand} · Textile, Handicraft, E-Commerce, Export &amp; IT
           </p>
         </div>
       </section>
@@ -325,28 +347,28 @@ export function AboutQuoteAndSupportSection() {
         <div className="grid gap-8 rounded-2xl border border-border bg-popover p-7 sm:p-10 lg:grid-cols-[1.2fr_1fr] lg:items-center">
           <div>
             <p className="text-[10px] font-semibold uppercase tracking-[0.28em] text-accent">
-              Connect with us
+              Partner with us
             </p>
             <h2 className="mt-2 font-serif text-3xl text-primary sm:text-4xl">
-              Meet our styling &amp; support team
+              Connect with our trade &amp; tech team
             </h2>
             <p className="mt-3 max-w-xl text-sm leading-7 text-muted-foreground">
-              Whether selecting celebratory kurtas, sizing kids outfits, or
-              requesting fabric guidance, our concierge team is delighted to
-              assist online or over phone.
+              Whether sourcing bulk handloom textiles, commissioning handicraft
+              exports, launching D2C packaging, or deploying custom e-commerce
+              IT portals, our specialists are ready to help.
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
               <Link
                 href="/contact"
-                className="inline-flex items-center gap-2 rounded-lg bg-accent px-5 py-3 text-[10px] font-semibold uppercase tracking-[0.18em] text-white transition hover:bg-accent/90"
+                className="inline-flex items-center gap-2 rounded-lg bg-primary px-5 py-3 text-[10px] font-semibold uppercase tracking-[0.18em] text-white transition hover:bg-primary/90"
               >
-                Contact support <ArrowRight size={13} />
+                Request consultation <ArrowRight size={13} />
               </Link>
               <Link
                 href="/collection"
                 className="inline-flex items-center rounded-lg border border-input bg-white px-5 py-3 text-[10px] font-semibold uppercase tracking-[0.18em] text-primary transition hover:border-primary"
               >
-                Shop collection
+                Browse catalog
               </Link>
             </div>
           </div>
@@ -356,7 +378,7 @@ export function AboutQuoteAndSupportSection() {
               <MapPin size={15} className="mt-0.5 shrink-0 text-accent" />
               <span>
                 <strong className="block text-primary">
-                  Headquarters &amp; Hub
+                  Headquarters &amp; Export Hub
                 </strong>
                 {addressStr}
               </span>
@@ -364,7 +386,7 @@ export function AboutQuoteAndSupportSection() {
             <p className="flex items-start gap-2.5">
               <Clock size={15} className="mt-0.5 shrink-0 text-accent" />
               <span>
-                <strong className="block text-primary">Support Hours</strong>
+                <strong className="block text-primary">Business Hours</strong>
                 Monday – Saturday · 9:30 AM – 7:30 PM IST
               </span>
             </p>
@@ -372,9 +394,12 @@ export function AboutQuoteAndSupportSection() {
               <Phone size={15} className="mt-0.5 shrink-0 text-accent" />
               <span>
                 <strong className="block text-primary">
-                  Concierge &amp; WhatsApp
+                  Trade Desk &amp; WhatsApp
                 </strong>
-                <a href={`tel:${cleanPhone}`} className="hover:text-primary transition">
+                <a
+                  href={`tel:${cleanPhone}`}
+                  className="hover:text-primary transition"
+                >
                   {phone}
                 </a>
               </span>
@@ -383,7 +408,10 @@ export function AboutQuoteAndSupportSection() {
               <Mail size={15} className="mt-0.5 shrink-0 text-accent" />
               <span>
                 <strong className="block text-primary">Email</strong>
-                <a href={`mailto:${email}`} className="hover:text-primary transition">
+                <a
+                  href={`mailto:${email}`}
+                  className="hover:text-primary transition"
+                >
                   {email}
                 </a>
               </span>

@@ -29,6 +29,8 @@ export function BlogCoverImage({
         src={safeSrc}
         alt={alt}
         loading={preload ? "eager" : "lazy"}
+        decoding={preload ? "sync" : "async"}
+        fetchPriority={preload ? "high" : undefined}
         className={`absolute inset-0 size-full ${className}`}
       />
     );
@@ -40,6 +42,7 @@ export function BlogCoverImage({
       alt={alt}
       fill
       preload={preload}
+      fetchPriority={preload ? "high" : undefined}
       sizes={sizes}
       className={className}
     />

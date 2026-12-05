@@ -1,5 +1,6 @@
 import { getAuthHeaders } from "@/src/lib/api/auth-token";
-import { parseApiEnvelope } from "@/src/lib/api/http-client";
+import { apiFetch, parseApiEnvelope } from "@/src/lib/api/http-client";
+import type { BulkTierConfig } from "@/src/lib/store/bulk-order";
 
 export type WebsiteSettings = {
   id?: number;
@@ -15,6 +16,7 @@ export type WebsiteSettings = {
   announcement_text: string;
   free_shipping_threshold: number;
   default_shipping_fee: number;
+  bulk_discount_tiers?: BulkTierConfig[];
   currency_symbol: string;
   instagram_url: string;
   facebook_url: string;
@@ -26,23 +28,30 @@ export type WebsiteSettings = {
 
 export const DEFAULT_WEBSITE_SETTINGS: WebsiteSettings = {
   brand_name: "Kala Qila",
-  tagline: "Smart Kids & Occasion Wear",
+  tagline: "Textile, Handicraft, E-Commerce, Export & IT",
   support_email: "hello@kalaqila.in",
   support_phone: "+91 98765 43210",
   whatsapp_number: "+91 98765 43210",
-  address: "Plot No. 12, Fashion Street, Mansarovar",
+  address: "Plot No. 12, Industrial & Craft Hub, Mansarovar",
   city: "Jaipur",
   state: "Rajasthan",
   pincode: "302001",
-  announcement_text: "Complimentary shipping across India on orders above ₹1,999",
+  announcement_text: "Global Export, Handloom Textiles, Handicrafts & Enterprise IT Solutions — Free India Shipping above ₹1,999",
   free_shipping_threshold: 1999,
   default_shipping_fee: 99,
+  bulk_discount_tiers: [
+    { minUnits: 50, percent: 5 },
+    { minUnits: 100, percent: 10 },
+    { minUnits: 200, percent: 15 },
+    { minUnits: 500, percent: 20 },
+    { minUnits: 1000, percent: 25 },
+  ],
   currency_symbol: "₹",
   instagram_url: "https://instagram.com/kalaqila",
   facebook_url: "https://facebook.com/kalaqila",
   youtube_url: "",
-  meta_title: "Kala Qila — Contemporary Indian Kidswear",
-  meta_description: "Handcrafted occasion kidswear made with organic and skin-friendly fabrics.",
+  meta_title: "Kala Qila — Textile, Handicraft, E-Commerce, Export & IT",
+  meta_description: "Handloom textiles, authentic Indian handicrafts, D2C e-commerce, global export consignments, and enterprise IT solutions.",
 };
 
 const parseEnvelope = <T>(response: Response) =>
@@ -53,7 +62,7 @@ export const settingsApiService = {
    * Admin: Get current website settings (with Bearer token)
    */
   async getAdminSettings(): Promise<WebsiteSettings> {
-    const response = await fetch("/api/admin/settings", {
+    const response = await apiFetch("/api/admin/settings", {
       headers: getAuthHeaders(false),
       cache: "no-store",
     });
@@ -64,7 +73,7 @@ export const settingsApiService = {
    * Admin: Update website settings (with Bearer token)
    */
   async updateAdminSettings(patch: Partial<WebsiteSettings>): Promise<WebsiteSettings> {
-    const response = await fetch("/api/admin/settings", {
+    const response = await apiFetch("/api/admin/settings", {
       method: "PUT",
       headers: getAuthHeaders(true),
       body: JSON.stringify(patch),
@@ -73,10 +82,22 @@ export const settingsApiService = {
   },
 
   /**
+   * Admin: Update bulk quantity discount tiers from Discounts or Settings tab
+   */
+  async updateBulkTiers(tiers: BulkTierConfig[]): Promise<WebsiteSettings> {
+    const response = await apiFetch("/api/admin/settings/bulk-tiers", {
+      method: "PUT",
+      headers: getAuthHeaders(true),
+      body: JSON.stringify({ tiers }),
+    });
+    return parseEnvelope<WebsiteSettings>(response);
+  },
+
+  /**
    * Public: Get storefront website settings
    */
   async getPublicSettings(): Promise<WebsiteSettings> {
-    const response = await fetch("/api/settings", {
+    const response = await apiFetch("/api/settings", {
       cache: "no-store",
     });
     return parseEnvelope<WebsiteSettings>(response);

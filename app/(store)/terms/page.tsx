@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
 import { PageIntro, SiteFooter, SiteHeader } from "@/components/site-shell";
 import { TermsContent } from "@/components/terms-content";
+import { createPageMetadata } from "@/src/lib/seo/site-metadata";
 
-export const metadata: Metadata = {
-  title: "Terms and Conditions | Kala Qila LLP",
+export const metadata: Metadata = createPageMetadata({
+  title: "Terms & Conditions",
   description:
-    "Review the Terms of Use, order policies, and legal framework governing purchases at Kala Qila LLP.",
-};
+    "Review the Terms of Use, order policies, export governance, and legal framework governing purchases at Kala Qila.",
+  path: "/terms",
+});
 
 export default function TermsPage() {
   return (

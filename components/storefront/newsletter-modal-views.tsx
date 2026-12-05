@@ -18,11 +18,11 @@ export function NewsletterVisualColumn() {
   return (
     <div className="relative hidden min-h-[420px] md:flex flex-col justify-between overflow-hidden bg-primary p-6 text-white">
       <Image
-        src="/home/spotlight-kids.jpg"
+        src="/about/pillar-textile.jpg"
         alt="Kala Qila Collection"
         fill
         sizes="(max-width: 768px) 100vw, 360px"
-        className="object-cover object-top opacity-65"
+        className="object-cover object-center opacity-65"
         priority
       />
       <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/40 to-black/20" />
@@ -30,17 +30,17 @@ export function NewsletterVisualColumn() {
       <div className="relative z-10">
         <span className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-black/40 px-3 py-1 text-[9px] font-semibold uppercase tracking-[0.22em] text-emerald-100 backdrop-blur-md">
           <Sparkles size={11} className="text-yellow-300" />
-          Jaipur Atelier
+          Jaipur Craft &amp; Trade Hub
         </span>
       </div>
 
       <div className="relative z-10 space-y-2">
         <p className="font-serif text-2xl font-bold leading-tight text-white drop-shadow-sm">
-          Everyday Comfort &amp; Festive Elegance
+          Heritage Craft &amp; Global Trade
         </p>
         <p className="text-[11px] leading-relaxed text-emerald-50/80">
-          Skin-friendly pure cottons, breathable linens and festive silhouettes
-          for kids, men &amp; women.
+          Handloom textiles, authentic Indian handicrafts, D2C e-commerce,
+          global exports &amp; enterprise IT solutions.
         </p>
       </div>
     </div>
@@ -79,8 +79,8 @@ export function NewsletterOfferForm({
           Get 10% Off Your First Order
         </h2>
         <p className="mt-2 text-xs leading-5 text-muted-foreground">
-          Join over 12,000+ happy families. Subscribe now to unlock your instant
-          welcome coupon code and secret sale drops.
+          Join 12,000+ buyers, boutiques, and trade partners. Subscribe now to
+          unlock your welcome privilege and new catalog drops.
         </p>
       </div>
 

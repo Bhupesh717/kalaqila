@@ -10,7 +10,7 @@ import heroBanner from "@/public/Majisavesh_Banner.png";
 import { useSiteSettings } from "@/components/providers/site-settings-provider";
 
 const DEFAULT_BANNER_ALT =
-  "Kala Qila — Smart Kids, Men & Women Wear. Modern Indian & Western Collections";
+  "Kala Qila — Textile, Handicraft, E-Commerce, Export & IT";
 
 function BannerImage({
   banner,
@@ -47,7 +47,7 @@ function BannerImage({
 export function HeroBanner({ banners }: { banners: StoreBanner[] }) {
   const { settings } = useSiteSettings();
   const brand = settings.brand_name || "Kala Qila";
-  const tagline = settings.tagline || "Smart Kids, Men & Women Fashion";
+  const tagline = settings.tagline || "Textile, Handicraft, E-Commerce, Export & IT";
   const [activeIndex, setActiveIndex] = useState(0);
   const [paused, setPaused] = useState(false);
 
@@ -73,11 +73,11 @@ export function HeroBanner({ banners }: { banners: StoreBanner[] }) {
         className="w-full bg-background"
       >
         <h1 className="sr-only">
-          {brand} — {tagline} | Daily &amp; Festive Collections
+          {brand} — {tagline} | Heritage Craft &amp; Global Trade
         </h1>
         <Link
           href="/collection"
-          className="relative mx-auto block aspect-video w-full max-w-[1672px] overflow-hidden bg-secondary"
+          className="relative mx-auto block aspect-video max-h-[calc(100vh-36px)] w-full overflow-hidden bg-secondary"
         >
           <BannerImage banner={current} preload />
         </Link>
@@ -97,7 +97,7 @@ export function HeroBanner({ banners }: { banners: StoreBanner[] }) {
         {brand} — {tagline} | Daily &amp; Festive Collections
       </h1>
 
-      <div className="relative mx-auto aspect-video w-full max-w-[1672px] overflow-hidden bg-secondary">
+      <div className="relative mx-auto aspect-video max-h-[calc(100vh-36px)] w-full overflow-hidden bg-secondary">
         <Link href="/collection" className="relative block size-full">
           <BannerImage banner={current} preload={safeIndex === 0} />
         </Link>

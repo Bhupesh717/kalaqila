@@ -15,29 +15,28 @@ export function StoreLoginBrandPanel() {
     <section className="relative hidden flex-col justify-between overflow-hidden bg-primary p-10 text-primary-foreground lg:flex">
       <Link
         href="/"
-        className="inline-flex items-center gap-2.5 text-primary-foreground"
+        className="inline-flex items-center"
+        aria-label={`${brand} home`}
       >
         <Image
-          src="/logo.png"
-          alt="Logo"
-          width={619}
-          height={624}
-          className="size-10 object-contain"
+          src="/logo.svg"
+          alt={brand}
+          width={2014}
+          height={416}
+          priority
+          className="h-10 w-auto object-contain brightness-0 invert"
         />
-        <span className="font-serif text-xl font-bold tracking-tight">
-          {brand}
-        </span>
       </Link>
       <div className="max-w-md">
         <p className="text-[10px] font-semibold uppercase tracking-[0.3em] text-emerald-100/80">
           Member access
         </p>
         <h1 className="mt-4 font-serif text-4xl leading-tight">
-          Everyday styles and festive silhouettes crafted for the whole family.
+          Heritage craft, global export, and modern digital commerce.
         </h1>
         <p className="mt-4 text-sm leading-6 text-primary-foreground/80">
-          Sign in to revisit your favourites, track your orders and discover our
-          newest collections for kids, boys, girls, men &amp; women.
+          Sign in to revisit your saved items, track orders &amp; shipments, and
+          explore Textile, Handicraft, E-Commerce, Export &amp; IT solutions.
         </p>
       </div>
       <p className="text-[10px] uppercase tracking-[0.2em] text-emerald-100/80">

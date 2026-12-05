@@ -8,30 +8,21 @@ import { useSiteSettings } from "@/components/providers/site-settings-provider";
 
 export function SiteHeaderBrand() {
   const { settings } = useSiteSettings();
+  const brandName = settings.brand_name || "Kala Qila";
   return (
     <Link
       href="/"
-      className="inline-flex shrink-0 items-center gap-1.5 sm:gap-2.5"
-      aria-label={`${settings.brand_name || "Kala Qila"} home`}
+      className="inline-flex shrink-0 items-center"
+      aria-label={`${brandName} home`}
     >
       <Image
-        src="/logo.png"
-        alt="Logo"
-        width={619}
-        height={624}
+        src="/logo.svg"
+        alt={brandName}
+        width={2014}
+        height={416}
         priority
-        className="size-7 sm:size-9 md:size-10 object-contain shrink-0"
+        className="h-8 w-auto sm:h-10 md:h-11 lg:h-12 object-contain shrink-0"
       />
-      <div className="flex flex-col items-start">
-        <div className="flex items-center gap-1">
-          <span className="font-serif text-lg sm:text-xl md:text-2xl font-bold tracking-tight text-primary leading-none">
-            {settings.brand_name || "Kala Qila"}
-          </span>
-        </div>
-        <span className="text-[7.5px] sm:text-[9px] font-medium uppercase tracking-[0.12em] sm:tracking-[0.18em] text-muted-foreground leading-none mt-0.5">
-          {settings.tagline || "Kids · Men · Women Wear"}
-        </span>
-      </div>
     </Link>
   );
 }
@@ -43,7 +34,7 @@ const STATIC_NAV_LINKS = [
     label: "Blog",
     match: (p: string) => p === "/blog" || p.startsWith("/blog/"),
   },
-  { href: "/contact", label: "Contact", match: (p: string) => p === "/contact" },
+
 ];
 
 export function SiteHeaderDesktopNav({
@@ -68,16 +59,14 @@ export function SiteHeaderDesktopNav({
       <div onMouseEnter={onCollectionEnter} onMouseLeave={onCollectionLeave}>
         <Link
           href="/collection"
-          className={`inline-flex items-center gap-1.5 py-2 text-foreground/90 transition hover:text-accent ${
-            collectionActive ? "font-semibold text-accent" : ""
-          }`}
+          className={`inline-flex items-center gap-1.5 py-2 text-foreground/90 transition hover:text-accent ${collectionActive ? "font-semibold text-accent" : ""
+            }`}
         >
           <span>Collection</span>
           <ChevronDown
             size={13}
-            className={`transition-transform duration-200 ${
-              collectionMenuOpen ? "rotate-180 text-accent" : "text-muted-foreground"
-            }`}
+            className={`transition-transform duration-200 ${collectionMenuOpen ? "rotate-180 text-accent" : "text-muted-foreground"
+              }`}
           />
         </Link>
       </div>
@@ -177,7 +166,7 @@ export function SiteHeaderSearchBar({
           type="search"
           value={searchQuery}
           onChange={(event) => onQueryChange(event.target.value)}
-          placeholder="Search kids t-shirts, dresses, shirts, kurtis, tops..."
+          placeholder="Search textiles, handicrafts, e-commerce kits, export lots, IT portals..."
           aria-label="Search collection"
           className="w-full bg-transparent py-1 text-sm text-foreground outline-none placeholder:text-muted-foreground/70"
         />

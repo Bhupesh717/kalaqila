@@ -82,13 +82,13 @@ export function BlogDetail({
         <div className="mt-12 flex flex-col justify-between gap-5 rounded-2xl border border-border bg-secondary/60 p-6 sm:flex-row sm:items-center sm:p-8">
           <div>
             <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-accent">
-              Curated for your family
+              Explore Kala Qila
             </p>
             <h2 className="mt-2 font-serif text-2xl text-primary">
-              Explore Kala Qila collections
+              Explore Kala Qila catalog
             </h2>
             <p className="mt-1 text-xs leading-6 text-muted-foreground">
-              Discover smart kids wear, festive Indian kurtas &amp; suits, and crisp western shirts inspired by this story.
+              Discover handloom textiles, authentic Indian handicrafts, export-ready consignments, and IT platforms inspired by this story.
             </p>
           </div>
           <Link

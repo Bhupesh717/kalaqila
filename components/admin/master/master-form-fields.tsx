@@ -67,16 +67,16 @@ export function MasterCategoryAssociationField({
   if (type === "size") {
     return (
       <label className="block text-xs font-medium text-foreground/90">
-        <span>Size Group / Category</span>
+        <span>Size / Variant Group</span>
         <select
-          value={categorySlug || "kids"}
+          value={categorySlug || "textile"}
           onChange={(event) => onChange(event.target.value)}
           className="mt-1.5 w-full border border-input bg-white px-3 py-2.5 text-xs text-foreground outline-none focus:border-accent"
         >
-          <option value="kids">Kids Wear (e.g. 0-6M, 2-3Y, 4-5Y...)</option>
-          <option value="apparel">Men &amp; Women Apparel (e.g. XS, S, M, L, XL, XXL...)</option>
-          <option value="bottoms">Bottoms &amp; Waists (e.g. 28, 30, 32, 34, 36...)</option>
-          <option value="accessories">Accessories / Free Size</option>
+          <option value="textile">Textile &amp; Apparel (e.g. S, M, L, XL, 2m Cut, 5m Cut...)</option>
+          <option value="handicraft">Handicraft &amp; Decor (e.g. Small (8 in), Medium (12 in), Standard...)</option>
+          <option value="export">E-Commerce &amp; Export Packs (e.g. Pack of 10, Pack of 25, Pack of 50...)</option>
+          <option value="it">IT Plans &amp; Tiers (e.g. Starter, Growth, Enterprise)</option>
         </select>
       </label>
     );
@@ -91,7 +91,7 @@ export function MasterCategoryAssociationField({
           onChange={(event) => onChange(event.target.value)}
           className="mt-1.5 w-full border border-input bg-white px-3 py-2.5 text-xs text-foreground outline-none focus:border-accent"
         >
-          <option value="">Select Parent Category (e.g. Kids Wear, Men, Women)</option>
+          <option value="">Select Parent Category (e.g. Textile, Handicraft, Export, IT)</option>
           {parentCategories.map((cat) => (
             <option key={cat.slug} value={cat.slug}>
               {cat.name} ({cat.slug})

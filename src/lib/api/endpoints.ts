@@ -1,4 +1,5 @@
 export const endpoints = {
+  home: "/home",
   products: {
     list: "/products",
     bySlug: (slug: string) => `/products/${encodeURIComponent(slug)}`,

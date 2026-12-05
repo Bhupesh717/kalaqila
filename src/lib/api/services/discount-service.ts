@@ -1,5 +1,5 @@
 import { getAuthHeaders } from "@/src/lib/api/auth-token";
-import { parseApiEnvelope } from "@/src/lib/api/http-client";
+import { apiFetch, parseApiEnvelope } from "@/src/lib/api/http-client";
 
 export type DiscountType = "percentage" | "fixed";
 export type DiscountStatus = "active" | "expired" | "disabled";
@@ -33,7 +33,7 @@ export type UpdateDiscountPayload = Partial<CreateDiscountPayload>;
 
 export const discountApiService = {
   async list(): Promise<DiscountItem[]> {
-    const res = await fetch("/api/admin/discounts", {
+    const res = await apiFetch("/api/admin/discounts", {
       headers: getAuthHeaders(false),
       cache: "no-store",
     });
@@ -46,7 +46,7 @@ export const discountApiService = {
   },
 
   async create(data: CreateDiscountPayload): Promise<DiscountItem> {
-    const res = await fetch("/api/admin/discounts", {
+    const res = await apiFetch("/api/admin/discounts", {
       method: "POST",
       headers: getAuthHeaders(true),
       body: JSON.stringify(data),
@@ -55,7 +55,7 @@ export const discountApiService = {
   },
 
   async update(id: string, data: UpdateDiscountPayload): Promise<DiscountItem> {
-    const res = await fetch(`/api/admin/discounts/${encodeURIComponent(id)}`, {
+    const res = await apiFetch(`/api/admin/discounts/${encodeURIComponent(id)}`, {
       method: "PATCH",
       headers: getAuthHeaders(true),
       body: JSON.stringify(data),
@@ -64,7 +64,7 @@ export const discountApiService = {
   },
 
   async delete(id: string): Promise<void> {
-    const res = await fetch(`/api/admin/discounts/${encodeURIComponent(id)}`, {
+    const res = await apiFetch(`/api/admin/discounts/${encodeURIComponent(id)}`, {
       method: "DELETE",
       headers: getAuthHeaders(false),
     });

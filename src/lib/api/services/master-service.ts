@@ -1,5 +1,5 @@
 import { getAuthHeaders } from "@/src/lib/api/auth-token";
-import { parseApiEnvelope } from "@/src/lib/api/http-client";
+import { apiFetch, parseApiEnvelope } from "@/src/lib/api/http-client";
 import type {
   MasterItem,
   MasterItemInput,
@@ -21,7 +21,7 @@ export const masterApiService = {
   ): Promise<MasterItem[]> {
     const query = status === "all" ? "" : `?status=${encodeURIComponent(status)}`;
     const endpoint = isAdmin ? `/api/admin/masters/${type}${query}` : `/api/masters/${type}${query}`;
-    const response = await fetch(endpoint, {
+    const response = await apiFetch(endpoint, {
       headers: isAdmin ? getAuthHeaders(false) : { Accept: "application/json" },
       cache: "no-store",
     });
@@ -29,7 +29,7 @@ export const masterApiService = {
   },
 
   async create(type: MasterType, input: MasterItemInput): Promise<MasterItem> {
-    const response = await fetch(`/api/admin/masters/${type}`, {
+    const response = await apiFetch(`/api/admin/masters/${type}`, {
       method: "POST",
       headers: getAuthHeaders(true),
       body: JSON.stringify(input),
@@ -42,7 +42,7 @@ export const masterApiService = {
     id: string,
     patch: Partial<MasterItemInput>,
   ): Promise<MasterItem> {
-    const response = await fetch(
+    const response = await apiFetch(
       `/api/admin/masters/${type}/${encodeURIComponent(id)}`,
       {
         method: "PATCH",
@@ -54,7 +54,7 @@ export const masterApiService = {
   },
 
   async remove(type: MasterType, id: string): Promise<MasterItem> {
-    const response = await fetch(
+    const response = await apiFetch(
       `/api/admin/masters/${type}/${encodeURIComponent(id)}`,
       {
         method: "DELETE",
@@ -74,7 +74,7 @@ export const masterApiService = {
     const headers = getAuthHeaders(false) as Record<string, string>;
     delete headers["Content-Type"];
 
-    const response = await fetch(`/api/admin/masters/${encodeURIComponent(type)}/upload`, {
+    const response = await apiFetch(`/api/admin/masters/${encodeURIComponent(type)}/upload`, {
       method: "POST",
       headers,
       body: formData,

@@ -1,0 +1,5 @@
+Contact: mailto:hello@kalaqila.com
+Canonical: https://kalaqila.com/.well-known/security.txt
+Policy: https://kalaqila.com/privacy
+Preferred-Languages: en, hi
+Expires: 2027-12-31T23:59:59.000Z

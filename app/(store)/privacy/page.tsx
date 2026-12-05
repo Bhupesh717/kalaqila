@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
 import { PageIntro, SiteFooter, SiteHeader } from "@/components/site-shell";
 import { PrivacyContent } from "@/components/privacy-content";
+import { createPageMetadata } from "@/src/lib/seo/site-metadata";
 
-export const metadata: Metadata = {
-  title: "Privacy Policy | Kala Qila LLP",
+export const metadata: Metadata = createPageMetadata({
+  title: "Privacy Policy",
   description:
-    "Learn how Kala Qila LLP collects, uses, and safeguards your personal information, orders, and data security.",
-};
+    "Learn how Kala Qila collects, uses, and safeguards your personal information, orders, cookies, and data security.",
+  path: "/privacy",
+});
 
 export default function PrivacyPage() {
   return (

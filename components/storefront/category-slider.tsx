@@ -164,7 +164,7 @@ export function CategorySlider({
                 sizes="(max-width: 639px) 46vw, (max-width: 1023px) 33vw, 25vw"
                 className="object-cover object-center transition duration-500 group-hover:scale-105"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-primary/80 via-primary/15 to-transparent" />
+              <div className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-primary/85 via-primary/35 to-transparent sm:h-24" />
               <div className="absolute inset-x-3 bottom-3 flex items-end justify-between gap-2 sm:inset-x-4 sm:bottom-4">
                 <span className="font-serif text-base leading-tight text-white sm:text-xl">
                   {category.name}

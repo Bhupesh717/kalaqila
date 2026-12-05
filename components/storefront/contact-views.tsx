@@ -138,11 +138,12 @@ function ContactTextField({
 }
 
 const CONTACT_TOPICS = [
-  "Styling & fit",
-  "Kids wear & sizing",
-  "Festive suit & kurta order",
+  "Textile & fabric sourcing",
+  "Handicraft & gifting orders",
+  "D2C E-Commerce inquiry",
+  "Global export & bulk lots",
+  "IT & ERP solutions",
   "Shipping & returns",
-  "Bulk / gifting inquiry",
   "Other question",
 ];
 

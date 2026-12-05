@@ -5,9 +5,10 @@ import type { MasterItem } from "@/src/lib/store/masters";
 
 const SIZE_FILTER_TABS = [
   { id: "all", label: "All" },
-  { id: "kids", label: "Kids" },
-  { id: "apparel", label: "Apparel" },
-  { id: "bottoms", label: "Bottoms" },
+  { id: "textile", label: "Textile" },
+  { id: "handicraft", label: "Handicraft" },
+  { id: "export", label: "Export" },
+  { id: "it", label: "IT" },
 ] as const;
 
 function QuickColorPickerCard({
@@ -220,10 +221,10 @@ function QuickSizePickerCard({
             onChange={(e) => onSetNewSizeGroup(e.target.value)}
             className="border border-input bg-white px-2 py-1 text-xs outline-none"
           >
-            <option value="kids">Kids Wear</option>
-            <option value="apparel">Men/Women Apparel</option>
-            <option value="bottoms">Bottoms &amp; Waists</option>
-            <option value="accessories">Accessories</option>
+            <option value="textile">Textile &amp; Apparel</option>
+            <option value="handicraft">Handicraft &amp; Decor</option>
+            <option value="export">Export &amp; E-Commerce</option>
+            <option value="it">IT Plans</option>
           </select>
           <button
             type="button"

@@ -13,6 +13,7 @@ export function SyncedProductGrid({
   limit,
   featured,
   enableLoadMore = false,
+  skipInitialFetch = false,
 }: {
   fallbackProducts?: StoreProduct[];
   initialTotal?: number;
@@ -20,6 +21,7 @@ export function SyncedProductGrid({
   limit?: number;
   featured?: boolean;
   enableLoadMore?: boolean;
+  skipInitialFetch?: boolean;
 }) {
   const pageLimit = limit ?? 24;
   const [items, setItems] = useState<StoreProduct[]>(() =>
@@ -33,6 +35,11 @@ export function SyncedProductGrid({
   const [loadingMore, setLoadingMore] = useState(false);
 
   useEffect(() => {
+    if (skipInitialFetch && fallbackProducts.length > 0 && !enableLoadMore) {
+      setLoading(false);
+      return;
+    }
+
     const controller = new AbortController();
 
     if (enableLoadMore) {
@@ -70,7 +77,7 @@ export function SyncedProductGrid({
     }
 
     return () => controller.abort();
-  }, [categorySlug, limit, pageLimit, featured, enableLoadMore]);
+  }, [categorySlug, limit, pageLimit, featured, enableLoadMore, skipInitialFetch, fallbackProducts.length]);
 
   const handleLoadMore = useCallback(async () => {
     if (!enableLoadMore || loadingMore || items.length >= totalCount) return;

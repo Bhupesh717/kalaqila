@@ -2,42 +2,22 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { SiteFooter, SiteHeader } from "@/components/site-shell";
 import { BlogDetail } from "@/components/storefront/blog-detail";
-import type { BlogPost } from "@/src/lib/store/blog";
-import { getServerApiUrl } from "@/src/lib/api/config";
+import { JsonLd } from "@/src/lib/seo/json-ld";
+import {
+  buildArticleSchema,
+  buildBreadcrumbSchema,
+} from "@/src/lib/seo/schema-builders";
+import { createPageMetadata } from "@/src/lib/seo/site-metadata";
+import {
+  fetchBlogBySlug,
+  fetchBlogPosts,
+} from "@/src/lib/seo/storefront-server";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 300;
 
-async function fetchPostBySlug(slug: string): Promise<BlogPost | null> {
-  try {
-    const res = await fetch(
-      getServerApiUrl(`/api/blogs/${encodeURIComponent(slug)}`),
-      {
-        cache: "no-store",
-      },
-    );
-    if (!res.ok) return null;
-    const payload = await res.json().catch(() => null);
-    if (payload?.success && payload.data) {
-      return payload.data;
-    }
-  } catch { }
-  return null;
-}
-
-async function fetchRelatedPosts(excludeId: string): Promise<BlogPost[]> {
-  try {
-    const res = await fetch(getServerApiUrl("/api/blogs?status=active"), {
-      cache: "no-store",
-    });
-    if (!res.ok) return [];
-    const payload = await res.json().catch(() => null);
-    if (payload?.success && Array.isArray(payload.data)) {
-      return payload.data
-        .filter((item: BlogPost) => item.id !== excludeId)
-        .slice(0, 3);
-    }
-  } catch { }
-  return [];
+export async function generateStaticParams(): Promise<Array<{ slug: string }>> {
+  const posts = await fetchBlogPosts(300);
+  return posts.filter((p) => Boolean(p.slug)).map((p) => ({ slug: p.slug }));
 }
 
 export async function generateMetadata({
@@ -46,14 +26,25 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const post = await fetchPostBySlug(slug);
+  const post = await fetchBlogBySlug(slug, 300);
   if (!post) {
-    return { title: "Story not found" };
+    return createPageMetadata({
+      title: "Story not found",
+      path: `/blog/${slug}`,
+      noIndex: true,
+    });
   }
-  return {
-    title: `${post.title} · Kala Qila`,
+
+  return createPageMetadata({
+    title: post.title,
     description: post.excerpt,
-  };
+    path: `/blog/${post.slug}`,
+    image: post.coverImage,
+    type: "article",
+    publishedTime: post.publishedAt,
+    authors: post.author ? [post.author] : ["Kala Qila Editorial"],
+    keywords: [post.title, post.category, "Kala Qila Journal"],
+  });
 }
 
 export default async function BlogPostPage({
@@ -62,16 +53,29 @@ export default async function BlogPostPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const post = await fetchPostBySlug(slug);
+  const [post, allPosts] = await Promise.all([
+    fetchBlogBySlug(slug, 300),
+    fetchBlogPosts(300),
+  ]);
 
   if (!post) {
     notFound();
   }
 
-  const related = await fetchRelatedPosts(post.id);
+  const related = allPosts.filter((item) => item.id !== post.id).slice(0, 3);
 
   return (
     <main className="min-h-screen bg-background text-foreground">
+      <JsonLd
+        data={[
+          buildArticleSchema(post),
+          buildBreadcrumbSchema([
+            { name: "Home", path: "/" },
+            { name: "Blog & Journal", path: "/blog" },
+            { name: post.title, path: `/blog/${post.slug}` },
+          ]),
+        ]}
+      />
       <SiteHeader />
       <BlogDetail post={post} relatedPosts={related} />
       <SiteFooter />

@@ -1,50 +1,20 @@
-/**
- * Admin Authentication & Token Helper for Kala Qila
- * Handles Laravel Sanctum Bearer token storage and request headers.
- */
+import { apiFetch } from "@/src/lib/api/http-client";
 
-const ADMIN_TOKEN_KEY = "kalaqila_admin_token";
-const LEGACY_ADMIN_TOKEN_KEY = "majisavesh_admin_token";
 const ADMIN_USER_KEY = "kalaqila_admin_user";
-const LEGACY_ADMIN_USER_KEY = "majisavesh_admin_user";
 
-export type AdminUser = {
-  id: string | number;
+export interface AdminUser {
+  id: number | string;
   name: string;
   email: string;
   role: string;
-  phone?: string;
-};
-
-export function getAdminToken(): string | null {
-  if (typeof window === "undefined") return null;
-  return (
-    window.localStorage.getItem(ADMIN_TOKEN_KEY) ||
-    window.localStorage.getItem(LEGACY_ADMIN_TOKEN_KEY)
-  );
-}
-
-export function setAdminToken(token: string): void {
-  if (typeof window === "undefined") return;
-  window.localStorage.setItem(ADMIN_TOKEN_KEY, token);
-  window.localStorage.setItem(LEGACY_ADMIN_TOKEN_KEY, token);
-}
-
-export function removeAdminToken(): void {
-  if (typeof window === "undefined") return;
-  window.localStorage.removeItem(ADMIN_TOKEN_KEY);
-  window.localStorage.removeItem(LEGACY_ADMIN_TOKEN_KEY);
-  window.localStorage.removeItem(ADMIN_USER_KEY);
-  window.localStorage.removeItem(LEGACY_ADMIN_USER_KEY);
 }
 
 export function getAdminUser(): AdminUser | null {
   if (typeof window === "undefined") return null;
+  const raw = window.localStorage.getItem(ADMIN_USER_KEY);
+  if (!raw) return null;
   try {
-    const raw =
-      window.localStorage.getItem(ADMIN_USER_KEY) ||
-      window.localStorage.getItem(LEGACY_ADMIN_USER_KEY);
-    return raw ? JSON.parse(raw) : null;
+    return JSON.parse(raw) as AdminUser;
   } catch {
     return null;
   }
@@ -52,26 +22,61 @@ export function getAdminUser(): AdminUser | null {
 
 export function setAdminUser(user: AdminUser): void {
   if (typeof window === "undefined") return;
-  const json = JSON.stringify(user);
-  window.localStorage.setItem(ADMIN_USER_KEY, json);
-  window.localStorage.setItem(LEGACY_ADMIN_USER_KEY, json);
+  window.localStorage.setItem(ADMIN_USER_KEY, JSON.stringify(user));
 }
 
-export function isAdminAuthenticated(): boolean {
-  return Boolean(getAdminToken());
+export function clearAdminUser(): void {
+  if (typeof window === "undefined") return;
+  window.localStorage.removeItem(ADMIN_USER_KEY);
 }
 
 export function getAuthHeaders(includeContentType = true): HeadersInit {
-  const token = getAdminToken();
   const headers: Record<string, string> = {
     Accept: "application/json",
   };
   if (includeContentType) {
     headers["Content-Type"] = "application/json";
   }
-  if (token) {
-    headers["Authorization"] = `Bearer ${token}`;
-  }
   return headers;
 }
 
+export async function fetchAdminSession(): Promise<{
+  authenticated: boolean;
+  user: AdminUser | null;
+}> {
+  try {
+    const response = await apiFetch("/api/admin/session", { cache: "no-store" });
+    if (!response.ok) {
+      clearAdminUser();
+      return { authenticated: false, user: null };
+    }
+    const payload = (await response.json().catch(() => null)) as {
+      success?: boolean;
+      data?: { authenticated?: boolean; user?: AdminUser | null };
+    } | null;
+
+    const isAuthed = Boolean(payload?.success && payload.data?.authenticated && payload.data.user);
+    if (!isAuthed || !payload?.data?.user) {
+      clearAdminUser();
+      return { authenticated: false, user: null };
+    }
+
+    setAdminUser(payload.data.user);
+    return { authenticated: true, user: payload.data.user };
+  } catch {
+    return { authenticated: false, user: null };
+  }
+}
+
+export async function adminLogout(): Promise<void> {
+  try {
+    await apiFetch("/api/admin/logout", {
+      method: "POST",
+      headers: getAuthHeaders(false),
+    });
+  } catch {
+    // Clear local UI state even if network request fails
+  } finally {
+    clearAdminUser();
+  }
+}

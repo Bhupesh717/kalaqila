@@ -6,6 +6,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   BookOpen,
+  Boxes,
   ChevronDown,
   ChevronRight,
   ClipboardList,
@@ -32,6 +33,7 @@ const sections = [
   { label: "Overview", href: "/admin", icon: LayoutDashboard },
   { label: "Banners", href: "/admin/banners", icon: ImageIcon },
   { label: "Products", href: "/admin/products", icon: ShoppingBag },
+  { label: "Inventory", href: "/admin/inventory", icon: Boxes },
   { label: "Orders", href: "/admin/orders", icon: ClipboardList },
   { label: "Transactions", href: "/admin/transactions", icon: Receipt },
   { label: "Customers", href: "/admin/customers", icon: Users },
@@ -71,26 +73,19 @@ export function AdminSidebar({
   return (
     <aside className="fixed inset-y-0 left-0 z-40 hidden w-64 border-r border-border bg-white lg:flex lg:flex-col">
       <div className="border-b border-border px-5 py-5">
-        <Link href="/" className="flex items-center gap-3" aria-label="Kala Qila Admin">
+        <Link
+          href="/"
+          className="flex flex-col items-start gap-1.5"
+          aria-label="Kala Qila Admin"
+        >
           <Image
-            src="/logo.png"
+            src="/logo.svg"
             alt="Kala Qila Admin Logo"
-            width={619}
-            height={624}
+            width={2014}
+            height={416}
             priority
-            className="size-11 object-contain shrink-0"
+            className="h-9 w-auto object-contain shrink-0"
           />
-          <div className="flex flex-col">
-            <div className="flex items-center gap-1.5">
-              <span className="font-serif text-lg font-bold tracking-tight text-primary">
-                Kala Qila
-              </span>
-
-            </div>
-            <p className="text-[9px] font-medium uppercase tracking-[0.16em] text-muted-foreground">
-              Admin Portal
-            </p>
-          </div>
         </Link>
         <div className="mt-3 flex items-center justify-between border-t border-border/60 pt-2 text-[10px] text-muted-foreground">
           <span>Logged in as</span>
@@ -123,10 +118,11 @@ export function AdminSidebar({
 
           <div className="pt-1">
             <div
-              className={`flex items-center justify-between px-3 py-3 text-sm transition ${isMasterRoute
+              className={`flex items-center justify-between px-3 py-3 text-sm transition ${
+                isMasterRoute
                   ? "bg-accent/10 font-medium text-accent"
                   : "text-muted-foreground hover:bg-background"
-                }`}
+              }`}
             >
               <Link
                 href="/admin/master"
@@ -160,10 +156,11 @@ export function AdminSidebar({
                     <Link
                       key={href}
                       href={href}
-                      className={`flex items-center gap-2.5 px-3 py-2 text-xs transition ${active
+                      className={`flex items-center gap-2.5 px-3 py-2 text-xs transition ${
+                        active
                           ? "bg-accent/10 font-semibold text-accent"
                           : "text-muted-foreground hover:bg-background hover:text-primary"
-                        }`}
+                      }`}
                     >
                       <Icon size={14} />
                       <span>{label}</span>

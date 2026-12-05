@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import { blogApiService } from "@/src/lib/api/services/blog-service";
+import { apiFetch } from "@/src/lib/api/http-client";
 import { getAuthHeaders } from "@/src/lib/api/auth-token";
 import { AVAILABLE_BLOG_IMAGES, sanitizeBlogHtml } from "@/src/lib/store/blog";
 import {
@@ -132,7 +133,7 @@ export function RichTextEditor({
         formData.append("file", file);
         const headers = getAuthHeaders(false) as Record<string, string>;
         delete headers["Content-Type"];
-        const response = await fetch(uploadUrl, { method: "POST", headers, body: formData });
+        const response = await apiFetch(uploadUrl, { method: "POST", headers, body: formData });
         if (!response.ok) {
           const errPayload = (await response.json().catch(() => null)) as {
             error?: { message?: string };

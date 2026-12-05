@@ -61,7 +61,7 @@ export function useProductManager() {
 
   const [showSizeModal, setShowSizeModal] = useState(false);
   const [newSizeName, setNewSizeName] = useState("");
-  const [newSizeGroup, setNewSizeGroup] = useState("kids");
+  const [newSizeGroup, setNewSizeGroup] = useState("textile");
   const [sizeSaving, setSizeSaving] = useState(false);
 
   const [genSizes, setGenSizes] = useState("");
@@ -157,8 +157,8 @@ export function useProductManager() {
     setImageError("");
     setDraft({
       ...EMPTY_PRODUCT_DRAFT,
-      categorySlug: categoryOptions[0]?.slug ?? "kids-wear",
-      tag: tagOptions[0]?.name ?? "New arrival",
+      categorySlug: categoryOptions[0]?.slug ?? "textile",
+      tag: tagOptions[0]?.name ?? "New Arrival",
     });
     resetGenerator();
     setActiveId(null);
@@ -197,6 +197,7 @@ export function useProductManager() {
       price: product.price,
       compareAtPrice: product.compareAtPrice ?? 0,
       stock: product.stock,
+      fabric: product.fabric ?? "",
       tag: product.tag,
       images: existingGallery,
       coverImage: product.image,
@@ -204,6 +205,7 @@ export function useProductManager() {
       longDescription: product.longDescription || `<p>${product.description}</p>`,
       variants,
       isFeatured: Boolean(product.isFeatured ?? product.is_featured),
+      status: product.status === "inactive" ? "inactive" : "active",
     });
     resetGenerator();
     setEditorSessionKey((k) => k + 1);
@@ -384,9 +386,24 @@ export function useProductManager() {
     const nextStock = Math.max(0, current.stock + delta);
     setProducts((prev) => prev.map((p) => (p.id === productId ? { ...p, stock: nextStock } : p)));
     try {
-      await productApiService.update(productId, { stock: nextStock });
+      const updated = await productApiService.update(productId, { stock: nextStock });
+      setProducts((prev) => prev.map((p) => (p.id === productId ? updated : p)));
     } catch {
       loadLiveProducts();
+    }
+  }
+
+  async function toggleStatus(productId: string, nextStatus: "active" | "inactive") {
+    const previous = products;
+    setProducts((prev) =>
+      prev.map((p) => (p.id === productId ? { ...p, status: nextStatus } : p)),
+    );
+    try {
+      const updated = await productApiService.update(productId, { status: nextStatus });
+      setProducts((prev) => prev.map((p) => (p.id === productId ? updated : p)));
+    } catch (err) {
+      setProducts(previous);
+      alert(err instanceof Error ? err.message : "Failed to update visibility status");
     }
   }
 
@@ -444,13 +461,15 @@ export function useProductManager() {
         price: minPrice,
         compareAtPrice: Number(draft.compareAtPrice) > minPrice ? Number(draft.compareAtPrice) : undefined,
         stock: totalStock,
-        tag: draft.tag.trim() || "New arrival",
+        fabric: draft.fabric.trim() || undefined,
+        tag: draft.tag.trim() || "New Arrival",
         image: coverImage,
         images: galleryImages,
         description: draft.description.trim(),
         longDescription: normalizeRichContentInput(draft.longDescription || draft.description),
         variants: draft.variants,
         isFeatured: draft.isFeatured,
+        status: draft.status,
       };
       if (dialog === "edit" && activeId) {
         await productApiService.update(activeId, payload);
@@ -547,6 +566,7 @@ export function useProductManager() {
     },
     setDraftCover: (targetUrl: string) => setDraft((prev) => ({ ...prev, coverImage: targetUrl })),
     adjustStock,
+    toggleStatus,
     toggleFeatured,
     deleteProduct,
     saveProduct,

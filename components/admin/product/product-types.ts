@@ -4,7 +4,7 @@ import { readImageDimensions } from "@/src/lib/utils/image-dimensions";
 export const MAX_PRODUCT_IMAGES = 4;
 
 export const PRODUCT_DETAILS_TEMPLATE =
-  "<ul><li><strong>Material &amp; Quality:</strong> 100% Breathable cotton · Pre-shrunk soft fabric</li><li><strong>Fit:</strong> Tailored regular fit engineered for all-day comfort</li><li><strong>Care:</strong> Machine wash cold with similar colors · Low tumble dry</li></ul>";
+  "<ul><li><strong>Material &amp; Quality:</strong> Authentic craft / export-grade specification</li><li><strong>Compliance / Edition:</strong> Quality-inspected for domestic &amp; global buyers</li><li><strong>Packaging &amp; Delivery:</strong> Eco-kraft protective dispatch / instant digital onboarding</li></ul>";
 
 export const INR_NUMBER_FORMATTER = new Intl.NumberFormat("en-IN");
 
@@ -15,6 +15,7 @@ export type ProductDraft = {
   price: number;
   compareAtPrice: number;
   stock: number;
+  fabric: string;
   tag: string;
   images: string[];
   coverImage: string;
@@ -22,22 +23,25 @@ export type ProductDraft = {
   longDescription: string;
   variants: ProductVariant[];
   isFeatured: boolean;
+  status: "active" | "inactive";
 };
 
 export const EMPTY_PRODUCT_DRAFT: ProductDraft = {
   name: "",
-  categorySlug: "kids-wear",
+  categorySlug: "textile",
   subCategorySlug: "",
   price: 0,
   compareAtPrice: 0,
   stock: 0,
-  tag: "New arrival",
+  fabric: "",
+  tag: "New Arrival",
   images: [],
   coverImage: "",
   description: "",
   longDescription: "<p></p>",
   variants: [],
   isFeatured: false,
+  status: "active",
 };
 
 export function summarizeVariants(variants: ProductVariant[], fallbackPrice = 0) {

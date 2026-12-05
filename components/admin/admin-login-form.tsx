@@ -14,7 +14,8 @@ import {
   AlertCircle,
   Loader2,
 } from "lucide-react";
-import { setAdminToken, setAdminUser } from "@/src/lib/api/auth-token";
+import { apiFetch } from "@/src/lib/api/http-client";
+import { setAdminUser } from "@/src/lib/api/auth-token";
 
 export function AdminLoginForm() {
   const router = useRouter();
@@ -32,7 +33,7 @@ export function AdminLoginForm() {
     setLoading(true);
 
     try {
-      const response = await fetch("/api/auth/login", {
+      const response = await apiFetch("/api/auth/login", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -54,7 +55,7 @@ export function AdminLoginForm() {
 
       const payload = await response.json().catch(() => null);
 
-      if (!payload?.success || !payload.data?.token) {
+      if (!payload?.success || !payload.data?.user) {
         const errorMsg =
           payload?.error?.message ??
           payload?.error?.fieldErrors?.email?.[0] ??
@@ -72,7 +73,6 @@ export function AdminLoginForm() {
         return;
       }
 
-      setAdminToken(payload.data.token);
       setAdminUser(payload.data.user);
       router.push("/admin");
     } catch (err) {
@@ -91,19 +91,17 @@ export function AdminLoginForm() {
       <section className="hidden min-h-screen flex-col justify-between bg-primary p-12 text-primary-foreground lg:flex">
         <Link
           href="/"
-          className="inline-flex items-center gap-3 rounded-md bg-background px-4 py-2.5 shadow-sm"
+          className="inline-flex w-fit items-center rounded-md bg-background px-4 py-2.5 shadow-sm"
           aria-label="Kala Qila Admin home"
         >
           <Image
-            src="/logo.png"
+            src="/logo.svg"
             alt="Kala Qila Admin"
-            width={619}
-            height={624}
-            className="size-10 object-contain"
+            width={2014}
+            height={416}
+            priority
+            className="h-9 w-auto object-contain"
           />
-          <span className="font-serif text-xl font-bold tracking-tight text-primary">
-            Kala Qila
-          </span>
         </Link>
         <div className="max-w-lg">
           <p className="text-[10px] uppercase tracking-[0.32em] text-emerald-100/80">
@@ -137,12 +135,12 @@ export function AdminLoginForm() {
               aria-label="Kala Qila home"
             >
               <Image
-                src="/logo.png"
+                src="/logo.svg"
                 alt="Kala Qila"
-                width={619}
-                height={624}
-                sizes="96px"
-                className="h-10 w-auto object-contain"
+                width={2014}
+                height={416}
+                priority
+                className="h-8 w-auto object-contain"
               />
             </Link>
           </div>

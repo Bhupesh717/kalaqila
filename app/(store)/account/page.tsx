@@ -12,7 +12,7 @@ import { useCustomerAccount, type AccountTabType } from "@/src/lib/hooks/use-cus
 function CustomerAccountContent() {
   const account = useCustomerAccount();
 
-  if (!account.isMounted) {
+  if (account.isLoadingSession) {
     return (
       <div className="flex min-h-[60vh] items-center justify-center">
         <Loader2 className="size-8 animate-spin text-accent" />
@@ -20,7 +20,7 @@ function CustomerAccountContent() {
     );
   }
 
-  if (!account.token) {
+  if (!account.isAuthenticated) {
     return <AccountAuthGate />;
   }
 

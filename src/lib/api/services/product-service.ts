@@ -1,4 +1,5 @@
 import { getAuthHeaders } from "@/src/lib/api/auth-token";
+import { apiFetch } from "@/src/lib/api/http-client";
 import { parseApiEnvelope } from "@/src/lib/api/http-client";
 import type { ProductVariant, StoreProduct } from "@/src/lib/store/catalog";
 
@@ -75,7 +76,7 @@ export const productApiService = {
     if (limit) params.set("limit", String(limit));
     if (featured !== undefined) params.set("featured", featured ? "1" : "0");
     const url = `/api/products${params.toString() ? `?${params.toString()}` : ""}`;
-    const response = await fetch(url, { cache: "no-store" });
+    const response = await apiFetch(url, { cache: "no-store" });
     return parseEnvelope<StoreProduct[]>(response);
   },
 
@@ -115,7 +116,7 @@ export const productApiService = {
       params.set("sort", sortParam);
     }
 
-    const response = await fetch(`/api/products?${params.toString()}`, {
+    const response = await apiFetch(`/api/products?${params.toString()}`, {
       cache: "no-store",
       signal,
     });
@@ -147,7 +148,7 @@ export const productApiService = {
    * Public Storefront Single Product
    */
   async bySlug(slug: string): Promise<StoreProduct> {
-    const response = await fetch(`/api/products/${encodeURIComponent(slug)}`, {
+    const response = await apiFetch(`/api/products/${encodeURIComponent(slug)}`, {
       cache: "no-store",
     });
     return parseEnvelope<StoreProduct>(response);
@@ -157,7 +158,7 @@ export const productApiService = {
    * Admin: List all products (requires Sanctum Bearer token)
    */
   async adminList(): Promise<StoreProduct[]> {
-    const response = await fetch("/api/admin/products", {
+    const response = await apiFetch("/api/admin/products?status=all", {
       headers: getAuthHeaders(false),
       cache: "no-store",
     });
@@ -168,7 +169,7 @@ export const productApiService = {
    * Admin: Create product (requires Sanctum Bearer token)
    */
   async create(input: ProductInput): Promise<StoreProduct> {
-    const response = await fetch("/api/admin/products", {
+    const response = await apiFetch("/api/admin/products", {
       method: "POST",
       headers: getAuthHeaders(true),
       body: JSON.stringify(input),
@@ -180,7 +181,7 @@ export const productApiService = {
    * Admin: Update product (requires Sanctum Bearer token)
    */
   async update(id: string, patch: Partial<ProductInput>): Promise<StoreProduct> {
-    const response = await fetch(`/api/admin/products/${encodeURIComponent(id)}`, {
+    const response = await apiFetch(`/api/admin/products/${encodeURIComponent(id)}`, {
       method: "PATCH",
       headers: getAuthHeaders(true),
       body: JSON.stringify(patch),
@@ -192,7 +193,7 @@ export const productApiService = {
    * Admin: Delete product (requires Sanctum Bearer token)
    */
   async remove(id: string): Promise<StoreProduct> {
-    const response = await fetch(`/api/admin/products/${encodeURIComponent(id)}`, {
+    const response = await apiFetch(`/api/admin/products/${encodeURIComponent(id)}`, {
       method: "DELETE",
       headers: getAuthHeaders(false),
     });
@@ -208,7 +209,7 @@ export const productApiService = {
     const headers = getAuthHeaders(false) as Record<string, string>;
     delete headers["Content-Type"];
 
-    const response = await fetch("/api/admin/products/upload", {
+    const response = await apiFetch("/api/admin/products/upload", {
       method: "POST",
       headers,
       body: formData,

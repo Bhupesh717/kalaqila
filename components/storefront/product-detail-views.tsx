@@ -3,6 +3,11 @@
 import Link from "next/link";
 import { Check, Heart, Minus, Package, Plus, ShieldCheck, ShoppingBag, Truck } from "lucide-react";
 import { normalizeRichContentInput } from "@/src/lib/store/blog";
+import {
+  getMaxBulkDiscountPercent,
+  getMinBulkQuantity,
+  normalizeBulkTiers,
+} from "@/src/lib/store/bulk-order";
 import { type ProductVariant, type StoreProduct } from "@/src/lib/store/catalog";
 import { BlogCoverImage } from "@/components/storefront/blog-cover-image";
 import { BlogRichContent } from "@/components/storefront/blog-rich-content";
@@ -70,6 +75,7 @@ export function ProductDetailGallery({
 }
 
 export function ProductVariantSelector({
+  categorySlug,
   variants,
   availableColors,
   availableSizes,
@@ -79,6 +85,7 @@ export function ProductVariantSelector({
   onSelectColor,
   onSelectSize,
 }: {
+  categorySlug?: string;
   variants?: ProductVariant[];
   availableColors: string[];
   availableSizes: string[];
@@ -89,14 +96,19 @@ export function ProductVariantSelector({
   onSelectSize: (size: string) => void;
 }) {
   const { settings } = useSiteSettings();
+  const isItProduct = categorySlug === "it";
+  const isPackProduct = categorySlug === "export" || categorySlug === "e-commerce";
+  const primaryOptionLabel = isItProduct ? "Deployment" : "Color";
+  const secondaryOptionLabel = isItProduct ? "Plan" : isPackProduct ? "Pack Size" : "Size";
+
   return (
     <>
       {availableColors.length > 0 && (
         <div className="mb-5">
           <div className="flex items-center justify-between text-xs">
             <span className="font-semibold text-primary flex items-center gap-1.5">
-              Color:{" "}
-              {activeColorCode && (
+              {primaryOptionLabel}:{" "}
+              {!isItProduct && activeColorCode && (
                 <span
                   className="inline-block size-3 rounded-full border border-black/20 shadow-xs"
                   style={{ backgroundColor: activeColorCode }}
@@ -144,7 +156,7 @@ export function ProductVariantSelector({
         <div className="mb-5">
           <div className="flex items-center justify-between text-xs">
             <span className="font-semibold text-primary">
-              Size:{" "}
+              {secondaryOptionLabel}:{" "}
               <span className="font-normal text-accent">{selectedSize}</span>
             </span>
           </div>
@@ -211,23 +223,22 @@ export function ProductPurchaseSection({
   onToggleWishlist: () => void;
 }) {
   const { settings } = useSiteSettings();
+  const bulkTiers = normalizeBulkTiers(settings.bulk_discount_tiers);
+  const minBulkQty = getMinBulkQuantity(bulkTiers);
+  const maxBulkPercent = getMaxBulkDiscountPercent(bulkTiers);
   return (
     <>
-      <div className="mb-6 flex items-center gap-2 rounded-xl border border-border bg-background p-3 text-xs">
+      <div className="mb-6">
         <span
-          className={`size-2.5 rounded-full ${isOutOfStock
-            ? "bg-accent"
-            : currentStock <= 5
-              ? "bg-amber-500"
-              : "bg-success"
+          className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold ${isOutOfStock
+            ? "border-accent/25 bg-accent/10 text-accent"
+            : "border-emerald-200 bg-emerald-50 text-emerald-700"
             }`}
-        />
-        <span className="font-medium text-primary">
-          {isOutOfStock
-            ? "Currently Out of Stock"
-            : currentStock <= 5
-              ? `Hurry, only ${currentStock} left in stock!`
-              : `In Stock (${currentStock} available)`}
+        >
+          <span
+            className={`size-2 rounded-full ${isOutOfStock ? "bg-accent" : "bg-success"}`}
+          />
+          {isOutOfStock ? "Out of Stock" : "In Stock"}
         </span>
       </div>
 
@@ -303,7 +314,9 @@ export function ProductPurchaseSection({
           <span>Order in Bulk</span>
         </span>
         <span className="rounded-full bg-white/80 px-2.5 py-0.5 text-[10px] font-semibold tracking-wide text-primary transition group-hover:bg-white/15 group-hover:text-primary-foreground">
-          50+ pcs · Up to 25% OFF
+          {maxBulkPercent > 0
+            ? `${minBulkQty}+ pcs · Up to ${maxBulkPercent}% OFF`
+            : `${minBulkQty}+ pcs · Wholesale`}
         </span>
       </button>
 
@@ -320,7 +333,7 @@ export function ProductPurchaseSection({
 
       <details className="mt-5 border-t border-border pt-4" open>
         <summary className="cursor-pointer text-xs font-semibold text-primary">
-          Product Description &amp; Care
+          Description &amp; Specifications
         </summary>
         <div className="mt-3">
           {longDescription ? (

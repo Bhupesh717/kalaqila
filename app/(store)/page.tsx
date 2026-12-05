@@ -1,5 +1,7 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { SiteFooter, SiteHeader } from "@/components/site-shell";
+import { HomeSettingsHydrator } from "@/components/providers/site-settings-provider";
 import { CategorySlider } from "@/components/storefront/category-slider";
 import { HeroBanner } from "@/components/storefront/hero-banner";
 import { SyncedProductGrid } from "@/components/storefront/synced-product-grid";
@@ -11,74 +13,64 @@ import {
   HomeStoryCtaSection,
 } from "@/components/storefront/home-editorial-sections";
 import { WhyChooseUsSection } from "@/components/storefront/why-choose-us-section";
-import { getServerApiUrl } from "@/src/lib/api/config";
+import { KALA_QILA_AEO_FAQS } from "@/src/lib/seo/aeo-faqs";
+import { JsonLd } from "@/src/lib/seo/json-ld";
+import {
+  buildCollectionSchema,
+  buildFaqSchema,
+} from "@/src/lib/seo/schema-builders";
+import { createPageMetadata } from "@/src/lib/seo/site-metadata";
+import { fetchHomePayload } from "@/src/lib/seo/storefront-server";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
 
-async function getLiveBanners() {
-  try {
-    const res = await fetch(getServerApiUrl("/api/banners"), {
-      cache: "no-store",
-    });
-    if (!res.ok) return [];
-    const payload = await res.json().catch(() => null);
-    if (payload?.success && Array.isArray(payload.data)) {
-      return payload.data;
-    }
-  } catch {}
-  return [];
-}
+export async function generateMetadata(): Promise<Metadata> {
+  const home = await fetchHomePayload(60);
+  const seo = home.seo;
 
-async function getLiveCategories() {
-  try {
-    const res = await fetch(getServerApiUrl("/api/categories"), {
-      cache: "no-store",
-    });
-    if (!res.ok) return [];
-    const payload = await res.json().catch(() => null);
-    if (payload?.success && Array.isArray(payload.data)) {
-      return payload.data;
-    }
-  } catch {}
-  return [];
-}
-
-async function getLiveFeaturedProducts() {
-  try {
-    const res = await fetch(
-      getServerApiUrl("/api/products?featured=1&limit=8"),
-      {
-        cache: "no-store",
-      },
-    );
-    if (!res.ok) return [];
-    const payload = await res.json().catch(() => null);
-    if (payload?.success && Array.isArray(payload.data)) {
-      return payload.data.filter(
-        (p: { isFeatured?: boolean; is_featured?: boolean }) =>
-          Boolean(p.isFeatured ?? p.is_featured),
-      );
-    }
-  } catch {}
-  return [];
+  return createPageMetadata({
+    title:
+      seo?.title || "Kala Qila | Textile, Handicraft, E-Commerce, Export & IT",
+    description: seo?.description,
+    path: seo?.canonicalPath || "/",
+    image: seo?.ogImage,
+    keywords: seo?.keywords,
+    absoluteTitle: true,
+  });
 }
 
 export default async function HomePage() {
-  const [activeBanners, categoryList, featuredProducts] = await Promise.all([
-    getLiveBanners(),
-    getLiveCategories(),
-    getLiveFeaturedProducts(),
-  ]);
+  const home = await fetchHomePayload(60);
+  const faqs =
+    home.seo?.faqs && home.seo.faqs.length > 0
+      ? home.seo.faqs
+      : KALA_QILA_AEO_FAQS;
 
   return (
     <main className="min-h-screen bg-background text-foreground">
-      <SiteHeader />
+      <HomeSettingsHydrator settings={home.settings} />
+      <JsonLd
+        data={[
+          buildFaqSchema(faqs),
+          buildCollectionSchema({
+            name: "Featured Kala Qila Collections",
+            description:
+              home.seo?.description ||
+              "Curated offerings across Indian handloom textiles, handicrafts, e-commerce, global exports, and enterprise IT.",
+            path: "/",
+            products: home.featuredProducts,
+          }),
+        ]}
+      />
 
-      <HeroBanner banners={activeBanners} />
+      <SiteHeader
+        initialCategories={home.categories}
+        initialSubcategories={home.subcategories}
+      />
 
-      <CategorySlider categories={categoryList} />
+      <HeroBanner banners={home.banners} />
 
-      <HomeIntroSection />
+      <CategorySlider categories={home.categories} />
 
       <section className="container mx-auto px-4 py-12 sm:px-6 sm:py-16">
         <div className="mb-7 flex items-end justify-between">
@@ -98,17 +90,20 @@ export default async function HomePage() {
           </Link>
         </div>
         <SyncedProductGrid
-          fallbackProducts={featuredProducts}
+          fallbackProducts={home.featuredProducts}
           limit={8}
           featured={true}
+          skipInitialFetch={home.featuredProducts.length > 0}
         />
       </section>
-
       <ShoppableShowcase />
-
-      <WhyChooseUsSection description="Thoughtfully crafted everyday & festive wear for kids, men & women — combining comfort, safety, and modern elegance." />
-
       <HomeSpotlightsSection />
+
+
+
+      <HomeIntroSection />
+
+      <WhyChooseUsSection description="Bridging handloom textiles, authentic Indian handicrafts, D2C e-commerce, global export logistics, and scalable enterprise IT solutions." />
 
       <CustomerReviews />
 
