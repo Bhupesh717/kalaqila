@@ -16,15 +16,17 @@ import {
 } from "lucide-react";
 import { apiFetch } from "@/src/lib/api/http-client";
 import { setAdminUser } from "@/src/lib/api/auth-token";
+import { AdminResetPasswordPanel } from "@/components/admin/admin-reset-password-panel";
 
 export function AdminLoginForm() {
   const router = useRouter();
-  const [email, setEmail] = useState("admin@kalaqila.in");
-  const [password, setPassword] = useState("admin123");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
   const [notice, setNotice] = useState("");
+  const [resetMode, setResetMode] = useState(false);
 
   async function submitLogin(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -167,98 +169,104 @@ export function AdminLoginForm() {
             </div>
           )}
 
-          <form onSubmit={submitLogin} className="mt-6 flex flex-col gap-5">
-            <label
-              htmlFor="admin-email"
-              className="flex flex-col gap-2 text-xs font-medium text-foreground/90"
-            >
-              Work email
-              <input
-                id="admin-email"
-                type="email"
-                required
-                autoComplete="username"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="admin@kalaqila.in"
-                className="h-12 border border-border bg-white px-4 text-sm outline-none transition focus:border-accent focus:ring-2 focus:ring-accent/15"
-              />
-            </label>
-
-            <div className="flex flex-col gap-2 text-xs font-medium text-foreground/90">
-              <label htmlFor="admin-password">Password</label>
-              <span className="flex h-12 border border-border bg-white focus-within:border-accent focus-within:ring-2 focus-within:ring-accent/15">
-                <input
-                  id="admin-password"
-                  type={showPassword ? "text" : "password"}
-                  required
-                  autoComplete="current-password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Enter your password"
-                  className="min-w-0 flex-1 bg-transparent px-4 text-sm outline-none"
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword((visible) => !visible)}
-                  aria-label={showPassword ? "Hide password" : "Show password"}
-                  className="px-4 text-muted-foreground"
+          {resetMode ? (
+            <AdminResetPasswordPanel
+              initialEmail={email}
+              onBackToLogin={() => setResetMode(false)}
+              onResetSuccess={(updatedEmail, message) => {
+                setEmail(updatedEmail);
+                setPassword("");
+                setErrorMessage("");
+                setNotice(message);
+                setResetMode(false);
+              }}
+            />
+          ) : (
+            <>
+              <form onSubmit={submitLogin} className="mt-6 flex flex-col gap-5">
+                <label
+                  htmlFor="admin-email"
+                  className="flex flex-col gap-2 text-xs font-medium text-foreground/90"
                 >
-                  {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                  Work email
+                  <input
+                    id="admin-email"
+                    type="email"
+                    required
+                    autoComplete="username"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="Enter work email"
+                    className="h-12 border border-border bg-white px-4 text-sm outline-none transition focus:border-accent focus:ring-2 focus:ring-accent/15"
+                  />
+                </label>
+
+                <div className="flex flex-col gap-2 text-xs font-medium text-foreground/90">
+                  <label htmlFor="admin-password">Password</label>
+                  <span className="flex h-12 border border-border bg-white focus-within:border-accent focus-within:ring-2 focus-within:ring-accent/15">
+                    <input
+                      id="admin-password"
+                      type={showPassword ? "text" : "password"}
+                      required
+                      autoComplete="current-password"
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      placeholder="Enter your password"
+                      className="min-w-0 flex-1 bg-transparent px-4 text-sm outline-none"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword((visible) => !visible)}
+                      aria-label={showPassword ? "Hide password" : "Show password"}
+                      className="px-4 text-muted-foreground"
+                    >
+                      {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                    </button>
+                  </span>
+                </div>
+
+                <div className="flex justify-end">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setErrorMessage("");
+                      setNotice("");
+                      setResetMode(true);
+                    }}
+                    className="text-xs text-accent underline underline-offset-4"
+                  >
+                    Forgot password? Reset via email OTP
+                  </button>
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={loading}
+                  className="flex h-12 items-center justify-center gap-2 bg-accent text-[10px] font-semibold uppercase tracking-[0.2em] text-white transition hover:bg-accent/90 disabled:opacity-60"
+                >
+                  {loading ? (
+                    <>
+                      Verifying credentials{" "}
+                      <Loader2 size={15} className="animate-spin" />
+                    </>
+                  ) : (
+                    <>
+                      Sign in securely <ShieldCheck size={15} />
+                    </>
+                  )}
                 </button>
-              </span>
-            </div>
+              </form>
 
-            <div className="flex justify-end">
-              <button
-                type="button"
-                onClick={() =>
-                  setNotice(
-                    "Contact administrator to reset credentials or use seeded admin: admin@kalaqila.in / admin123",
-                  )
-                }
-                className="text-xs text-accent underline underline-offset-4"
-              >
-                Need help signing in?
-              </button>
-            </div>
-
-            <button
-              type="submit"
-              disabled={loading}
-              className="flex h-12 items-center justify-center gap-2 bg-accent text-[10px] font-semibold uppercase tracking-[0.2em] text-white transition hover:bg-accent/90 disabled:opacity-60"
-            >
-              {loading ? (
-                <>
-                  Verifying credentials{" "}
-                  <Loader2 size={15} className="animate-spin" />
-                </>
-              ) : (
-                <>
-                  Sign in securely <ShieldCheck size={15} />
-                </>
+              {notice && (
+                <p
+                  role="status"
+                  className="mt-5 border border-emerald-200 bg-emerald-50 p-3 text-xs leading-5 text-emerald-800"
+                >
+                  {notice}
+                </p>
               )}
-            </button>
-          </form>
-
-          {notice && (
-            <p
-              role="status"
-              className="mt-5 border border-border bg-white p-3 text-xs leading-5 text-muted-foreground"
-            >
-              {notice}
-            </p>
+            </>
           )}
-
-          <div className="mt-8 border-t border-border pt-5 text-center">
-            <p className="text-[11px] text-muted-foreground">
-              Default admin access:{" "}
-              <span className="font-semibold text-primary">
-                admin@kalaqila.in
-              </span>{" "}
-              / <span className="font-semibold text-primary">admin123</span>
-            </p>
-          </div>
         </div>
       </section>
     </main>

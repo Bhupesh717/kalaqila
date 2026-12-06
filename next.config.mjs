@@ -4,14 +4,10 @@ const nextConfig = {
     formats: ['image/avif', 'image/webp'],
     minimumCacheTTL: 2678400,
     remotePatterns: [
+
       {
         protocol: 'https',
-        hostname: 'ecom-backendnew.kiddiequick.in',
-        pathname: '/**',
-      },
-      {
-        protocol: 'https',
-        hostname: 'api.kiddiequick.in',
+        hostname: 'api.kalaqila.in',
         pathname: '/**',
       },
       {
