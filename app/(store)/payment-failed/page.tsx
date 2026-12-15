@@ -132,6 +132,13 @@ function PaymentFailedContent() {
           setErrorMsg(reason || "Payment failed again. Please try another payment method.");
         },
         onDismiss: () => {
+          void paymentApiService
+            .reportRazorpayFailure({
+              order_id: data.order.id,
+              razorpay_order_id: razorpayOrderId,
+              reason: "Payment cancelled by customer",
+            })
+            .catch(() => {});
           setErrorMsg("Payment cancelled. Click Retry Payment whenever you are ready.");
         },
       });

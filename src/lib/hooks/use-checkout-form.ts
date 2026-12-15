@@ -528,6 +528,13 @@ export function useCheckoutForm(
           }
         },
         onDismiss: () => {
+          void paymentApiService
+            .reportRazorpayFailure({
+              order_id: order.id,
+              razorpay_order_id: razorpayOrderId,
+              reason: "Payment cancelled by customer",
+            })
+            .catch(() => {});
           setServerOrderError(
             "Payment cancelled. Click Pay & Place Order whenever you are ready to retry.",
           );
