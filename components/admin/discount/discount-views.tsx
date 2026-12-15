@@ -98,11 +98,10 @@ export function DiscountTable({
                     disabled={isBusy}
                     onClick={() => onToggleStatus(item)}
                     title={`Click to mark as ${isActive ? "Expired" : "Active"}`}
-                    className={`inline-flex items-center gap-1.5 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.08em] transition disabled:opacity-50 cursor-pointer ${
-                      isActive
+                    className={`inline-flex items-center gap-1.5 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.08em] transition disabled:opacity-50 cursor-pointer ${isActive
                         ? "border border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100"
                         : "border border-stone-200 bg-stone-100 text-stone-600 hover:bg-stone-200"
-                    }`}
+                      }`}
                   >
                     {isActive ? <Eye size={12} /> : <EyeOff size={12} />}
                     {isBusy ? "Updating..." : isActive ? "Active" : "Expired"}
@@ -208,7 +207,7 @@ export function DiscountFormDialog({
                   code: e.target.value.toUpperCase().replace(/\s+/g, ""),
                 }))
               }
-              placeholder="e.g. FESTIVE15"
+              placeholder="Enter promo code"
               className="mt-1.5 w-full border border-input bg-white px-3 py-2.5 font-mono text-sm uppercase tracking-wider outline-none focus:border-accent"
             />
           </label>

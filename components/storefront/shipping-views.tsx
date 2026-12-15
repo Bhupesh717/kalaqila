@@ -3,13 +3,13 @@
 import Link from "next/link";
 import { Clock, HelpCircle, Mail, MapPin, PackageCheck, Phone, RotateCcw, ShieldCheck, Truck } from "lucide-react";
 import { useSiteSettings } from "@/components/providers/site-settings-provider";
+import { resolveShippingConfig } from "@/src/lib/store/catalog";
 import { PageIntro } from "@/components/site-shell";
 
 export function ShippingViews() {
   const { settings } = useSiteSettings();
 
-  const freeThreshold = Number(settings.free_shipping_threshold) || 1999;
-  const defaultFee = Number(settings.default_shipping_fee) || 99;
+  const { freeThreshold, standardFee: defaultFee } = resolveShippingConfig(settings);
   const brand = settings.brand_name || "Kala Qila";
 
   const policies = [

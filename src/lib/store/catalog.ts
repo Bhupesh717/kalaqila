@@ -52,8 +52,28 @@ export type PromoCodeRule = {
   active: boolean
 }
 
-export const FREE_SHIPPING_THRESHOLD = 2000
-export const STANDARD_SHIPPING_FEE = 150
+export const FREE_SHIPPING_THRESHOLD = 1999
+export const STANDARD_SHIPPING_FEE = 99
+
+export function resolveShippingConfig(settings?: {
+  free_shipping_threshold?: number | null
+  default_shipping_fee?: number | null
+}) {
+  const rawThreshold = settings?.free_shipping_threshold
+  const rawFee = settings?.default_shipping_fee
+
+  const freeThreshold =
+    rawThreshold !== undefined && rawThreshold !== null && Number.isFinite(Number(rawThreshold))
+      ? Math.max(0, Number(rawThreshold))
+      : FREE_SHIPPING_THRESHOLD
+
+  const standardFee =
+    rawFee !== undefined && rawFee !== null && Number.isFinite(Number(rawFee))
+      ? Math.max(0, Number(rawFee))
+      : STANDARD_SHIPPING_FEE
+
+  return { freeThreshold, standardFee }
+}
 
 export const AVAILABLE_PRODUCT_IMAGES = [
   { label: "Handloom Textiles", value: "/about/pillar-textile.jpg" },

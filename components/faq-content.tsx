@@ -3,6 +3,7 @@
 import { useState, useMemo } from "react";
 import Link from "next/link";
 import { useSiteSettings } from "@/components/providers/site-settings-provider";
+import { resolveShippingConfig } from "@/src/lib/store/catalog";
 import type { WebsiteSettings } from "@/src/lib/api/services/settings-service";
 import {
   Search,
@@ -30,8 +31,7 @@ function getFaqData(settings: WebsiteSettings): FaqItem[] {
   const email = settings.support_email || "hello@kalaqila.in";
   const phone = settings.support_phone || "+91 98765 43210";
   const cleanPhone = phone.replace(/[^0-9+]/g, "");
-  const freeThresh = Number(settings.free_shipping_threshold) || 1999;
-  const shipFee = Number(settings.default_shipping_fee) || 99;
+  const { freeThreshold: freeThresh, standardFee: shipFee } = resolveShippingConfig(settings);
   const city = settings.city || "Jaipur";
 
   return [

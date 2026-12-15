@@ -4,8 +4,8 @@ import { useEffect } from "react";
 import Link from "next/link";
 import { Minus, Plus, ShoppingBag, Trash2, X } from "lucide-react";
 import {
-  FREE_SHIPPING_THRESHOLD,
   formatPrice,
+  resolveShippingConfig,
   type StoreProduct,
 } from "@/src/lib/store/catalog";
 import { BlogCoverImage } from "@/components/storefront/blog-cover-image";
@@ -68,7 +68,7 @@ export function CartDrawer({
   }, [open, closeCart]);
 
   if (!open) return null;
-  const freeThreshold = Number(settings.free_shipping_threshold) || FREE_SHIPPING_THRESHOLD;
+  const { freeThreshold } = resolveShippingConfig(settings);
   const remaining = Math.max(0, freeThreshold - selectedTotal);
   const hasSelected = items.some((item) => item.selected);
 

@@ -1,8 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import {
-  FREE_SHIPPING_THRESHOLD,
-  STANDARD_SHIPPING_FEE,
   computePromoDiscount,
+  resolveShippingConfig,
   type PromoCodeRule,
 } from "@/src/lib/store/catalog";
 import {
@@ -319,8 +318,7 @@ export function useCheckoutForm(
   const afterBulkSubtotal = Math.max(0, activeSubtotal - bulkDiscount);
   const discount = computePromoDiscount(afterBulkSubtotal, appliedPromo);
   const discountedSubtotal = Math.max(0, afterBulkSubtotal - discount);
-  const freeThreshold = Number(settings.free_shipping_threshold) || FREE_SHIPPING_THRESHOLD;
-  const standardFee = Number(settings.default_shipping_fee) || STANDARD_SHIPPING_FEE;
+  const { freeThreshold, standardFee } = resolveShippingConfig(settings);
   const shippingFee =
     activeSubtotal === 0 || discountedSubtotal >= freeThreshold
       ? 0

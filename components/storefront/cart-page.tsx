@@ -3,9 +3,8 @@
 import Link from "next/link";
 import { Minus, Plus, ShoppingBag, Trash2 } from "lucide-react";
 import {
-  FREE_SHIPPING_THRESHOLD,
-  STANDARD_SHIPPING_FEE,
   formatPrice,
+  resolveShippingConfig,
 } from "@/src/lib/store/catalog";
 import { BlogCoverImage } from "@/components/storefront/blog-cover-image";
 import { useCart } from "@/components/storefront/cart-provider";
@@ -14,8 +13,7 @@ import { SiteFooter, SiteHeader } from "@/components/site-shell";
 
 export function CartPage() {
   const { settings } = useSiteSettings();
-  const freeThreshold = Number(settings.free_shipping_threshold) || FREE_SHIPPING_THRESHOLD;
-  const defaultFee = Number(settings.default_shipping_fee) || STANDARD_SHIPPING_FEE;
+  const { freeThreshold, standardFee: defaultFee } = resolveShippingConfig(settings);
   const {
     items,
     selectedTotal,
