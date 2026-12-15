@@ -24,6 +24,7 @@ import {
   type CheckoutInitiationResponse,
   type PaymentOrderSummary,
 } from "@/src/lib/api/services/payment-service";
+import { openRazorpayCheckout } from "@/src/lib/payments/razorpay";
 import { fetchCustomerSession, getCustomerUser, type CustomerUser } from "@/src/lib/api/customer-auth";
 import {
   storefrontApiService,
@@ -39,17 +40,16 @@ import {
 } from "@/src/lib/api/services/checkout-service";
 import type { CompletedOrder } from "@/components/storefront/checkout/checkout-success-card";
 
-export type PendingCheckoutPayment = {
-  upiIntentUrl: string;
-  custRefNum: string;
-  orderReference: string;
-  amount: number;
-  orderPayload: PaymentOrderSummary;
-};
-
 export type CheckoutMode = "cart" | "buyNow" | "bulk";
 
-export function useCheckoutForm(mode: CheckoutMode) {
+export type UseCheckoutFormCallbacks = {
+  onPaymentFailed?: (orderId: string, reason?: string) => void;
+};
+
+export function useCheckoutForm(
+  mode: CheckoutMode,
+  callbacks?: UseCheckoutFormCallbacks,
+) {
   const isBuyNow = mode === "buyNow";
   const isBulk = mode === "bulk";
   const { items, selectedTotal, clearSelectedItems } = useCart();
@@ -142,9 +142,10 @@ export function useCheckoutForm(mode: CheckoutMode) {
 
   const [completedOrder, setCompletedOrder] = useState<CompletedOrder | null>(null);
   const unpaidOrderIdRef = useRef<string | null>(null);
-  const [pendingPayment, setPendingPayment] =
-    useState<PendingCheckoutPayment | null>(null);
+  const [verifyingPayment, setVerifyingPayment] = useState(false);
   const pinLookupAbortRef = useRef<AbortController | null>(null);
+  const onPaymentFailedRef = useRef(callbacks?.onPaymentFailed);
+  onPaymentFailedRef.current = callbacks?.onPaymentFailed;
 
   useEffect(() => {
     let cancelled = false;
@@ -361,7 +362,7 @@ export function useCheckoutForm(mode: CheckoutMode) {
   }
 
   function handlePaymentConfirmed(order: PaymentOrderSummary) {
-    setPendingPayment(null);
+    setVerifyingPayment(false);
     unpaidOrderIdRef.current = null;
     setCompletedOrder({
       reference: order.reference || `KQ-${order.id}`,
@@ -370,7 +371,7 @@ export function useCheckoutForm(mode: CheckoutMode) {
       city: order.city,
       stateName: order.stateName,
       pinCode: order.pinCode,
-      paymentMethod: order.paymentMethod || "UPI / QR",
+      paymentMethod: order.paymentMethod || "Razorpay",
       items: activeItems,
       subtotal: order.subtotal,
       bulkDiscount: order.bulkDiscount ?? bulkDiscount,
@@ -449,7 +450,7 @@ export function useCheckoutForm(mode: CheckoutMode) {
             ...parsed.data,
             orderType: isBulk ? "bulk" : "retail",
             notes: isBulk && bulkNotes.trim() ? bulkNotes.trim() : undefined,
-            paymentMethod: "UPI / QR",
+            paymentMethod: "Razorpay",
             promoCode: appliedPromo?.code,
             items: activeItems.map((item) => ({
               id: item.product.id,
@@ -467,17 +468,73 @@ export function useCheckoutForm(mode: CheckoutMode) {
       const order = initData.order;
       unpaidOrderIdRef.current = order.id;
 
-      if (initData.upiIntentUrl) {
-        setPendingPayment({
-          upiIntentUrl: initData.upiIntentUrl,
-          custRefNum: initData.custRefNum || initData.order_no,
-          orderReference: order.reference || `#KQ-${order.id}`,
-          amount: order.total,
-          orderPayload: order,
-        });
-      } else {
+      if (order.paymentStatus === "paid") {
         handlePaymentConfirmed(order);
+        return;
       }
+
+      if (!initData.keyId || !initData.razorpayOrderId) {
+        throw new Error("Unable to initialize Razorpay checkout. Please try again.");
+      }
+
+      const razorpayOrderId = initData.razorpayOrderId;
+
+      await openRazorpayCheckout({
+        keyId: initData.keyId,
+        razorpayOrderId,
+        amount: initData.amount ?? Math.round(order.total * 100),
+        currency: initData.currency || "INR",
+        brandName: settings.brand_name || "Kala Qila",
+        description: `Order ${order.reference || `#KQ-${order.id}`}`,
+        prefill: {
+          name: order.customerName || parsed.data.fullName,
+          email: order.customerEmail || parsed.data.email,
+          contact: order.customerPhone || parsed.data.phone,
+        },
+        notes: {
+          order_id: order.id,
+          order_reference: order.reference || `#KQ-${order.id}`,
+        },
+        onSuccess: async (rzpResponse) => {
+          setVerifyingPayment(true);
+          setServerOrderError("");
+          try {
+            const verified = await paymentApiService.verifyRazorpayPayment({
+              razorpay_order_id: rzpResponse.razorpay_order_id,
+              razorpay_payment_id: rzpResponse.razorpay_payment_id,
+              razorpay_signature: rzpResponse.razorpay_signature,
+            });
+            handlePaymentConfirmed(verified.order || order);
+          } catch (verifyErr) {
+            setVerifyingPayment(false);
+            setServerOrderError(
+              verifyErr instanceof Error
+                ? verifyErr.message
+                : "Payment verification failed. Please contact support with your order reference.",
+            );
+          }
+        },
+        onFailed: async (reason) => {
+          await paymentApiService
+            .reportRazorpayFailure({
+              order_id: order.id,
+              razorpay_order_id: razorpayOrderId,
+              reason,
+            })
+            .catch(() => {});
+
+          if (onPaymentFailedRef.current) {
+            onPaymentFailedRef.current(order.id, reason);
+          } else {
+            setServerOrderError(reason || "Payment failed. Please try again.");
+          }
+        },
+        onDismiss: () => {
+          setServerOrderError(
+            "Payment cancelled. Click Pay & Place Order whenever you are ready to retry.",
+          );
+        },
+      });
     } catch (err) {
       if (err instanceof CheckoutApiError && err.fieldErrors) {
         setFieldErrors((prev) => ({ ...prev, ...err.fieldErrors }));
@@ -531,8 +588,7 @@ export function useCheckoutForm(mode: CheckoutMode) {
     shippingFee,
     grandTotal,
     completedOrder,
-    pendingPayment,
-    setPendingPayment,
+    verifyingPayment,
     verifyPinCode,
     handleStateChange,
     validateSingleField,

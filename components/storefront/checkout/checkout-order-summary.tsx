@@ -24,6 +24,7 @@ type CheckoutOrderSummaryProps = {
   serverOrderError: string;
   lookingUpPin: boolean;
   submittingOrder: boolean;
+  verifyingPayment?: boolean;
   onPromoInputChange: (val: string) => void;
   onApplyPromo: () => void;
 };
@@ -56,12 +57,14 @@ function OrderModeBadge({
 
 function getCheckoutSubmitLabel(
   submittingOrder: boolean,
+  verifyingPayment: boolean,
   lookingUpPin: boolean,
   isBulk: boolean,
   isBuyNow: boolean,
   grandTotal: number,
 ): string {
-  if (submittingOrder) return "Initiating UPI...";
+  if (verifyingPayment) return "Verifying Payment...";
+  if (submittingOrder) return "Opening Razorpay...";
   if (lookingUpPin) return "Verifying PIN...";
   const totalText = formatPrice(grandTotal);
   if (isBulk) return `Pay & Place Bulk Order · ${totalText}`;
@@ -88,11 +91,13 @@ export function CheckoutOrderSummary({
   serverOrderError,
   lookingUpPin,
   submittingOrder,
+  verifyingPayment = false,
   onPromoInputChange,
   onApplyPromo,
 }: CheckoutOrderSummaryProps) {
   const submitLabel = getCheckoutSubmitLabel(
     submittingOrder,
+    verifyingPayment,
     lookingUpPin,
     isBulk,
     isBuyNow,
@@ -204,7 +209,7 @@ export function CheckoutOrderSummary({
 
       <button
         type="submit"
-        disabled={lookingUpPin || submittingOrder}
+        disabled={lookingUpPin || submittingOrder || verifyingPayment}
         className="mt-5 w-full rounded-xl bg-primary py-4 text-[10px] font-semibold uppercase tracking-[0.18em] text-white transition hover:bg-primary/90 disabled:opacity-50"
       >
         {submitLabel}

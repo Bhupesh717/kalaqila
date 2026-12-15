@@ -42,15 +42,23 @@ export type PaymentOrderSummary = {
 
 export type CheckoutInitiationResponse = {
   order: PaymentOrderSummary;
-  upiIntentUrl: string | null;
-  custRefNum: string;
-  order_no: string;
+  gateway?: string;
+  keyId?: string | null;
+  razorpayOrderId?: string | null;
+  amount?: number;
+  currency?: string;
+};
+
+export type RazorpayVerifyPayload = {
+  razorpay_order_id: string;
+  razorpay_payment_id: string;
+  razorpay_signature: string;
 };
 
 export type PaymentStatusResponse = {
   orderId: string;
   orderReference: string;
-  custRefNum: string;
+  razorpayOrderId?: string;
   paymentStatus: "pending" | "paid" | "failed" | "refunded";
   orderStatus: string;
   gatewayTxnId?: string | null;
@@ -66,20 +74,52 @@ const parsePaymentEnvelope = <T,>(response: Response) =>
 
 export const paymentApiService = {
   /**
-   * Poll PrimeXPay payment status for an active UPI Intent / QR session.
+   * Verify Razorpay Checkout signature with backend and finalize the order.
    */
-  async checkStatus(orderNo: string): Promise<PaymentStatusResponse> {
-    const response = await apiFetch("/api/primexpay/check-status", {
+  async verifyRazorpayPayment(
+    payload: RazorpayVerifyPayload,
+  ): Promise<PaymentStatusResponse> {
+    const response = await apiFetch("/api/razorpay/verify", {
       method: "POST",
       headers: getCustomerAuthHeaders(true),
-      body: JSON.stringify({ order_no: orderNo }),
+      body: JSON.stringify(payload),
       cache: "no-store",
     });
     return parsePaymentEnvelope<PaymentStatusResponse>(response);
   },
 
   /**
-   * Create a fresh PrimeXPay UPI Intent for an unpaid / failed order.
+   * Report a failed Razorpay Checkout attempt while keeping the order retryable.
+   */
+  async reportRazorpayFailure(payload: {
+    order_id?: string;
+    razorpay_order_id?: string;
+    reason?: string;
+  }): Promise<PaymentStatusResponse> {
+    const response = await apiFetch("/api/razorpay/failed", {
+      method: "POST",
+      headers: getCustomerAuthHeaders(true),
+      body: JSON.stringify(payload),
+      cache: "no-store",
+    });
+    return parsePaymentEnvelope<PaymentStatusResponse>(response);
+  },
+
+  /**
+   * Check Razorpay order payment status for recovery/polling.
+   */
+  async checkStatus(ref: string): Promise<PaymentStatusResponse> {
+    const response = await apiFetch("/api/razorpay/check-status", {
+      method: "POST",
+      headers: getCustomerAuthHeaders(true),
+      body: JSON.stringify({ razorpay_order_id: ref, order_id: ref }),
+      cache: "no-store",
+    });
+    return parsePaymentEnvelope<PaymentStatusResponse>(response);
+  },
+
+  /**
+   * Create a fresh Razorpay order for an unpaid / failed Kala Qila order.
    */
   async retryOrderPayment(orderId: string): Promise<CheckoutInitiationResponse> {
     const response = await apiFetch(

@@ -3,8 +3,8 @@
 import { Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
+import { Loader2 } from "lucide-react";
 import { PageIntro, SiteFooter, SiteHeader } from "@/components/site-shell";
-import { UpiQrPaymentModal } from "@/components/storefront/upi-qr-payment-modal";
 import { CheckoutSuccessCard } from "@/components/storefront/checkout/checkout-success-card";
 import { CheckoutShippingForm } from "@/components/storefront/checkout/checkout-shipping-form";
 import { CheckoutOrderSummary } from "@/components/storefront/checkout/checkout-order-summary";
@@ -50,7 +50,11 @@ function CheckoutForm() {
   const isBulk = searchParams.get("bulk") === "1";
   const isBuyNow = !isBulk && searchParams.get("buyNow") === "1";
   const checkoutMode = isBulk ? "bulk" : isBuyNow ? "buyNow" : "cart";
-  const form = useCheckoutForm(checkoutMode);
+  const form = useCheckoutForm(checkoutMode, {
+    onPaymentFailed: (orderId) => {
+      router.push(`/payment-failed?order_id=${encodeURIComponent(orderId)}`);
+    },
+  });
   const { settings } = useSiteSettings();
 
   return (
@@ -61,8 +65,8 @@ function CheckoutForm() {
         title={form.completedOrder ? "Thank you" : "A few details"}
         copy={
           form.completedOrder
-            ? "Your UPI payment is confirmed and your order is being prepared for dispatch."
-            : "Enter your delivery details and complete payment securely via UPI / QR."
+            ? "Your payment is confirmed and your order is being prepared for dispatch."
+            : "Enter your delivery details and complete payment securely via Razorpay (UPI, Cards, Net Banking & Wallets)."
         }
       />
       <div className="container mx-auto px-4 py-8 sm:px-6 sm:py-12">
@@ -120,6 +124,7 @@ function CheckoutForm() {
               serverOrderError={form.serverOrderError}
               lookingUpPin={form.lookingUpPin}
               submittingOrder={form.submittingOrder}
+              verifyingPayment={form.verifyingPayment}
               onPromoInputChange={form.setPromoInput}
               onApplyPromo={form.applyPromoCode}
             />
@@ -129,32 +134,22 @@ function CheckoutForm() {
         )}
       </div>
 
-      {form.pendingPayment && (
-        <UpiQrPaymentModal
-          open
-          upiIntentUrl={form.pendingPayment.upiIntentUrl}
-          custRefNum={form.pendingPayment.custRefNum}
-          orderReference={form.pendingPayment.orderReference}
-          amount={form.pendingPayment.amount}
-          onPaid={(status) =>
-            form.handlePaymentConfirmed(
-              status.order || form.pendingPayment!.orderPayload,
-            )
-          }
-          onFailed={(status) => {
-            const fallbackId = form.pendingPayment?.orderPayload.id || "";
-            form.setPendingPayment(null);
-            router.push(
-              `/payment-failed?order_id=${encodeURIComponent(status.orderId || fallbackId)}`,
-            );
-          }}
-          onCancel={() => {
-            form.setPendingPayment(null);
-            form.setServerOrderError(
-              "Payment cancelled. Click Pay & Place Order to generate a fresh UPI QR.",
-            );
-          }}
-        />
+      {form.verifyingPayment && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs"
+        >
+          <div className="w-full max-w-sm rounded-2xl border border-border bg-white p-7 text-center shadow-2xl">
+            <Loader2 size={28} className="mx-auto animate-spin text-accent" />
+            <h3 className="mt-4 font-serif text-xl text-primary">
+              Verifying Payment
+            </h3>
+            <p className="mt-1.5 text-xs leading-5 text-muted-foreground">
+              Confirming your Razorpay transaction securely. Please do not close or refresh this window.
+            </p>
+          </div>
+        </div>
       )}
 
       <SiteFooter />

@@ -5,29 +5,25 @@ import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { AlertCircle, Loader2, RefreshCw } from "lucide-react";
 import { PageIntro, SiteFooter, SiteHeader } from "@/components/site-shell";
-import { UpiQrPaymentModal } from "@/components/storefront/upi-qr-payment-modal";
 import { formatPrice } from "@/src/lib/store/catalog";
 import { useSiteSettings } from "@/components/providers/site-settings-provider";
 import {
   paymentApiService,
   type PaymentOrderSummary,
 } from "@/src/lib/api/services/payment-service";
+import { openRazorpayCheckout } from "@/src/lib/payments/razorpay";
 
 function PaymentFailedContent() {
   const searchParams = useSearchParams();
   const router = useRouter();
   const orderId = searchParams.get("order_id") || searchParams.get("orderId") || "";
+  const { settings } = useSiteSettings();
 
   const [order, setOrder] = useState<PaymentOrderSummary | null>(null);
   const [loading, setLoading] = useState(Boolean(orderId));
   const [retrying, setRetrying] = useState(false);
+  const [verifying, setVerifying] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
-  const [retryModal, setRetryModal] = useState<{
-    upiIntentUrl: string;
-    custRefNum: string;
-    orderReference: string;
-    amount: number;
-  } | null>(null);
 
   useEffect(() => {
     if (!orderId) return;
@@ -35,10 +31,28 @@ function PaymentFailedContent() {
 
     paymentApiService
       .getOrder(orderId)
-      .then((data) => {
+      .then(async (data) => {
+        if (!active) return;
+        if (data.paymentStatus === "paid") {
+          router.replace(`/payment-success?order_id=${encodeURIComponent(data.id)}`);
+          return;
+        }
+        // Check with Razorpay in case webhook/payment completed in the background
+        try {
+          const status = await paymentApiService.checkStatus(data.id);
+          if (!active) return;
+          if (status.paymentStatus === "paid") {
+            router.replace(
+              `/payment-success?order_id=${encodeURIComponent(status.orderId || data.id)}`,
+            );
+            return;
+          }
+        } catch {
+          // Non-fatal; continue showing retry option
+        }
         if (active) setOrder(data);
       })
-      .catch(() => { })
+      .catch(() => {})
       .finally(() => {
         if (active) setLoading(false);
       });
@@ -46,7 +60,7 @@ function PaymentFailedContent() {
     return () => {
       active = false;
     };
-  }, [orderId]);
+  }, [orderId, router]);
 
   async function handleRetry() {
     if (!order) {
@@ -58,14 +72,69 @@ function PaymentFailedContent() {
     setErrorMsg("");
     try {
       const data = await paymentApiService.retryOrderPayment(order.id);
-      if (data.upiIntentUrl) {
-        setRetryModal({
-          upiIntentUrl: data.upiIntentUrl,
-          custRefNum: data.custRefNum || data.order_no,
-          orderReference: data.order.reference || order.reference,
-          amount: data.order.total || order.total,
-        });
+
+      if (data.order.paymentStatus === "paid") {
+        router.push(`/payment-success?order_id=${encodeURIComponent(data.order.id)}`);
+        return;
       }
+
+      if (!data.keyId || !data.razorpayOrderId) {
+        throw new Error("Could not initialize Razorpay checkout.");
+      }
+
+      const razorpayOrderId = data.razorpayOrderId;
+
+      await openRazorpayCheckout({
+        keyId: data.keyId,
+        razorpayOrderId,
+        amount: data.amount ?? Math.round((data.order.total || order.total) * 100),
+        currency: data.currency || "INR",
+        brandName: settings.brand_name || "Kala Qila",
+        description: `Order ${data.order.reference || order.reference}`,
+        prefill: {
+          name: data.order.customerName || order.customerName,
+          email: data.order.customerEmail || order.customerEmail,
+          contact: data.order.customerPhone || order.customerPhone,
+        },
+        notes: {
+          order_id: data.order.id,
+          order_reference: data.order.reference || order.reference,
+        },
+        onSuccess: async (rzpResponse) => {
+          setVerifying(true);
+          setErrorMsg("");
+          try {
+            const verified = await paymentApiService.verifyRazorpayPayment({
+              razorpay_order_id: rzpResponse.razorpay_order_id,
+              razorpay_payment_id: rzpResponse.razorpay_payment_id,
+              razorpay_signature: rzpResponse.razorpay_signature,
+            });
+            router.push(
+              `/payment-success?order_id=${encodeURIComponent(verified.orderId || data.order.id)}`,
+            );
+          } catch (verifyErr) {
+            setVerifying(false);
+            setErrorMsg(
+              verifyErr instanceof Error
+                ? verifyErr.message
+                : "Payment verification failed. Please contact support.",
+            );
+          }
+        },
+        onFailed: async (reason) => {
+          await paymentApiService
+            .reportRazorpayFailure({
+              order_id: data.order.id,
+              razorpay_order_id: razorpayOrderId,
+              reason,
+            })
+            .catch(() => {});
+          setErrorMsg(reason || "Payment failed again. Please try another payment method.");
+        },
+        onDismiss: () => {
+          setErrorMsg("Payment cancelled. Click Retry Payment whenever you are ready.");
+        },
+      });
     } catch (err) {
       setErrorMsg(
         err instanceof Error ? err.message : "Could not initiate payment retry.",
@@ -78,10 +147,12 @@ function PaymentFailedContent() {
   return (
     <section className="container mx-auto max-w-2xl px-4 py-12 sm:px-6 sm:py-16">
       <div className="rounded-2xl border border-border bg-white p-7 text-center shadow-xs sm:p-10">
-        {loading ? (
+        {loading || verifying ? (
           <div className="py-8">
             <Loader2 size={26} className="mx-auto animate-spin text-accent" />
-            <p className="mt-3 text-xs text-muted-foreground">Loading order status...</p>
+            <p className="mt-3 text-xs text-muted-foreground">
+              {verifying ? "Verifying your payment securely..." : "Checking order status..."}
+            </p>
           </div>
         ) : (
           <>
@@ -99,7 +170,8 @@ function PaymentFailedContent() {
               Payment Not Completed
             </h2>
             <p className="mt-2 text-sm text-muted-foreground">
-              Your UPI payment was cancelled, timed out, or could not be confirmed. No amount has been charged — or if debited, it will be reversed automatically.
+              Your payment was cancelled, declined, or could not be confirmed. If any amount was
+              debited, it will be automatically reversed by your bank within 3–5 business days.
             </p>
 
             {order && (
@@ -117,7 +189,7 @@ function PaymentFailedContent() {
             <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
               <button
                 type="button"
-                disabled={retrying}
+                disabled={retrying || verifying}
                 onClick={handleRetry}
                 className="inline-flex items-center gap-2 rounded-lg bg-primary px-6 py-3 text-[11px] font-semibold uppercase tracking-[0.16em] text-white transition hover:bg-primary/90 disabled:opacity-50"
               >
@@ -126,7 +198,7 @@ function PaymentFailedContent() {
                 ) : (
                   <RefreshCw size={15} />
                 )}
-                {order ? "Retry UPI Payment" : "Return to Checkout"}
+                {order ? "Retry Payment" : "Return to Checkout"}
               </button>
               <Link
                 href="/contact"
@@ -138,30 +210,6 @@ function PaymentFailedContent() {
           </>
         )}
       </div>
-
-      {retryModal && (
-        <UpiQrPaymentModal
-          open
-          upiIntentUrl={retryModal.upiIntentUrl}
-          custRefNum={retryModal.custRefNum}
-          orderReference={retryModal.orderReference}
-          amount={retryModal.amount}
-          onPaid={(status) => {
-            setRetryModal(null);
-            router.push(
-              `/payment-success?order_id=${encodeURIComponent(status.orderId || orderId)}`,
-            );
-          }}
-          onFailed={() => {
-            setRetryModal(null);
-            setErrorMsg("Payment failed again. Please verify your UPI app and try again.");
-          }}
-          onCancel={() => {
-            setRetryModal(null);
-            setErrorMsg("Payment cancelled. Click Retry UPI Payment whenever ready.");
-          }}
-        />
-      )}
     </section>
   );
 }
@@ -177,7 +225,7 @@ export default function PaymentFailedPage() {
       <PageIntro
         eyebrow={`${brand} · Payment Status`}
         title="Payment Incomplete"
-        copy={`Retry your UPI payment safely or reach out to our ${city} concierge for help.`}
+        copy={`Retry your payment safely via Razorpay or reach out to our ${city} concierge for help.`}
       />
       <Suspense
         fallback={

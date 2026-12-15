@@ -77,7 +77,7 @@ function PaymentSuccessContent() {
               {order ? `Thank you, ${order.customerName}` : "Payment Successful"}
             </h2>
             <p className="mt-2 text-sm text-muted-foreground">
-              Your UPI payment has been confirmed and your order is now being prepared for dispatch.
+              Your payment has been confirmed and your order is now being prepared for dispatch.
             </p>
           </div>
 

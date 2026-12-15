@@ -1,6 +1,6 @@
 "use client";
 
-import { Loader2, LockKeyhole, MapPinCheck, QrCode } from "lucide-react";
+import { Loader2, LockKeyhole, MapPinCheck, ShieldCheck } from "lucide-react";
 import type {
   CheckoutFieldErrors,
   CheckoutFieldName,
@@ -120,24 +120,29 @@ function PaymentMethodSection() {
             <input
               type="radio"
               name="paymentMethod"
-              value="UPI / QR"
+              value="Razorpay"
               checked
               readOnly
               className="accent-accent"
             />
-            <QrCode size={16} className="text-accent" />
-            <span>UPI / QR (Google Pay, PhonePe, Paytm, BHIM)</span>
+            <ShieldCheck size={16} className="text-accent" />
+            <span>
+              Razorpay Secure Checkout{" "}
+              <span className="text-muted-foreground font-normal">
+                (UPI, Cards, Net Banking, Wallets)
+              </span>
+            </span>
           </span>
-          <span className="rounded bg-accent/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-accent">
-            Instant
+          <span className="shrink-0 rounded bg-accent/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-accent">
+            256-bit SSL
           </span>
         </label>
       </div>
       <div className="mt-6 flex gap-3 border-t border-border pt-5 text-xs leading-5 text-muted-foreground">
         <LockKeyhole size={15} className="mt-0.5 shrink-0 text-emerald-600" />
         <p>
-          Pay securely using any UPI app. On desktop, scan the instant QR code; on mobile, approve
-          directly inside your UPI app.
+          Pay securely via Razorpay using Google Pay, PhonePe, Paytm, Credit/Debit Cards, Net
+          Banking, or Wallets. Every transaction is verified cryptographically.
         </p>
       </div>
     </>
