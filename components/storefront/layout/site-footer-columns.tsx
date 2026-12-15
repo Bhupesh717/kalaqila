@@ -324,13 +324,7 @@ export function SiteFooterColumns({
             >
               Terms &amp; Conditions
             </Link>
-            <span className="text-white/20">·</span>
-            <Link
-              href="/admin/login"
-              className="transition hover:text-white hover:underline underline-offset-4"
-            >
-              Admin Portal
-            </Link>
+
           </div>
         </div>
       </div>
