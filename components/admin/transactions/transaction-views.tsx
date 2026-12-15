@@ -1,6 +1,7 @@
 "use client";
 
-import { AlertCircle, CheckCircle2, Clock, Eye, X, XCircle } from "lucide-react";
+import { useState } from "react";
+import { AlertCircle, Check, CheckCircle2, Clock, Copy, Eye, X, XCircle } from "lucide-react";
 import type { AdminTransaction } from "@/src/lib/api/services/transaction-service";
 
 export function TransactionStatusBadge({ status }: { status: string }) {
@@ -67,7 +68,14 @@ export function TransactionsTable({
               className="border-t border-border text-muted-foreground transition hover:bg-background/50"
             >
               <td className="px-4 py-3.5 font-mono text-xs font-medium text-primary sm:px-5">
-                {txn.transactionId}
+                <div>
+                  <p>{txn.transactionId}</p>
+                  {txn.gatewayTransactionId && (
+                    <p className="mt-0.5 text-[10px] font-normal text-muted-foreground">
+                      Pay ID: {txn.gatewayTransactionId}
+                    </p>
+                  )}
+                </div>
               </td>
               <td className="px-4 py-3.5 sm:px-5">
                 <span className="font-mono text-xs font-semibold text-accent">
@@ -121,6 +129,16 @@ export function TransactionReceiptDialog({
   transaction: AdminTransaction;
   onClose: () => void;
 }) {
+  const [copiedId, setCopiedId] = useState(false);
+
+  function copyPaymentId(value: string) {
+    if (typeof navigator === "undefined" || !navigator.clipboard) return;
+    navigator.clipboard.writeText(value).then(() => {
+      setCopiedId(true);
+      setTimeout(() => setCopiedId(false), 1800);
+    }).catch(() => {});
+  }
+
   return (
     <dialog
       open
@@ -164,6 +182,25 @@ export function TransactionReceiptDialog({
           <div className="flex justify-between border-b border-border pb-2">
             <span className="text-muted-foreground">Order Reference:</span>
             <span className="font-mono font-medium text-accent">{transaction.orderReference}</span>
+          </div>
+          <div className="flex items-center justify-between border-b border-border pb-2">
+            <span className="text-muted-foreground">Payment ID:</span>
+            {transaction.gatewayTransactionId ? (
+              <span className="inline-flex items-center gap-1.5 font-mono font-medium text-primary">
+                <span>{transaction.gatewayTransactionId}</span>
+                <button
+                  type="button"
+                  onClick={() => copyPaymentId(transaction.gatewayTransactionId!)}
+                  title="Copy Payment ID"
+                  aria-label="Copy Payment ID"
+                  className="rounded p-1 text-muted-foreground transition hover:bg-secondary hover:text-primary"
+                >
+                  {copiedId ? <Check size={12} className="text-success" /> : <Copy size={12} />}
+                </button>
+              </span>
+            ) : (
+              <span className="text-muted-foreground">—</span>
+            )}
           </div>
           <div className="flex justify-between border-b border-border pb-2">
             <span className="text-muted-foreground">Customer:</span>

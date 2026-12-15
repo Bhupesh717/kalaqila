@@ -61,6 +61,7 @@ export default function AdminTransactionsPage() {
       if (!q) return true;
       return (
         item.transactionId.toLowerCase().includes(q) ||
+        (item.gatewayTransactionId && item.gatewayTransactionId.toLowerCase().includes(q)) ||
         item.orderReference.toLowerCase().includes(q) ||
         item.customer.toLowerCase().includes(q) ||
         (item.email && item.email.toLowerCase().includes(q)) ||
