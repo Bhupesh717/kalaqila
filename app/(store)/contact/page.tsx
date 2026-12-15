@@ -6,14 +6,14 @@ import { buildBreadcrumbSchema } from "@/src/lib/seo/schema-builders";
 import { createPageMetadata } from "@/src/lib/seo/site-metadata";
 
 export const metadata: Metadata = createPageMetadata({
-  title: "Contact & Trade Inquiries",
+  title: "Contact & B2B Inquiries",
   description:
-    "Contact Kala Qila in Jaipur for handloom textile sourcing, handicrafts, D2C retail orders, global export consignments, and enterprise IT projects.",
+    "Contact Kala Qila in Jaipur for handloom textile sourcing, ethnic & contemporary fashion orders, and B2B wholesale clothing inquiries.",
   path: "/contact",
   keywords: [
     "Contact Kala Qila",
-    "Jaipur textile export inquiry",
-    "Bulk handicraft order India",
+    "Jaipur clothing wholesale inquiry",
+    "Bulk apparel order India",
     "Kala Qila customer support",
   ],
 });
@@ -31,7 +31,7 @@ export default function ContactPage() {
       <PageIntro
         eyebrow="We would love to hear from you"
         title="Contact Kala Qila"
-        copy="Questions about textiles, handicrafts, bulk exports, D2C orders, or enterprise IT? Our Jaipur team is ready to assist."
+        copy="Questions about clothing collections, handloom fabrics, B2B wholesale orders, or sizing? Our Jaipur team is ready to assist."
       />
       <ContactPageClient />
       <SiteFooter />

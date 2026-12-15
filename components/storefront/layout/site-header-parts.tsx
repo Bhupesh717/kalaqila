@@ -166,7 +166,7 @@ export function SiteHeaderSearchBar({
           type="search"
           value={searchQuery}
           onChange={(event) => onQueryChange(event.target.value)}
-          placeholder="Search textiles, handicrafts, e-commerce kits, export lots, IT portals..."
+          placeholder="Search kurtas, sarees, handloom fabrics, ethnic fashion, B2B lots..."
           aria-label="Search collection"
           className="w-full bg-transparent py-1 text-sm text-foreground outline-none placeholder:text-muted-foreground/70"
         />

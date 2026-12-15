@@ -30,7 +30,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
   return createPageMetadata({
     title:
-      seo?.title || "Kala Qila | Textile, Handicraft, E-Commerce, Export & IT",
+      seo?.title || "Kala Qila | Clothing, Fashion & B2B Apparel",
     description: seo?.description,
     path: seo?.canonicalPath || "/",
     image: seo?.ogImage,
@@ -56,7 +56,7 @@ export default async function HomePage() {
             name: "Featured Kala Qila Collections",
             description:
               home.seo?.description ||
-              "Curated offerings across Indian handloom textiles, handicrafts, e-commerce, global exports, and enterprise IT.",
+              "Curated offerings across Indian handloom textiles, ethnic & contemporary fashion, and B2B wholesale apparel.",
             path: "/",
             products: home.featuredProducts,
           }),
@@ -103,7 +103,7 @@ export default async function HomePage() {
 
       <HomeIntroSection />
 
-      <WhyChooseUsSection description="Bridging handloom textiles, authentic Indian handicrafts, D2C e-commerce, global export logistics, and scalable enterprise IT solutions." />
+      <WhyChooseUsSection description="Bridging handloom textiles, ethnic & contemporary fashion, and scalable B2B wholesale apparel fulfillment from Jaipur." />
 
       <CustomerReviews />
 

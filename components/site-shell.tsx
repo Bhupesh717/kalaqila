@@ -228,7 +228,7 @@ export function SiteHeader({
         <div className="relative bg-primary px-8 py-1.5 text-center text-[10px] font-medium tracking-[0.16em] text-primary-foreground">
           <span>
             {settings.announcement_text ||
-              `${settings.brand_name} · Textile, Handicraft, E-Commerce, Export & IT · Free Shipping above ₹${Number(settings.free_shipping_threshold).toLocaleString("en-IN")}`}
+              `${settings.brand_name} · Clothing, Fashion & B2B Apparel · Free Shipping above ₹${Number(settings.free_shipping_threshold).toLocaleString("en-IN")}`}
           </span>
           <button
             type="button"

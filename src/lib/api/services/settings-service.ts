@@ -28,15 +28,15 @@ export type WebsiteSettings = {
 
 export const DEFAULT_WEBSITE_SETTINGS: WebsiteSettings = {
   brand_name: "Kala Qila",
-  tagline: "Textile, Handicraft, E-Commerce, Export & IT",
+  tagline: "Clothing, Fashion & B2B Apparel",
   support_email: "hello@kalaqila.in",
   support_phone: "+91 98765 43210",
   whatsapp_number: "+91 98765 43210",
-  address: "Plot No. 12, Industrial & Craft Hub, Mansarovar",
+  address: "Plot No. 12, Textile & Apparel Hub, Mansarovar",
   city: "Jaipur",
   state: "Rajasthan",
   pincode: "302001",
-  announcement_text: "Global Export, Handloom Textiles, Handicrafts & Enterprise IT Solutions — Free India Shipping above ₹1,999",
+  announcement_text: "Handloom Textiles, Ethnic & Contemporary Fashion & B2B Wholesale — Free India Shipping above ₹1,999",
   free_shipping_threshold: 1999,
   default_shipping_fee: 99,
   bulk_discount_tiers: [
@@ -50,8 +50,8 @@ export const DEFAULT_WEBSITE_SETTINGS: WebsiteSettings = {
   instagram_url: "https://instagram.com/kalaqila",
   facebook_url: "https://facebook.com/kalaqila",
   youtube_url: "",
-  meta_title: "Kala Qila — Textile, Handicraft, E-Commerce, Export & IT",
-  meta_description: "Handloom textiles, authentic Indian handicrafts, D2C e-commerce, global export consignments, and enterprise IT solutions.",
+  meta_title: "Kala Qila — Clothing, Fashion & B2B Apparel",
+  meta_description: "Handloom textiles, ethnic & contemporary fashion, and B2B wholesale apparel crafted in Jaipur.",
 };
 
 const parseEnvelope = <T>(response: Response) =>

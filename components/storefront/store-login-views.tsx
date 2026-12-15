@@ -32,11 +32,11 @@ export function StoreLoginBrandPanel() {
           Member access
         </p>
         <h1 className="mt-4 font-serif text-4xl leading-tight">
-          Heritage craft, global export, and modern digital commerce.
+          Handloom textiles, curated fashion, and B2B apparel.
         </h1>
         <p className="mt-4 text-sm leading-6 text-primary-foreground/80">
-          Sign in to revisit your saved items, track orders &amp; shipments, and
-          explore Textile, Handicraft, E-Commerce, Export &amp; IT solutions.
+          Sign in to revisit your saved styles, track orders &amp; shipments, and
+          explore Clothing, Fashion &amp; B2B Wholesale collections.
         </p>
       </div>
       <p className="text-[10px] uppercase tracking-[0.2em] text-emerald-100/80">

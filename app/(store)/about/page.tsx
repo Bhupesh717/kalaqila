@@ -17,16 +17,16 @@ import {
 import { createPageMetadata } from "@/src/lib/seo/site-metadata";
 
 export const metadata: Metadata = createPageMetadata({
-  title: "Our Story — Heritage Craft, Global Export & IT",
+  title: "Our Story — Clothing, Fashion & B2B Apparel",
   description:
-    "Discover Kala Qila in Jaipur — bridging handloom textiles, authentic Indian handicrafts, D2C e-commerce, global export logistics, and enterprise IT solutions.",
+    "Discover Kala Qila in Jaipur — crafting handloom textiles, ethnic & contemporary fashion, and reliable B2B wholesale apparel collections.",
   path: "/about",
-  image: "/about/about-hero.jpg",
+  image: "/about/about-fashion-hero.jpg",
   keywords: [
     "About Kala Qila",
-    "Jaipur handloom house",
-    "Indian craft export company",
-    "Kala Qila IT and e-commerce",
+    "Jaipur fashion atelier",
+    "B2B clothing wholesale India",
+    "Handloom fashion brand",
   ],
 });
 
@@ -46,8 +46,8 @@ export default function AboutPage() {
 
       <PageIntro
         eyebrow="The house of Kala Qila"
-        title="Heritage Craft Meets Global Trade &amp; Digital Innovation"
-        copy="Bridging traditional Indian handloom textiles and artisanal handicrafts with modern D2C e-commerce, international export logistics, and enterprise IT solutions."
+        title="Heritage Textiles Meet Modern Fashion & B2B"
+        copy="Crafting traditional Indian handloom textiles, contemporary clothing collections, and dependable B2B wholesale apparel from Jaipur."
       />
 
       <AboutHighlightsSection />
@@ -58,7 +58,7 @@ export default function AboutPage() {
 
       <AboutProcessSection />
 
-      <WhyChooseUsSection description="Trusted by global importers, boutique retailers, and D2C brands for authentic textiles, handcrafted artistry, export compliance, and scalable IT systems." />
+      <WhyChooseUsSection description="Trusted by fashion boutiques, multi-brand retailers, and wardrobe shoppers for authentic textiles, tailored apparel, and reliable B2B wholesale fulfillment." />
 
       <AboutQuoteAndSupportSection />
 

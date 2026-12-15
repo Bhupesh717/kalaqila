@@ -22,7 +22,7 @@ export function InventoryManager() {
           </p>
           <h1 className="mt-2 font-serif text-4xl text-primary">Inventory</h1>
           <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
-            Track SKU-level stock across Textile, Handicraft, E-Commerce, Export &amp; IT. Any
+            Track SKU-level stock across Handloom Textiles, Fashion &amp; B2B Apparel. Any
             adjustment updates product totals and storefront availability immediately.
           </p>
         </div>

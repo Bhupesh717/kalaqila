@@ -45,10 +45,9 @@ const LOG_TYPE_BADGE: Record<string, string> = {
 const CATEGORY_FILTER_OPTIONS = [
   { value: "all", label: "All Categories" },
   { value: "textile", label: "Textile" },
-  { value: "handicraft", label: "Handicraft" },
-  { value: "e-commerce", label: "E-commerce" },
-  { value: "export", label: "Export" },
-  { value: "it", label: "IT" },
+  { value: "fashion", label: "Fashion" },
+  { value: "b2b-wholesale", label: "B2B Wholesale" },
+  { value: "kids-wear", label: "Kids Wear" },
 ];
 
 // Formatting moved to inventoryApiService.getOverview to keep render pure.

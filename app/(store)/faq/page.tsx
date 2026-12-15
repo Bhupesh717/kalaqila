@@ -12,13 +12,13 @@ import { createPageMetadata } from "@/src/lib/seo/site-metadata";
 export const metadata: Metadata = createPageMetadata({
   title: "Frequently Asked Questions (FAQ)",
   description:
-    "Direct answers to common questions about Kala Qila textiles, handicrafts, D2C e-commerce orders, global export lots, IT platforms, shipping, and returns.",
+    "Direct answers to common questions about Kala Qila clothing, handloom fabrics, sizing, B2B wholesale orders, shipping, and returns.",
   path: "/faq",
   keywords: [
     "Kala Qila FAQ",
     "Kala Qila shipping policy",
-    "Global export MOQ India",
-    "Handloom textile care",
+    "B2B wholesale MOQ India",
+    "Handloom fabric care",
   ],
 });
 
@@ -39,7 +39,7 @@ export default function FaqPage() {
       <PageIntro
         eyebrow="Help & Support Center"
         title="Frequently Asked Questions"
-        copy="Everything you need to know about textiles, handicrafts, bulk exports, IT solutions, orders, and shipping at Kala Qila."
+        copy="Everything you need to know about fabrics, clothing sizing, B2B bulk orders, delivery, and returns at Kala Qila."
       />
 
       <FaqContent />

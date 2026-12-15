@@ -64,7 +64,7 @@ export const MASTER_META: Record<
     label: "Category",
     plural: "Categories",
     description:
-      "Manage Kala Qila main categories (Textile, Handicraft, E-commerce, Export, IT), cover visuals, and visibility.",
+      "Manage Kala Qila main categories (Textile, Fashion, B2B Wholesale, Kids Wear), cover visuals, and visibility.",
     placeholderName: "e.g., Textile",
     placeholderDesc: "Short note about this domain category...",
     supportsImage: true,
@@ -73,9 +73,9 @@ export const MASTER_META: Record<
     label: "Sub Category",
     plural: "Sub Categories",
     description:
-      "Maintain sub-categories mapped to Textile, Handicraft, E-commerce, Export, and IT.",
+      "Maintain sub-categories mapped to Textile, Fashion, B2B Wholesale, and Kids Wear.",
     placeholderName: "e.g., Handloom & Silk Fabrics",
-    placeholderDesc: "Short note on product line, craft, or solution...",
+    placeholderDesc: "Short note on apparel line or fabric collection...",
     supportsImage: false,
     supportsCategory: true,
   },
@@ -93,9 +93,9 @@ export const MASTER_META: Record<
     label: "Size",
     plural: "Sizes",
     description:
-      "Maintain standardized sizes & pack tiers across Textile (S, M, L, 5m Cut), Handicraft (8 in, 12 in), Export (Pack of 25/50), and IT (Starter, Growth, Enterprise).",
+      "Maintain standardized sizes & pack tiers across Apparel (XS, S, M, L, XL), Fabric Cuts (2m, 5m Cut), and B2B Wholesale (Pack of 10/25/50).",
     placeholderName: "e.g., M, 5m Cut, Pack of 25",
-    placeholderDesc: "e.g., 5-meter fabric cut or wholesale pack of 25 units...",
+    placeholderDesc: "e.g., 5-meter fabric cut or B2B wholesale pack of 25 units...",
     supportsImage: false,
     supportsCategory: true,
   },
@@ -112,8 +112,8 @@ export const MASTER_META: Record<
     label: "Tag",
     plural: "Tags",
     description:
-      "Control merchandising badges and highlight tags (such as Bestseller, New Arrival, Export Ready, Handmade, Enterprise).",
-    placeholderName: "e.g., Export Ready",
+      "Control merchandising badges and highlight tags (such as Bestseller, New Arrival, B2B Bulk, Handloom).",
+    placeholderName: "e.g., B2B Bulk",
     placeholderDesc: "Where or when this badge is highlighted...",
     supportsImage: false,
   },

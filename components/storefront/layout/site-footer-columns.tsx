@@ -198,9 +198,9 @@ export function SiteFooterColumns({
               />
             </Link>
             <p className="mt-3.5 max-w-xs text-xs leading-6 text-slate-300/80">
-              Bridging authentic Indian handloom textiles and artisanal
-              handicrafts with D2C e-commerce, global export logistics, and
-              enterprise IT.
+              Bringing authentic Indian handloom textiles, ethnic &amp;
+              contemporary fashion, and B2B wholesale apparel from Jaipur to
+              modern wardrobes and boutiques.
             </p>
             <FooterSocialLinks />
           </div>
@@ -247,7 +247,7 @@ export function SiteFooterColumns({
               Join the {settings.brand_name || "Kala Qila"} Network
             </h3>
             <p className="mt-1.5 text-xs leading-5 text-slate-300/75">
-              New textile &amp; craft drops, export insights &amp; platform updates.
+              New clothing drops, textile stories &amp; B2B lookbook updates.
             </p>
 
             <form

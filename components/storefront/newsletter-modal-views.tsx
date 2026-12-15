@@ -30,17 +30,17 @@ export function NewsletterVisualColumn() {
       <div className="relative z-10">
         <span className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-black/40 px-3 py-1 text-[9px] font-semibold uppercase tracking-[0.22em] text-emerald-100 backdrop-blur-md">
           <Sparkles size={11} className="text-yellow-300" />
-          Jaipur Craft &amp; Trade Hub
+          Jaipur Fashion &amp; B2B Atelier
         </span>
       </div>
 
       <div className="relative z-10 space-y-2">
         <p className="font-serif text-2xl font-bold leading-tight text-white drop-shadow-sm">
-          Heritage Craft &amp; Global Trade
+          Handloom Textiles &amp; Modern Fashion
         </p>
         <p className="text-[11px] leading-relaxed text-emerald-50/80">
-          Handloom textiles, authentic Indian handicrafts, D2C e-commerce,
-          global exports &amp; enterprise IT solutions.
+          Curated ethnic wear, contemporary clothing &amp; reliable B2B wholesale
+          apparel directly from Jaipur.
         </p>
       </div>
     </div>

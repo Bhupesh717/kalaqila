@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 
 export const SITE_NAME = "Kala Qila";
-export const SITE_TAGLINE = "Textile, Handicraft, E-Commerce, Export & IT";
+export const SITE_TAGLINE = "Clothing, Fashion & B2B Apparel";
 export const SITE_DEFAULT_DESCRIPTION =
-  "Kala Qila — Authentic Indian handloom textiles, Jaipur handicrafts, D2C e-commerce bundles, HS-coded global export consignments, and enterprise IT solutions.";
+  "Kala Qila — Handloom textiles, ethnic & contemporary fashion, and reliable B2B wholesale apparel crafted in Jaipur.";
 export const SITE_URL = (
   process.env.NEXT_PUBLIC_SITE_URL || "https://kalaqila.com"
 ).replace(/\/+$/, "");
@@ -15,11 +15,11 @@ export const DEFAULT_PHONE = "+91 98765 43210";
 export const DEFAULT_KEYWORDS = [
   "Kala Qila",
   "Indian handloom textiles",
-  "Jaipur handicrafts",
-  "Bagru block print cotton",
-  "D2C e-commerce India",
-  "global textile export India",
-  "enterprise IT ERP solutions",
+  "Ethnic & contemporary fashion",
+  "Bagru block print clothing",
+  "B2B wholesale apparel India",
+  "Jaipur boutique clothing",
+  "Handloom sarees and kurtas",
 ];
 
 /** Resolves a site-relative path or remote media URL into an absolute canonical URL. */

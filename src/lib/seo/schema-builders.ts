@@ -26,7 +26,7 @@ export function buildOrganizationSchema(
   const phone = settings?.support_phone || DEFAULT_PHONE;
   const city = settings?.city || "Jaipur";
   const state = settings?.state || "Rajasthan";
-  const streetAddress = settings?.address || "Plot No. 12, Industrial & Craft Hub, Mansarovar";
+  const streetAddress = settings?.address || "Plot No. 12, Textile & Apparel Hub, Mansarovar";
   const postalCode = settings?.pincode || "302001";
 
   const sameAs = [
@@ -60,10 +60,10 @@ export function buildOrganizationSchema(
     areaServed: ["IN", "US", "GB", "AE", "EU"],
     knowsAbout: [
       "Indian Handloom Textiles",
-      "Jaipur Handicrafts",
-      "D2C E-Commerce",
-      "Global Export Compliance",
-      "Enterprise IT & ERP Systems",
+      "Ethnic & Contemporary Fashion",
+      "B2B Wholesale Apparel",
+      "Bagru Block Print Clothing",
+      "Private-Label Garment Sourcing",
     ],
     sameAs,
     contactPoint: [

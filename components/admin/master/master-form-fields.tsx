@@ -74,9 +74,9 @@ export function MasterCategoryAssociationField({
           className="mt-1.5 w-full border border-input bg-white px-3 py-2.5 text-xs text-foreground outline-none focus:border-accent"
         >
           <option value="textile">Textile &amp; Apparel (e.g. S, M, L, XL, 2m Cut, 5m Cut...)</option>
-          <option value="handicraft">Handicraft &amp; Decor (e.g. Small (8 in), Medium (12 in), Standard...)</option>
-          <option value="export">E-Commerce &amp; Export Packs (e.g. Pack of 10, Pack of 25, Pack of 50...)</option>
-          <option value="it">IT Plans &amp; Tiers (e.g. Starter, Growth, Enterprise)</option>
+          <option value="fashion">Fashion &amp; Ethnic Wear (e.g. XS, S, M, L, XL, Free Size...)</option>
+          <option value="b2b-wholesale">B2B Wholesale Packs (e.g. Pack of 10, Pack of 25, Pack of 50...)</option>
+          <option value="kids-wear">Kids Wear (e.g. 2-3Y, 4-5Y, 6-7Y...)</option>
         </select>
       </label>
     );
@@ -91,7 +91,7 @@ export function MasterCategoryAssociationField({
           onChange={(event) => onChange(event.target.value)}
           className="mt-1.5 w-full border border-input bg-white px-3 py-2.5 text-xs text-foreground outline-none focus:border-accent"
         >
-          <option value="">Select Parent Category (e.g. Textile, Handicraft, Export, IT)</option>
+          <option value="">Select Parent Category (e.g. Textile, Fashion, B2B Wholesale)</option>
           {parentCategories.map((cat) => (
             <option key={cat.slug} value={cat.slug}>
               {cat.name} ({cat.slug})

@@ -8,87 +8,88 @@ import {
   Gem,
   Mail,
   MapPin,
+  PackageCheck,
   Phone,
   Sparkles,
 } from "lucide-react";
 import { useSiteSettings } from "@/components/providers/site-settings-provider";
-import heroPortrait from "@/public/about/about-hero.jpg";
+import heroPortrait from "@/public/about/about-fashion-hero.jpg";
 import craftDetailImg from "@/public/about/pillar-craft-detail.jpg";
 import pillarTextileImg from "@/public/about/pillar-textile.jpg";
-import pillarHandicraftImg from "@/public/about/pillar-handicraft.jpg";
-import pillarTradeItImg from "@/public/about/pillar-trade-it.jpg";
+import pillarFashionImg from "@/public/about/pillar-fashion.jpg";
+import pillarB2bApparelImg from "@/public/about/pillar-b2b-apparel.jpg";
 
 const ATELIER_METRICS = [
   {
-    value: "5 Verticals",
-    label: "Integrated Ecosystem",
+    value: "3 Core Lines",
+    label: "Fashion & Apparel",
     detail:
-      "Textile, Handicraft, E-Commerce, Global Export & Enterprise IT under one roof",
+      "Handloom textiles, seasonal clothing collections, and B2B wholesale under one roof",
   },
   {
     value: "100%",
-    label: "Export & Craft QA",
+    label: "Fabric & Stitch QA",
     detail:
-      "AZO-free natural dyes, GI-tagged handicrafts, and multi-stage quality inspection",
+      "AZO-free natural dyes, breathable organic cottons, pure silks, and multi-stage garment inspection",
   },
   {
-    value: "25+ Markets",
-    label: "Global Trade Reach",
+    value: "200+ Partners",
+    label: "B2B Retail Network",
     detail:
-      "Compliant container & air-freight dispatch across India, EU, UK, US & Middle East",
+      "Trusted wholesale supply for multi-brand boutiques, fashion labels, and retail buyers across India",
   },
   {
-    value: "24/7 Tech",
-    label: "Digital & ERP Spine",
+    value: "Low MOQs",
+    label: "B2B & Bulk Orders",
     detail:
-      "Real-time SKU inventory, B2B RFQ portals, and omnichannel e-commerce automation",
+      "Flexible wholesale quantities, size-set assortments, and dedicated account support for fashion buyers",
   },
 ] as const;
 
 const CRAFT_PILLARS = [
   {
     number: "01",
-    title: "Handloom Textiles & Zari Weaves",
+    title: "Handloom Textiles & Apparel Fabrics",
     image: pillarTextileImg,
-    alt: "Pure handloom silk and block-printed textiles from Jaipur",
-    copy: "Pure mulberry silks, Bagru & Sanganeri organic cottons, Chanderi weaves, and handworked zari ensembles sourced directly from master weaver clusters.",
+    alt: "Pure handloom silk and block-printed apparel fabrics from Jaipur",
+    copy: "Pure mulberry silks, Bagru & Sanganeri organic cottons, Chanderi weaves, and handworked zari yardage sourced directly for fine clothing.",
   },
   {
     number: "02",
-    title: "Authentic Indian Handicrafts",
-    image: pillarHandicraftImg,
-    alt: "Artisanal Jaipur handicrafts, blue pottery, and brassware",
-    copy: "GI-tagged Jaipur blue pottery, seasoned Sheesham wood carvings, Moradabad brassware, and handwoven cotton dhurries crafted for global interiors and gifting.",
+    title: "Ethnic & Contemporary Fashion",
+    image: pillarFashionImg,
+    alt: "Curated ethnic kurtas, block-printed dresses, and contemporary Indian fashion",
+    copy: "Tailored ethnic ensembles, festive kurtas, hand-block printed dresses, and everyday silhouettes designed for modern wardrobes.",
   },
   {
     number: "03",
-    title: "E-Commerce, Global Export & IT",
-    image: pillarTradeItImg,
-    alt: "D2C e-commerce packaging, bulk export lots, and digital IT platforms",
-    copy: "Ready-to-ship D2C bundles, sustainable kraft packaging, HS-coded export consignments, and custom Next.js + Laravel ERP platforms built for modern trade.",
+    title: "B2B Wholesale & Private Label",
+    image: pillarB2bApparelImg,
+    alt: "B2B wholesale apparel stacks, fabric swatches, and garment production studio",
+    copy: "Bulk garment production, size-graded retail assortments, custom fabric sourcing, and reliable B2B fulfillment for boutiques and fashion labels.",
   },
 ] as const;
 
 const PROCESS_STEPS = [
   {
     step: "01",
-    title: "Artisan Cluster Sourcing",
-    copy: "We partner directly with handloom weavers, block printers, and craft collectives across Rajasthan and India, verifying raw material purity and fair wages.",
+    title: "Fabric & Weaver Sourcing",
+    copy: "We partner directly with handloom weavers, block printers, and textile clusters across Rajasthan and India, verifying yarn purity and fair wages.",
   },
   {
     step: "02",
-    title: "D2C Packaging & Merchandising",
-    copy: "Products are barcoded, quality-graded, and packed in eco-friendly kraft mailers and cotton dust bags ready for immediate e-commerce fulfillment.",
+    title: "Pattern, Tailoring & Finishing",
+    copy: "Master pattern-makers and tailors craft every silhouette with consistent size grading, reinforced seams, and clean garment finishing.",
   },
   {
     step: "03",
-    title: "Export Documentation & Logistics",
-    copy: "Bulk wholesale lots undergo AQL inspection, HS-code classification, and moisture-safe export crating for seamless international air and sea freight.",
+    title: "Quality Grading & Packaging",
+    copy: "Each piece undergoes multi-point stitch and colorfastness checks before being steamed, tagged, and packed in eco-friendly cotton and kraft wraps.",
   },
   {
     step: "04",
-    title: "IT Platforms & ERP Automation",
-    copy: "Our in-house engineering team powers storefronts, live multi-warehouse inventory sync, GST/export invoicing, and B2B buyer portals.",
+    title: "B2B & Retail Fulfillment",
+    copy: "From individual wardrobe orders to bulk size-set cartons for boutiques and wholesale partners, we dispatch reliably across India.",
   },
 ] as const;
 
@@ -137,7 +138,7 @@ export function AboutEthosSection() {
             <div className="relative aspect-[4/3] overflow-hidden bg-secondary">
               <Image
                 src={craftDetailImg}
-                alt="Handloom textile and craft curation"
+                alt="Handloom textile and apparel fabric curation"
                 fill
                 placeholder="blur"
                 sizes="208px"
@@ -145,7 +146,7 @@ export function AboutEthosSection() {
               />
             </div>
             <p className="px-3 py-2 text-[9px] font-semibold uppercase tracking-[0.18em] text-accent">
-              Kala Qila · Craft &amp; Tech
+              Kala Qila · Fashion &amp; B2B
             </p>
           </div>
         </div>
@@ -155,39 +156,39 @@ export function AboutEthosSection() {
             <Sparkles size={13} /> Our purpose &amp; ethos
           </p>
           <h2 className="mt-4 font-serif text-4xl leading-[1.12] text-primary sm:text-5xl">
-            From Traditional Looms to Global Commerce &amp; IT.
+            From Traditional Looms to Modern Fashion &amp; B2B.
           </h2>
           <p className="mt-6 text-sm leading-8 text-muted-foreground sm:text-base sm:leading-8">
-            Kala Qila was founded to unite India&apos;s timeless textile and
-            handicraft heritage with modern e-commerce infrastructure, reliable
-            global export operations, and custom enterprise IT software.
+            Kala Qila was founded to bring India&apos;s finest handloom textiles
+            and artisanal craftsmanship into everyday clothing, festive fashion,
+            and dependable B2B apparel supply.
           </p>
           <p className="mt-4 text-sm leading-8 text-muted-foreground">
-            Whether you are sourcing AZO-free Bagru cotton yardage, GI-tagged
-            blue pottery, ready-to-ship D2C retail bundles, bulk export
-            consignments, or scalable omnichannel ERP portals, our teams deliver
-            precision at every stage.
+            Whether you are shopping for hand-block printed dresses and ethnic
+            kurtas, or sourcing bulk wholesale garments and private-label
+            collections for your boutique, our atelier delivers precision in
+            every stitch.
           </p>
 
           <div className="mt-8 grid gap-4 border-t border-border pt-6 sm:grid-cols-2">
             <div>
               <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-primary">
-                <Gem size={14} className="text-accent" /> Authentic Craft &amp;
-                QA
+                <Gem size={14} className="text-accent" /> Artisanal Fabric &amp;
+                Fit
               </p>
               <p className="mt-1.5 text-xs leading-6 text-muted-foreground">
-                Every textile weave, brass inlay, and ceramic glaze undergoes
-                strict durability and export-grade quality inspection.
+                Every handloom weave, natural dye, and tailored seam undergoes
+                strict comfort, drape, and durability quality checks.
               </p>
             </div>
             <div>
               <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-primary">
-                <Clock size={14} className="text-accent" /> Global Export &amp;
-                IT
+                <PackageCheck size={14} className="text-accent" /> B2B Wholesale
+                &amp; D2C
               </p>
               <p className="mt-1.5 text-xs leading-6 text-muted-foreground">
-                Integrated digital inventory, automated trade paperwork, and
-                dependable dispatch for domestic and international buyers.
+                Seamless wholesale ordering, consistent size grading, and
+                dependable dispatch for retail shoppers and B2B fashion buyers.
               </p>
             </div>
           </div>
@@ -203,7 +204,7 @@ export function AboutEthosSection() {
               href="/blog"
               className="inline-flex items-center gap-2 rounded-lg border border-input bg-white px-6 py-3.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-primary transition hover:border-primary"
             >
-              Read trade insights
+              Read fashion journal
             </Link>
           </div>
         </div>
@@ -221,11 +222,11 @@ export function AboutCraftPillarsSection() {
             Our core pillars
           </p>
           <h2 className="mt-3 font-serif text-3xl text-primary sm:text-5xl">
-            Five Domains, One Unified Vision
+            Three Pillars of Craft &amp; Fashion
           </h2>
           <p className="mt-3 text-sm leading-7 text-muted-foreground">
-            Connecting artisan workshops, D2C storefronts, international trade
-            lanes, and enterprise technology.
+            Connecting heritage textile weavers, contemporary garment design,
+            and scalable B2B apparel supply.
           </p>
         </div>
 
@@ -273,14 +274,14 @@ export function AboutProcessSection() {
             End-to-end operations
           </p>
           <h2 className="mt-2 font-serif text-3xl text-primary sm:text-4xl">
-            From Artisan Cluster to Global Delivery
+            From Handloom Weave to Wardrobe &amp; Retail
           </h2>
         </div>
         <Link
           href="/contact"
           className="inline-flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-primary underline underline-offset-4 transition hover:text-accent"
         >
-          Bulk &amp; IT enquiries <ArrowRight size={13} />
+          B2B &amp; bulk enquiries <ArrowRight size={13} />
         </Link>
       </div>
 
@@ -334,11 +335,11 @@ export function AboutQuoteAndSupportSection() {
             className="mx-auto mb-6 h-px w-16 bg-yellow-400/70"
           />
           <blockquote className="font-serif text-3xl leading-snug sm:text-4xl md:text-5xl">
-            “True enterprise honors both the artisan&apos;s hand and the
-            technology that carries their craft across borders.”
+            “Great clothing honors both the weaver&apos;s hand and the craft of
+            tailoring built for the modern wardrobe.”
           </blockquote>
           <p className="mt-6 text-[10px] font-semibold uppercase tracking-[0.3em] text-emerald-100/80">
-            House of {brand} · Textile, Handicraft, E-Commerce, Export &amp; IT
+            House of {brand} · Clothing, Fashion &amp; B2B Apparel
           </p>
         </div>
       </section>
@@ -350,12 +351,12 @@ export function AboutQuoteAndSupportSection() {
               Partner with us
             </p>
             <h2 className="mt-2 font-serif text-3xl text-primary sm:text-4xl">
-              Connect with our trade &amp; tech team
+              Connect with our fashion &amp; B2B team
             </h2>
             <p className="mt-3 max-w-xl text-sm leading-7 text-muted-foreground">
-              Whether sourcing bulk handloom textiles, commissioning handicraft
-              exports, launching D2C packaging, or deploying custom e-commerce
-              IT portals, our specialists are ready to help.
+              Whether you are curating seasonal clothing for your boutique,
+              placing a bulk wholesale garment order, or looking for custom
+              apparel sourcing, our team is ready to help.
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
               <Link
@@ -378,7 +379,7 @@ export function AboutQuoteAndSupportSection() {
               <MapPin size={15} className="mt-0.5 shrink-0 text-accent" />
               <span>
                 <strong className="block text-primary">
-                  Headquarters &amp; Export Hub
+                  Atelier &amp; Wholesale Studio
                 </strong>
                 {addressStr}
               </span>
@@ -394,7 +395,7 @@ export function AboutQuoteAndSupportSection() {
               <Phone size={15} className="mt-0.5 shrink-0 text-accent" />
               <span>
                 <strong className="block text-primary">
-                  Trade Desk &amp; WhatsApp
+                  B2B Desk &amp; WhatsApp
                 </strong>
                 <a
                   href={`tel:${cleanPhone}`}

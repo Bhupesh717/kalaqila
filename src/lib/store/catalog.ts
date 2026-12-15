@@ -78,10 +78,10 @@ export function resolveShippingConfig(settings?: {
 export const AVAILABLE_PRODUCT_IMAGES = [
   { label: "Handloom Textiles", value: "/about/pillar-textile.jpg" },
   { label: "Heritage Silk Ensemble", value: "/hero-ethnic-wear.png" },
-  { label: "Indian Handicrafts", value: "/about/pillar-handicraft.jpg" },
-  { label: "D2C E-Commerce Bundle", value: "/home/home-intro.jpg" },
-  { label: "Global Export Consignment", value: "/home/spotlight-export-it.jpg" },
-  { label: "Enterprise IT & ERP Portal", value: "/about/pillar-trade-it.jpg" },
+  { label: "Ethnic & Contemporary Fashion", value: "/about/pillar-fashion.jpg" },
+  { label: "Jaipur Fashion Atelier", value: "/about/about-fashion-hero.jpg" },
+  { label: "B2B Wholesale Apparel", value: "/about/pillar-b2b-apparel.jpg" },
+  { label: "Boutique Studio Collection", value: "/home/home-intro.jpg" },
 ] as const
 
 export const DEMO_PROMO_CODES: PromoCodeRule[] = []

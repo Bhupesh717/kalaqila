@@ -143,7 +143,7 @@ export default function AdminPage() {
             Good day, {adminName}
           </h1>
           <p className="mt-2 text-sm text-muted-foreground">
-            Operations &amp; Catalog Suite · Textile, Handicraft, E-Commerce, Export &amp; IT
+            Operations &amp; Catalog Suite · Clothing, Fashion &amp; B2B Apparel
           </p>
         </div>
         <Link

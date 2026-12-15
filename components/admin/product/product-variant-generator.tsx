@@ -6,9 +6,9 @@ import type { MasterItem } from "@/src/lib/store/masters";
 const SIZE_FILTER_TABS = [
   { id: "all", label: "All" },
   { id: "textile", label: "Textile" },
-  { id: "handicraft", label: "Handicraft" },
-  { id: "export", label: "Export" },
-  { id: "it", label: "IT" },
+  { id: "fashion", label: "Fashion" },
+  { id: "b2b-wholesale", label: "B2B Wholesale" },
+  { id: "kids-wear", label: "Kids Wear" },
 ] as const;
 
 function QuickColorPickerCard({
@@ -222,9 +222,9 @@ function QuickSizePickerCard({
             className="border border-input bg-white px-2 py-1 text-xs outline-none"
           >
             <option value="textile">Textile &amp; Apparel</option>
-            <option value="handicraft">Handicraft &amp; Decor</option>
-            <option value="export">Export &amp; E-Commerce</option>
-            <option value="it">IT Plans</option>
+            <option value="fashion">Fashion &amp; Ethnic Wear</option>
+            <option value="b2b-wholesale">B2B Wholesale Packs</option>
+            <option value="kids-wear">Kids Wear</option>
           </select>
           <button
             type="button"

@@ -14,39 +14,39 @@ import { useSiteSettings } from "@/components/providers/site-settings-provider";
 const WHY_CHOOSE_US = [
   {
     icon: Smile,
-    title: "Authentic Artisan Sourcing",
+    title: "Authentic Weaver Sourcing",
     description:
-      "Direct partnerships with Jaipur handloom weavers, Bagru block printers, and GI-tagged handicraft collectives.",
+      "Direct partnerships with Jaipur handloom weavers, Bagru block printers, and master garment tailors.",
   },
   {
     icon: Sparkles,
-    title: "D2C E-Commerce Ready",
+    title: "Curated Fashion & Silhouettes",
     description:
-      "Barcode-tagged SKUs, eco-kraft retail packaging, and curated gift bundles engineered for fast online fulfillment.",
+      "Timeless ethnic wear, breathable everyday kurtas, and contemporary silhouettes tailored for comfort and drape.",
   },
   {
     icon: Gem,
-    title: "Handloom & Craft Excellence",
+    title: "Pure Handloom & Skin-Safe Dyes",
     description:
-      "AZO-free natural dyes, pure mulberry silks, seasoned Sheesham wood, and heirloom brassware crafted to last.",
+      "AZO-free natural dyes, pure mulberry silks, Chanderi weaves, and bio-washed organic cotton fabrics.",
   },
   {
     icon: ShieldCheck,
-    title: "Export-Grade Compliance",
+    title: "Multi-Stage Garment QA",
     description:
-      "AQL quality inspection, HS-code documentation, and moisture-barrier packing for EU, UK, US & global buyers.",
+      "Pre-shrunk fabric testing, reinforced seam checks, and consistent size grading across every retail and B2B lot.",
   },
   {
     icon: Truck,
-    title: "Pan-India & Global Logistics",
+    title: "Pan-India Retail & Bulk Dispatch",
     description:
-      "Reliable domestic courier dispatch and container-ready air or sea freight with live shipment tracking.",
+      "Fast doorstep delivery for D2C shoppers and reliable carton dispatch for B2B boutiques and wholesale partners.",
   },
   {
     icon: RotateCcw,
-    title: "Integrated IT & ERP Spine",
+    title: "Flexible B2B & Size Exchanges",
     description:
-      "Real-time inventory sync, automated GST/export invoicing, and B2B buyer portals powered by modern web tech.",
+      "Low-MOQ wholesale tiers, private-label tagging for retail partners, and hassle-free 7-day size exchanges.",
   },
 ] as const;
 

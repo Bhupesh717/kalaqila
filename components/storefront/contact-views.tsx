@@ -139,10 +139,10 @@ function ContactTextField({
 
 const CONTACT_TOPICS = [
   "Textile & fabric sourcing",
-  "Handicraft & gifting orders",
-  "D2C E-Commerce inquiry",
-  "Global export & bulk lots",
-  "IT & ERP solutions",
+  "Ethnic & contemporary fashion",
+  "B2B wholesale & bulk clothing",
+  "Private-label apparel production",
+  "Sizing & custom tailoring",
   "Shipping & returns",
   "Other question",
 ];

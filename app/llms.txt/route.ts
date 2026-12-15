@@ -20,26 +20,24 @@ export async function GET() {
               `- [${c.name}](${absoluteUrl(`/categories/${c.slug}`)}): ${c.description || `Explore ${c.name} at ${SITE_NAME}.`}`,
           )
           .join("\n")
-      : `- [Collection Catalog](${absoluteUrl("/collection")}): Browse handloom textiles, Indian handicrafts, D2C bundles, exports, and IT offerings.`;
+      : `- [Collection Catalog](${absoluteUrl("/collection")}): Browse handloom textiles, ethnic & contemporary fashion, and B2B wholesale clothing.`;
 
   const body = `# ${SITE_NAME}
 
 > ${SITE_TAGLINE}. ${SITE_DEFAULT_DESCRIPTION}
 
 ## Core Verticals
-- **Textiles**: Handloom mulberry silk, Bagru block-printed organic cotton, natural AZO-free dyes.
-- **Handicrafts**: GI-tagged Jaipur blue pottery, brass-inlaid Sheesham woodwork, handcrafted home accents.
-- **E-Commerce**: D2C retail bundles, eco-kraft drop-tested mailer kits, nationwide fulfillment.
-- **Global Export**: HS-coded container and air-freight wholesale lots with AQL inspection and export compliance.
-- **Enterprise IT**: Omnichannel Next.js + Laravel e-commerce storefronts, ERP inventory portals, and B2B workflows.
+- **Handloom Textiles**: Mulberry silk, Bagru block-printed organic cotton, natural AZO-free dyes for apparel.
+- **Ethnic & Contemporary Fashion**: Tailored ethnic wear, kurtas, block-printed dresses, and seasonal ready-to-wear silhouettes.
+- **B2B Wholesale Apparel**: Size-graded bulk garment lots, private-label production, and boutique retail supply.
 
 ## Primary Pages
-- [Home](${absoluteUrl("/")}): Featured collections, active showcases, and five-pillar brand overview.
-- [Full Catalog](${absoluteUrl("/collection")}): Filterable catalog of all products and trade offerings.
-- [Our Story](${absoluteUrl("/about")}): Brand ethos, artisan sourcing, process, and global trade architecture.
-- [FAQ](${absoluteUrl("/faq")}): Answers on orders, pan-India free shipping above INR 1,999, bulk export MOQs, and support.
-- [Blog & Journal](${absoluteUrl("/blog")}): Craftsmanship notes, textile heritage guides, and export insights.
-- [Contact & Inquiries](${absoluteUrl("/contact")}): Reach our Jaipur headquarters (${DEFAULT_CONTACT_EMAIL}).
+- [Home](${absoluteUrl("/")}): Featured collections, active showcases, and brand overview.
+- [Full Catalog](${absoluteUrl("/collection")}): Filterable catalog of all clothing, fabric, and B2B apparel offerings.
+- [Our Story](${absoluteUrl("/about")}): Brand ethos, weaver sourcing, tailoring process, and B2B wholesale architecture.
+- [FAQ](${absoluteUrl("/faq")}): Answers on orders, pan-India free shipping above INR 1,999, B2B bulk MOQs, and support.
+- [Blog & Journal](${absoluteUrl("/blog")}): Textile notes, seasonal fashion guides, and B2B sourcing insights.
+- [Contact & Inquiries](${absoluteUrl("/contact")}): Reach our Jaipur studio (${DEFAULT_CONTACT_EMAIL}).
 
 ## Categories
 ${categoryLines}

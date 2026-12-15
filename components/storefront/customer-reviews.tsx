@@ -11,7 +11,7 @@ import {
   Sparkles,
   Star,
 } from "lucide-react";
-import reviewsImg from "@/public/about/about-hero.jpg";
+import reviewsImg from "@/public/about/about-fashion-hero.jpg";
 import fallbackImg from "@/public/home/home-intro.jpg";
 
 export type CustomerReview = {
@@ -23,7 +23,7 @@ export type CustomerReview = {
   rating: number;
   date: string;
   purchasedItem: string;
-  category: "Textile" | "Handicraft" | "E-Commerce" | "Export" | "IT";
+  category: "Textile" | "Fashion" | "Ethnic Wear" | "B2B Wholesale";
 };
 
 const REVIEWS: CustomerReview[] = [
@@ -41,51 +41,51 @@ const REVIEWS: CustomerReview[] = [
   },
   {
     id: "rev-2",
-    name: "Rohit Malhotra",
+    name: "Ananya Deshmukh",
     location: "Bengaluru, Karnataka",
-    title: "Authentic Jaipur blue pottery packed safely for gifting",
+    title: "Breathable cotton kurtas with an effortless tailored fit",
     quote:
-      "Every blue pottery vase and brass-inlaid Sheesham wood box arrived in flawless condition. Our hospitality clients loved the heritage craftsmanship.",
+      "The hand-block printed kurta set feels featherlight in humid weather and held its natural indigo color beautifully after multiple washes.",
     rating: 5,
     date: "1 week ago",
-    purchasedItem: "Jaipur Blue Pottery Hand-Painted Vase",
-    category: "Handicraft",
+    purchasedItem: "Bagru Indigo Block-Print Cotton Kurta Set",
+    category: "Fashion",
   },
   {
     id: "rev-3",
-    name: "Elena Vance",
-    location: "London, United Kingdom",
-    title: "Seamless export documentation and AQL-checked table linens",
+    name: "Kavita Mehra",
+    location: "New Delhi, Delhi",
+    title: "Reliable B2B wholesale size sets for our boutique chain",
     quote:
-      "Kala Qila handled our 100-unit organic cotton table linen lot with complete HS-code paperwork, moisture-safe eco wrapping, and on-time air freight delivery.",
+      "Kala Qila supplied our seasonal festive apparel assortment with accurate size grading, custom brand labels, and crisp garment finishing ready for display.",
     rating: 5,
     date: "2 weeks ago",
-    purchasedItem: "Export-Grade Block Print Table Linen Lot",
-    category: "Export",
+    purchasedItem: "B2B Festive Kurta & Dupatta Size-Set Lot",
+    category: "B2B Wholesale",
   },
   {
     id: "rev-4",
     name: "Meera Rathi",
     location: "Jaipur, Rajasthan",
-    title: "Turnkey D2C packaging and gift bundles saved us weeks",
+    title: "Festive poshak and Chanderi drapes looked regal",
     quote:
-      "Their eco-kraft mailer kits and curated artisanal hampers came barcode-ready and drop-tested—our unboxing ratings jumped immediately.",
+      "Ordered ethnic wear for a family wedding—the gota patti detailing, silk sheen, and cotton lining comfort made every silhouette stand out.",
     rating: 5,
     date: "3 weeks ago",
-    purchasedItem: "D2C Artisanal Gift Hamper & Retail Bundle",
-    category: "E-Commerce",
+    purchasedItem: "Chanderi Handloom Silk-Cotton Ensemble",
+    category: "Ethnic Wear",
   },
   {
     id: "rev-5",
     name: "Siddharth Kulkarni",
     location: "Pune, Maharashtra",
-    title: "Reliable omnichannel ERP & B2B export portal",
+    title: "Consistent fabric quality across bulk retail reorders",
     quote:
-      "Deploying Kala Qila's Next.js + Laravel ERP suite unified our warehouse stock, GST billing, and international RFQ workflows into one fast dashboard.",
+      "Our multi-brand clothing store relies on Kala Qila for low-MOQ restocks. Every bulk carton arrives pressed, size-tagged, and true to swatch.",
     rating: 5,
     date: "1 month ago",
-    purchasedItem: "Kala Qila Omnichannel E-Commerce & ERP Suite",
-    category: "IT",
+    purchasedItem: "B2B Organic Cotton Apparel Assortment",
+    category: "B2B Wholesale",
   },
 ];
 
@@ -147,7 +147,7 @@ export function CustomerReviews() {
               <div className="relative aspect-[4/5] w-full overflow-hidden rounded-2xl border border-border bg-secondary shadow-md">
                 <Image
                   src={imageSrc}
-                  alt="Kala Qila handloom textiles and artisanal crafts"
+                  alt="Kala Qila handloom textiles and tailored fashion"
                   fill
                   placeholder="blur"
                   sizes="(max-width: 1024px) 100vw, 42vw"
@@ -159,7 +159,7 @@ export function CustomerReviews() {
                 <div className="absolute top-4 left-4 z-10">
                   <span className="inline-flex items-center gap-1.5 rounded-full bg-white/90 px-3.5 py-1 text-[10px] font-semibold uppercase tracking-[0.2em] text-primary shadow-sm backdrop-blur-md">
                     <Heart size={12} className="fill-accent text-accent" />
-                    Loved by 15,000+ Buyers &amp; Partners
+                    Loved by 15,000+ Shoppers &amp; Boutiques
                   </span>
                 </div>
 
@@ -185,8 +185,8 @@ export function CustomerReviews() {
                     </span>
                   </div>
                   <p className="mt-2 text-[11px] leading-relaxed text-muted-foreground">
-                    Based on verified buyer &amp; partner reviews across
-                    Textile, Handicraft, E-Commerce, Export &amp; IT.
+                    Based on verified shopper &amp; B2B partner reviews across
+                    Clothing, Fashion &amp; Handloom Textiles.
                   </p>
                 </div>
               </div>

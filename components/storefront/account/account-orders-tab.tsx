@@ -224,7 +224,7 @@ export function AccountOrdersTab({
           </h3>
           <p className="mx-auto mt-2 max-w-sm text-xs leading-5 text-muted-foreground">
             You haven&apos;t placed any orders with this account yet. Discover our
-            Textile, Handicraft, E-Commerce, Export &amp; IT catalog!
+            Handloom Textiles, Fashion &amp; B2B Apparel catalog!
           </p>
           <Link
             href="/collection"

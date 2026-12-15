@@ -4,7 +4,7 @@ import { useRef, useState } from "react";
 import { Pause, Play, Volume2, VolumeX } from "lucide-react";
 
 export function ShowcaseVideo({
-  src = "/kalaqila-textile-handicraft.mp4",
+  src = "/kalaqila.mp4",
   poster = "/home/home-intro.jpg",
 }: {
   src?: string;

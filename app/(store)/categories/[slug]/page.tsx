@@ -45,10 +45,10 @@ export async function generateMetadata({
     title: category.name,
     description:
       category.description ||
-      `Explore Kala Qila ${category.name} — curated offerings across handloom textiles, Indian handicrafts, e-commerce, global export, and enterprise IT.`,
+      `Explore Kala Qila ${category.name} — curated clothing, handloom textiles, fashion silhouettes, and B2B wholesale apparel.`,
     path: `/categories/${category.slug}`,
     image: category.image || undefined,
-    keywords: [category.name, "Kala Qila", "Jaipur crafts", "Indian export"],
+    keywords: [category.name, "Kala Qila", "Jaipur fashion", "B2B apparel India"],
   });
 }
 
@@ -66,7 +66,7 @@ export default async function CategoryPage({
 
   const categoryDescription =
     category.description ||
-    `Explore Kala Qila ${category.name} across Indian handloom textiles, handicrafts, e-commerce, global export, and IT solutions.`;
+    `Explore Kala Qila ${category.name} across handloom textiles, contemporary fashion, and B2B wholesale clothing.`;
 
   return (
     <main className="min-h-screen bg-background text-foreground">

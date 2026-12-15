@@ -49,7 +49,7 @@ export function GeneralSettingsCard({
             type="text"
             value={settings.tagline}
             onChange={(e) => onChange("tagline", e.target.value)}
-            placeholder="e.g. Textile, Handicraft, E-Commerce, Export & IT"
+            placeholder="e.g. Clothing, Fashion & B2B Apparel"
             className="mt-1 w-full border border-input bg-white px-3 py-2.5 text-xs outline-none focus:border-accent"
           />
         </div>
@@ -343,7 +343,7 @@ export function SocialSeoSettingsCard({
           type="text"
           value={settings.meta_title}
           onChange={(e) => onChange("meta_title", e.target.value)}
-          placeholder="Kala Qila — Textile, Handicraft, E-Commerce, Export & IT"
+          placeholder="Kala Qila — Clothing, Fashion & B2B Apparel"
           className="mt-1 w-full border border-input bg-white px-3 py-2.5 text-xs outline-none focus:border-accent"
         />
       </div>
@@ -357,7 +357,7 @@ export function SocialSeoSettingsCard({
           rows={2}
           value={settings.meta_description}
           onChange={(e) => onChange("meta_description", e.target.value)}
-          placeholder="Handloom textiles, authentic Indian handicrafts, D2C e-commerce, global exports, and enterprise IT."
+          placeholder="Handloom textiles, ethnic & contemporary fashion, and B2B wholesale apparel."
           className="mt-1 w-full border border-input bg-white px-3 py-2 text-xs outline-none focus:border-accent"
         />
       </div>

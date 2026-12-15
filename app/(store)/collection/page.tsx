@@ -18,13 +18,13 @@ export const revalidate = 120;
 export const metadata: Metadata = createPageMetadata({
   title: "Full Collection & Catalog",
   description:
-    "Explore the complete Kala Qila catalog across Indian handloom textiles, Jaipur handicrafts, D2C e-commerce bundles, wholesale exports, and IT solutions.",
+    "Explore the complete Kala Qila catalog across Indian handloom textiles, ethnic & contemporary fashion, and B2B wholesale apparel.",
   path: "/collection",
   keywords: [
     "Kala Qila collection",
-    "Handloom textiles catalog",
-    "Jaipur handicrafts online",
-    "Export wholesale catalog",
+    "Handloom fashion catalog",
+    "Indian ethnic wear online",
+    "B2B wholesale clothing India",
   ],
 });
 
@@ -41,7 +41,7 @@ export default async function CollectionPage() {
           buildCollectionSchema({
             name: "Kala Qila Collection",
             description:
-              "Discover curated offerings across Textile, Handicraft, E-Commerce, Export, and Enterprise IT.",
+              "Discover curated collections across Handloom Textiles, Ethnic & Contemporary Fashion, and B2B Wholesale Apparel.",
             path: "/collection",
             products: items,
           }),
@@ -55,7 +55,7 @@ export default async function CollectionPage() {
       <PageIntro
         eyebrow="Curated Catalog"
         title="Kala Qila Collection"
-        copy="Discover our curated catalog across Textile, Handicraft, E-Commerce, Export, and Enterprise IT."
+        copy="Discover our curated clothing catalog across Handloom Textiles, Fashion, and B2B Wholesale Apparel."
       />
       <Suspense
         fallback={

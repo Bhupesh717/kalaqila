@@ -10,7 +10,7 @@ import heroBanner from "@/public/Majisavesh_Banner.png";
 import { useSiteSettings } from "@/components/providers/site-settings-provider";
 
 const DEFAULT_BANNER_ALT =
-  "Kala Qila — Textile, Handicraft, E-Commerce, Export & IT";
+  "Kala Qila — Clothing, Fashion & B2B Apparel";
 
 function BannerImage({
   banner,
@@ -47,7 +47,7 @@ function BannerImage({
 export function HeroBanner({ banners }: { banners: StoreBanner[] }) {
   const { settings } = useSiteSettings();
   const brand = settings.brand_name || "Kala Qila";
-  const tagline = settings.tagline || "Textile, Handicraft, E-Commerce, Export & IT";
+  const tagline = settings.tagline || "Clothing, Fashion & B2B Apparel";
   const [activeIndex, setActiveIndex] = useState(0);
   const [paused, setPaused] = useState(false);
 
@@ -73,7 +73,7 @@ export function HeroBanner({ banners }: { banners: StoreBanner[] }) {
         className="w-full bg-background"
       >
         <h1 className="sr-only">
-          {brand} — {tagline} | Heritage Craft &amp; Global Trade
+          {brand} — {tagline} | Handloom Textiles &amp; Fashion
         </h1>
         <Link
           href="/collection"

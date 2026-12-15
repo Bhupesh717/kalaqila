@@ -2,10 +2,10 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, Gem, Globe, Laptop, Sparkles } from "lucide-react";
+import { ArrowRight, Gem, Layers, PackageCheck, Sparkles } from "lucide-react";
 import { useSiteSettings } from "@/components/providers/site-settings-provider";
-import spotlightTextileCraftImg from "@/public/home/spotlight-textile-craft.jpg";
-import spotlightExportItImg from "@/public/home/spotlight-retail.jpg";
+import spotlightFashionImg from "@/public/home/spotlight-kurti-suits.jpg";
+import spotlightB2bImg from "@/public/home/spotlight-retail.jpg";
 import homeIntroImg from "@/public/home/home-intro.jpg";
 import craftCtaImg from "@/public/sub-header.png";
 
@@ -24,19 +24,18 @@ export function HomeIntroSection() {
             </span>
 
             <h2 className="mt-4 font-serif text-3xl sm:text-4xl lg:text-5xl leading-[1.15] text-primary">
-              Heritage Craft. Global Trade.{" "}
+              Heritage Textiles. Modern Fashion.{" "}
               <span className="italic font-normal text-accent">
-                Powered by Modern IT.
+                Built for Retail &amp; B2B.
               </span>
             </h2>
 
             <p className="mt-5 text-sm sm:text-base leading-relaxed text-muted-foreground">
-              At {brand}, we connect India&apos;s finest handloom textiles and
-              artisanal handicrafts with D2C e-commerce, compliant international
-              export logistics, and enterprise IT solutions. From Bagru
-              block-printed organic cottons and Jaipur blue pottery to bulk
-              export consignments and custom ERP portals — every offering is
-              built for quality and scale.
+              At {brand}, we weave India&apos;s finest handloom fabrics into
+              tailored ethnic wear, contemporary clothing, and dependable B2B
+              wholesale apparel. From Bagru block-printed organic cottons and
+              pure mulberry silks to size-graded bulk collections for fashion
+              boutiques — every garment is crafted for comfort and fit.
             </p>
 
             <div className="mt-8 grid grid-cols-1 gap-4 border-t border-border/80 pt-6 sm:grid-cols-3">
@@ -44,34 +43,34 @@ export function HomeIntroSection() {
                 <Gem size={18} className="mt-0.5 shrink-0 text-accent" />
                 <div>
                   <h3 className="text-xs font-semibold uppercase tracking-wider text-primary">
-                    Textile &amp; Handicraft
+                    Handloom Fabrics
                   </h3>
                   <p className="mt-1 text-[11px] leading-5 text-muted-foreground">
-                    Handloom silks, AZO-free cottons &amp; GI-tagged artifacts.
+                    Pure mulberry silks, Chanderi &amp; AZO-free organic cottons.
                   </p>
                 </div>
               </div>
 
               <div className="flex items-start gap-2.5">
-                <Globe size={18} className="mt-0.5 shrink-0 text-accent" />
+                <Layers size={18} className="mt-0.5 shrink-0 text-accent" />
                 <div>
                   <h3 className="text-xs font-semibold uppercase tracking-wider text-primary">
-                    E-Commerce &amp; Export
+                    Fashion &amp; Apparel
                   </h3>
                   <p className="mt-1 text-[11px] leading-5 text-muted-foreground">
-                    D2C retail bundles &amp; HS-coded global wholesale lots.
+                    Ethnic kurtas, block-printed dresses &amp; seasonal edits.
                   </p>
                 </div>
               </div>
 
               <div className="flex items-start gap-2.5">
-                <Laptop size={18} className="mt-0.5 shrink-0 text-accent" />
+                <PackageCheck size={18} className="mt-0.5 shrink-0 text-accent" />
                 <div>
                   <h3 className="text-xs font-semibold uppercase tracking-wider text-primary">
-                    Enterprise IT Spine
+                    B2B Wholesale
                   </h3>
                   <p className="mt-1 text-[11px] leading-5 text-muted-foreground">
-                    Omnichannel storefronts, inventory ERP &amp; B2B portals.
+                    Size-set assortments, low MOQs &amp; private-label lots.
                   </p>
                 </div>
               </div>
@@ -104,7 +103,7 @@ export function HomeIntroSection() {
               <div className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl border border-border bg-secondary shadow-md">
                 <Image
                   src={homeIntroImg}
-                  alt="Kala Qila handloom textiles, handicrafts, export packaging, and digital IT studio"
+                  alt="Kala Qila handloom textiles, tailored fashion, and B2B apparel studio"
                   fill
                   placeholder="blur"
                   sizes="(max-width: 1024px) 100vw, 42vw"
@@ -114,10 +113,10 @@ export function HomeIntroSection() {
 
               <div className="absolute -bottom-3 -left-3 rounded-lg border border-border bg-white/95 px-4 py-2.5 shadow-md backdrop-blur-sm sm:-bottom-4 sm:-left-4">
                 <p className="text-[9px] font-semibold uppercase tracking-[0.2em] text-accent">
-                  {brand} Studio
+                  {brand} Atelier
                 </p>
                 <p className="font-serif text-sm font-semibold text-primary">
-                  Textile · Handicraft · Export · IT
+                  Clothing · Fashion · B2B Apparel
                 </p>
               </div>
             </div>
@@ -130,24 +129,24 @@ export function HomeIntroSection() {
 
 const SPOTLIGHTS = [
   {
-    key: "textile-craft",
-    image: spotlightTextileCraftImg,
-    alt: "Kala Qila Handloom Textiles and Indian Handicrafts",
-    badge: "Textile & Handicraft",
-    title: "Handloom Textiles & Heritage Craft",
-    copy: "Pure mulberry silks, Bagru block-print cottons, Jaipur blue pottery, and brassware curated for boutiques and global interiors.",
-    cta: "Explore Textiles",
-    href: "/categories/textile",
+    key: "ethnic-fashion",
+    image: spotlightFashionImg,
+    alt: "Kala Qila Ethnic Wear, Kurtas and Handloom Fashion",
+    badge: "Fashion & Ethnic Wear",
+    title: "Tailored Kurtas & Festive Ensembles",
+    copy: "Pure mulberry silks, Bagru block-print cottons, and artisanal silhouettes crafted for effortless everyday and occasion wear.",
+    cta: "Explore Fashion",
+    href: "/categories/fashion",
   },
   {
-    key: "export-it",
-    image: spotlightExportItImg,
-    alt: "Kala Qila D2C E-Commerce, Global Export and IT Platforms",
-    badge: "E-Commerce, Export & IT",
-    title: "Global Export & Digital Trade Tech",
-    copy: "Container-ready wholesale consignments, eco-kraft D2C packaging kits, and custom Next.js + Laravel ERP platforms.",
-    cta: "Explore Export & IT",
-    href: "/categories/export",
+    key: "b2b-wholesale",
+    image: spotlightB2bImg,
+    alt: "Kala Qila B2B Wholesale Clothing and Boutique Apparel Supply",
+    badge: "B2B Apparel",
+    title: "B2B Wholesale & Boutique Supply",
+    copy: "Size-graded garment assortments, low-MOQ wholesale lots, and private-label apparel tailored for fashion retailers.",
+    cta: "Explore B2B Catalog",
+    href: "/categories/b2b-wholesale",
   },
 ] as const;
 
@@ -159,7 +158,7 @@ export function HomeSpotlightsSection() {
           Curated Spotlights
         </p>
         <h2 className="mt-2 font-serif text-3xl sm:text-4xl text-primary">
-          Craftsmanship &amp; Global Commerce
+          Fashion &amp; B2B Apparel
         </h2>
       </div>
 
@@ -215,7 +214,7 @@ export function HomeStoryCtaSection() {
     <section className="relative overflow-hidden border-t border-border py-14 text-primary sm:py-16">
       <Image
         src={craftCtaImg}
-        alt="Kala Qila heritage textiles and global trade backdrop"
+        alt="Kala Qila handloom textiles and fashion atelier backdrop"
         fill
         placeholder="blur"
         sizes="100vw"
@@ -224,15 +223,15 @@ export function HomeStoryCtaSection() {
 
       <div className="relative container mx-auto max-w-2xl px-4 text-center sm:px-6">
         <p className="text-[10px] uppercase tracking-[0.3em] text-primary font-bold">
-          Textile · Handicraft · E-Commerce · Export · IT
+          Clothing · Fashion · Handloom · B2B Apparel
         </p>
         <h2 className="mt-3 font-serif text-3xl sm:text-4xl lg:text-5xl text-primary leading-tight">
-          Handloom Heritage, Global Export &amp; Digital Commerce
+          Handloom Heritage, Modern Fashion &amp; B2B Scale
         </h2>
         <p className="mt-4 text-xs sm:text-sm leading-relaxed text-primary/80 font-medium">
-          From Jaipur artisan clusters and export-ready bulk consignments to D2C
-          packaging and custom enterprise IT portals, {brand} bridges authentic
-          craft with global scale.
+          From Jaipur weaver clusters and seasonal clothing drops to
+          size-graded wholesale apparel for boutiques, {brand} delivers
+          timeless craft tailored for every wardrobe and retail floor.
         </p>
         <div className="mt-8 flex flex-wrap justify-center gap-3">
           <Link

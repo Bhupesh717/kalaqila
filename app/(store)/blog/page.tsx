@@ -11,13 +11,13 @@ export const revalidate = 300;
 export const metadata: Metadata = createPageMetadata({
   title: "Blog & Journal",
   description:
-    "Insights from Kala Qila — handloom textile craft, Indian handicrafts, D2C e-commerce, global export compliance, and enterprise IT.",
+    "Insights from Kala Qila — handloom textile craft, ethnic & contemporary fashion, and B2B wholesale apparel sourcing.",
   path: "/blog",
   keywords: [
     "Kala Qila Journal",
-    "Handloom craft stories",
-    "Textile export guide India",
-    "Jaipur handicraft blog",
+    "Handloom fashion stories",
+    "B2B apparel sourcing India",
+    "Jaipur clothing blog",
   ],
 });
 
@@ -35,8 +35,8 @@ export default async function BlogPage() {
       <SiteHeader />
       <PageIntro
         eyebrow="The Kala Qila Journal"
-        title="Stories &amp; Trade Insights"
-        copy="Craft notes, export guides, D2C e-commerce strategies, and enterprise IT insights from Kala Qila."
+        title="Fashion Stories & B2B Insights"
+        copy="Textile notes, seasonal style guides, and B2B apparel sourcing insights from Kala Qila."
       />
       <BlogListing posts={activePosts} />
       <SiteFooter />

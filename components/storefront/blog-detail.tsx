@@ -88,7 +88,7 @@ export function BlogDetail({
               Explore Kala Qila catalog
             </h2>
             <p className="mt-1 text-xs leading-6 text-muted-foreground">
-              Discover handloom textiles, authentic Indian handicrafts, export-ready consignments, and IT platforms inspired by this story.
+              Discover handloom textiles, ethnic &amp; contemporary fashion, and B2B wholesale apparel inspired by this story.
             </p>
           </div>
           <Link
