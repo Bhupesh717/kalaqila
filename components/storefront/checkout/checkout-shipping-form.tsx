@@ -129,7 +129,7 @@ function PaymentMethodSection() {
             <span>
               Razorpay Secure Checkout{" "}
               <span className="text-muted-foreground font-normal">
-                (UPI, Cards, Net Banking, Wallets)
+                (UPI, Cards, Net Banking)
               </span>
             </span>
           </span>
@@ -141,8 +141,8 @@ function PaymentMethodSection() {
       <div className="mt-6 flex gap-3 border-t border-border pt-5 text-xs leading-5 text-muted-foreground">
         <LockKeyhole size={15} className="mt-0.5 shrink-0 text-emerald-600" />
         <p>
-          Pay securely via Razorpay using Google Pay, PhonePe, Paytm, Credit/Debit Cards, Net
-          Banking, or Wallets. Every transaction is verified cryptographically.
+          Pay securely via Razorpay using UPI (Google Pay, PhonePe, Paytm), Credit/Debit Cards, or
+          Net Banking. Every transaction is verified cryptographically.
         </p>
       </div>
     </>

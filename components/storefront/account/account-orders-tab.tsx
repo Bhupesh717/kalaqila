@@ -2,8 +2,18 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, Loader2, Package, RefreshCw, ShoppingBag, Truck } from "lucide-react";
+import {
+  AlertTriangle,
+  ArrowRight,
+  Loader2,
+  Package,
+  RefreshCw,
+  ShoppingBag,
+  Truck,
+  XCircle,
+} from "lucide-react";
 import type { AccountOrder } from "@/src/lib/api/services/account-service";
+import { getCustomerOrderCancellationPolicy } from "@/src/lib/store/order-cancellation";
 
 const ORDER_STATUS_COLORS: Record<string, string> = {
   placed: "bg-blue-50 text-blue-700 border-blue-200",
@@ -25,12 +35,16 @@ function AccountOrderCard({
   isExpanded,
   onToggleExpand,
   onTrackOrder,
+  onCancelOrder,
 }: {
   order: AccountOrder;
   isExpanded: boolean;
   onToggleExpand: () => void;
   onTrackOrder: (reference: string) => void;
+  onCancelOrder: (order: AccountOrder) => void;
 }) {
+  const cancelPolicy = getCustomerOrderCancellationPolicy(order);
+
   return (
     <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm transition hover:shadow-md">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border bg-secondary/30 px-5 py-3.5 text-xs">
@@ -75,6 +89,15 @@ function AccountOrderCard({
           >
             <Truck size={12} /> Track
           </button>
+          {cancelPolicy.canCancel && (
+            <button
+              type="button"
+              onClick={() => onCancelOrder(order)}
+              className="inline-flex items-center gap-1 rounded-md border border-red-200 bg-white px-3 py-1 text-[11px] font-semibold text-red-600 transition hover:bg-red-50"
+            >
+              <XCircle size={12} /> Cancel
+            </button>
+          )}
         </div>
       </div>
 
@@ -140,6 +163,34 @@ function AccountOrderCard({
           </button>
         </div>
 
+        {!cancelPolicy.canCancel && cancelPolicy.message && (
+          <div
+            className={`mt-4 flex items-start gap-2 rounded-xl border p-3 text-xs ${
+              cancelPolicy.reasonCode === "MULTI_QUANTITY_NOT_CANCELLABLE"
+                ? "border-amber-200 bg-amber-50/80 text-amber-950"
+                : "border-border bg-secondary/40 text-muted-foreground"
+            }`}
+          >
+            <AlertTriangle
+              size={14}
+              className={`mt-0.5 shrink-0 ${
+                cancelPolicy.reasonCode === "MULTI_QUANTITY_NOT_CANCELLABLE"
+                  ? "text-amber-700"
+                  : "text-muted-foreground"
+              }`}
+            />
+            <p className="leading-5">
+              {cancelPolicy.message}{" "}
+              <Link
+                href="/contact"
+                className="font-semibold underline underline-offset-2 hover:opacity-80"
+              >
+                Contact Administration →
+              </Link>
+            </p>
+          </div>
+        )}
+
         {isExpanded && (
           <div className="mt-4 rounded-xl border border-border bg-secondary/40 p-4 text-xs space-y-1.5 animate-in fade-in">
             <div className="flex justify-between text-muted-foreground">
@@ -160,11 +211,26 @@ function AccountOrderCard({
               <span>Grand Total</span>
               <span>Rs. {formatInr(order.total)}</span>
             </div>
-            <div className="pt-2 text-[11px] text-muted-foreground">
-              Payment Method:{" "}
-              <span className="uppercase font-semibold text-foreground">{order.paymentMethod}</span> |
-              Status:{" "}
-              <span className="capitalize font-semibold text-foreground">{order.paymentStatus}</span>
+            <div className="pt-2 text-[11px] text-muted-foreground space-y-1">
+              <div>
+                Payment Method:{" "}
+                <span className="uppercase font-semibold text-foreground">{order.paymentMethod}</span> |
+                Status:{" "}
+                <span className="capitalize font-semibold text-foreground">{order.paymentStatus}</span>
+              </div>
+              {(order.refundStatus || Number(order.refundedAmount ?? 0) > 0) && (
+                <div className="text-purple-700 font-medium">
+                  Refund:{" "}
+                  {order.refundStatus === "pending"
+                    ? "Initiated (Pending bank settlement)"
+                    : order.refundStatus === "partial"
+                      ? `Partially Refunded Rs. ${formatInr(Number(order.refundedAmount ?? 0))}`
+                      : order.refundStatus === "failed"
+                        ? "Refund Failed"
+                        : `Refunded Rs. ${formatInr(Number(order.refundedAmount ?? order.total))}`}
+                  {order.refundId ? ` · Ref: ${order.refundId}` : ""}
+                </div>
+              )}
             </div>
           </div>
         )}
@@ -177,19 +243,35 @@ export function AccountOrdersTab({
   orders,
   loadingOrders,
   expandedOrderId,
+  cancelFeedback,
   onRefreshOrders,
   onToggleExpand,
   onTrackOrder,
+  onCancelOrder,
 }: {
   orders: AccountOrder[];
   loadingOrders: boolean;
   expandedOrderId: string | null;
+  cancelFeedback?: { type: "success" | "error"; text: string } | null;
   onRefreshOrders: () => void;
   onToggleExpand: (id: string) => void;
   onTrackOrder: (reference: string) => void;
+  onCancelOrder: (order: AccountOrder) => void;
 }) {
   return (
     <div className="mt-8 space-y-6">
+      {cancelFeedback && (
+        <div
+          role="status"
+          className={`rounded-xl border p-3.5 text-xs ${
+            cancelFeedback.type === "success"
+              ? "border-emerald-200 bg-emerald-50 text-emerald-800"
+              : "border-red-200 bg-red-50 text-red-700"
+          }`}
+        >
+          {cancelFeedback.text}
+        </div>
+      )}
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h2 className="font-serif text-2xl font-bold text-primary">
@@ -242,10 +324,104 @@ export function AccountOrdersTab({
               isExpanded={expandedOrderId === order.id}
               onToggleExpand={() => onToggleExpand(order.id)}
               onTrackOrder={onTrackOrder}
+              onCancelOrder={onCancelOrder}
             />
           ))}
         </div>
       )}
     </div>
+  );
+}
+
+export function CustomerCancelOrderDialog({
+  order,
+  reason,
+  busy,
+  errorText,
+  onReasonChange,
+  onClose,
+  onConfirm,
+}: {
+  order: AccountOrder;
+  reason: string;
+  busy: boolean;
+  errorText?: string | null;
+  onReasonChange: (val: string) => void;
+  onClose: () => void;
+  onConfirm: () => void;
+}) {
+  return (
+    <dialog
+      open
+      aria-modal="true"
+      aria-labelledby="customer-cancel-title"
+      className="fixed inset-0 z-50 m-0 flex h-dvh w-screen max-w-none max-h-none items-center justify-center overflow-y-auto border-0 bg-black/60 p-4"
+    >
+      <button
+        type="button"
+        tabIndex={-1}
+        aria-hidden="true"
+        onClick={() => {
+          if (!busy) onClose();
+        }}
+        className="fixed inset-0 -z-10 cursor-default bg-transparent"
+      />
+      <div className="relative my-auto w-full max-w-md rounded-2xl border border-border bg-white p-6 shadow-2xl">
+        <div className="flex items-center gap-2.5 text-red-600">
+          <XCircle size={20} />
+          <h3 id="customer-cancel-title" className="font-serif text-xl font-bold text-primary">
+            Cancel Order {order.reference}
+          </h3>
+        </div>
+        <p className="mt-2.5 text-xs leading-5 text-muted-foreground">
+          Are you sure you want to cancel this order?{" "}
+          {order.paymentStatus === "paid"
+            ? "Since your payment was completed via Razorpay, a full refund will be automatically initiated to your original payment method."
+            : "This action cannot be undone."}
+        </p>
+
+        <div className="mt-4">
+          <label
+            htmlFor="customer-cancel-reason"
+            className="text-[11px] font-medium text-foreground"
+          >
+            Reason for Cancellation (Optional)
+          </label>
+          <input
+            id="customer-cancel-reason"
+            type="text"
+            value={reason}
+            onChange={(e) => onReasonChange(e.target.value)}
+            placeholder="e.g. Ordered by mistake / want to change address"
+            className="mt-1.5 w-full rounded-lg border border-border bg-white px-3 py-2 text-xs outline-none focus:border-accent"
+          />
+        </div>
+
+        {errorText && (
+          <div className="mt-3 rounded-lg border border-red-200 bg-red-50 p-2.5 text-xs text-red-700">
+            {errorText}
+          </div>
+        )}
+
+        <div className="mt-6 flex justify-end gap-2.5">
+          <button
+            type="button"
+            disabled={busy}
+            onClick={onClose}
+            className="rounded-lg border border-border px-4 py-2 text-xs font-medium text-foreground hover:bg-secondary disabled:opacity-50"
+          >
+            Keep Order
+          </button>
+          <button
+            type="button"
+            disabled={busy}
+            onClick={onConfirm}
+            className="rounded-lg bg-red-600 px-4 py-2 text-xs font-semibold text-white hover:bg-red-700 disabled:opacity-50"
+          >
+            {busy ? "Cancelling..." : "Confirm Cancel"}
+          </button>
+        </div>
+      </div>
+    </dialog>
   );
 }

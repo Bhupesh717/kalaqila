@@ -14,14 +14,19 @@ export type AdminTransaction = {
   paymentMethod: string;
   paymentGateway: string;
   gatewayTransactionId?: string;
+  refundId?: string | null;
+  refundAmount?: number;
+  refundStatus?: "pending" | "partial" | "processed" | "failed" | null;
+  refundReason?: string | null;
+  refundedAt?: string | null;
   status: "success" | "pending" | "failed" | "refunded";
   date: string;
   notes?: string;
   order?: any;
 };
 
-const parseEnvelope = <T,>(response: Response) =>
-  parseApiEnvelope<T>(response, "Failed to fetch transactions");
+const parseEnvelope = <T,>(response: Response, fallback = "Failed to fetch transactions") =>
+  parseApiEnvelope<T>(response, fallback, false);
 
 export const transactionApiService = {
   async list(params?: { search?: string; status?: string }): Promise<AdminTransaction[]> {
@@ -64,5 +69,42 @@ export const transactionApiService = {
     );
 
     return parseEnvelope<any>(response);
+  },
+
+  async refund(
+    id: string,
+    payload: {
+      amount?: number;
+      reason?: string;
+      speed?: "normal" | "optimum";
+      cancelOrder?: boolean;
+      restoreStock?: boolean;
+    },
+  ): Promise<{
+    transaction: AdminTransaction;
+    refund: { id?: string | null; status?: string | null; amount?: number | null };
+  }> {
+    const response = await apiFetch(
+      `/api/admin/transactions/${encodeURIComponent(id)}/refund`,
+      {
+        method: "POST",
+        headers: getAuthHeaders(true),
+        body: JSON.stringify(payload),
+      },
+    );
+
+    return parseEnvelope(response, "Failed to issue Razorpay refund");
+  },
+
+  async syncRefund(id: string): Promise<{ transaction: AdminTransaction }> {
+    const response = await apiFetch(
+      `/api/admin/transactions/${encodeURIComponent(id)}/refund/sync`,
+      {
+        method: "POST",
+        headers: getAuthHeaders(true),
+      },
+    );
+
+    return parseEnvelope(response, "Failed to sync refund status");
   },
 };

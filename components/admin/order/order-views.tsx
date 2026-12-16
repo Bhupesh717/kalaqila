@@ -11,6 +11,7 @@ import {
   Phone,
   Printer,
   RefreshCw,
+  RotateCcw,
   Send,
   ShoppingBag,
   Truck,
@@ -23,6 +24,7 @@ import type {
   AdminOrderRow,
   OrderStatus,
   PaymentStatus,
+  RefundSpeed,
 } from "@/src/lib/api/services/order-service";
 
 import {
@@ -31,18 +33,31 @@ import {
   formatInr,
 } from "@/components/admin/order/order-config";
 
+export function isOrderRazorpayRefundable(order?: AdminOrderDetail | null): boolean {
+  if (!order) return false;
+  const remaining = Number(order.total) - Number(order.refundedAmount ?? 0);
+  return (
+    order.paymentStatus === "paid" &&
+    Boolean(order.gatewayTransactionId) &&
+    order.refundStatus !== "pending" &&
+    remaining >= 1
+  );
+}
+
 export function OrdersTable({
   orders,
   busyId,
   onQuickStatusChange,
   onViewOrder,
   onConfirmCancel,
+  onOpenRefund,
 }: {
   orders: AdminOrderRow[];
   busyId: string | null;
   onQuickStatusChange: (orderId: string, newStatus: OrderStatus) => void;
   onViewOrder: (orderId: string) => void;
   onConfirmCancel: (orderId: string) => void;
+  onOpenRefund: (order: AdminOrderDetail) => void;
 }) {
   return (
     <div className="overflow-x-auto">
@@ -128,6 +143,17 @@ export function OrdersTable({
                               : "Pending"}
                       </span>
                     </span>
+                    {(o.details?.refundStatus || o.refund_status) && (
+                      <span className="mt-0.5 text-[10px] font-medium text-purple-700">
+                        {(o.details?.refundStatus || o.refund_status) === "pending"
+                          ? "Refund pending"
+                          : (o.details?.refundStatus || o.refund_status) === "partial"
+                            ? `Partial refund: Rs. ${formatInr(Number(o.details?.refundedAmount ?? o.refunded_amount ?? 0))}`
+                            : (o.details?.refundStatus || o.refund_status) === "failed"
+                              ? "Refund failed"
+                              : `Refunded: Rs. ${formatInr(Number(o.details?.refundedAmount ?? o.refunded_amount ?? o.total_raw))}`}
+                      </span>
+                    )}
                   </div>
                 </td>
                 <td className="px-5 py-4">
@@ -164,6 +190,17 @@ export function OrdersTable({
                       <Eye size={13} />
                       <span>View</span>
                     </button>
+                    {isOrderRazorpayRefundable(o.details) && (
+                      <button
+                        type="button"
+                        onClick={() => onOpenRefund(o.details)}
+                        disabled={isBusy}
+                        title="Issue Razorpay refund"
+                        className="border border-purple-200 bg-white p-1.5 text-purple-700 transition hover:bg-purple-50 disabled:opacity-50"
+                      >
+                        <RotateCcw size={14} />
+                      </button>
+                    )}
                     {o.order_status !== "cancelled" && o.order_status !== "delivered" && (
                       <button
                         type="button"
@@ -393,7 +430,21 @@ function OrderItemsCard({ order }: { order: AdminOrderDetail }) {
   );
 }
 
-function OrderCustomerAndSummaryGrid({ order }: { order: AdminOrderDetail }) {
+function OrderCustomerAndSummaryGrid({
+  order,
+  syncingRefund,
+  onOpenRefund,
+  onSyncRefund,
+}: {
+  order: AdminOrderDetail;
+  syncingRefund: boolean;
+  onOpenRefund: (order: AdminOrderDetail) => void;
+  onSyncRefund: (orderId: string) => void;
+}) {
+  const canRefund = isOrderRazorpayRefundable(order);
+  const refundedAmount = Number(order.refundedAmount ?? 0);
+  const remaining = Math.max(0, Number(order.total) - refundedAmount);
+
   return (
     <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
       <div className="border border-border bg-white p-5">
@@ -495,6 +546,74 @@ function OrderCustomerAndSummaryGrid({ order }: { order: AdminOrderDetail }) {
               Rs. {formatInr(Number(order.total))}
             </span>
           </div>
+
+          {(order.gatewayTransactionId || order.refundStatus || refundedAmount > 0 || canRefund) && (
+            <div className="mt-3 space-y-2 border-t border-border/70 pt-3">
+              {order.gatewayTransactionId && (
+                <div className="flex justify-between">
+                  <span className="text-stone-600">Razorpay Payment ID:</span>
+                  <span className="font-mono font-medium text-primary">
+                    {order.gatewayTransactionId}
+                  </span>
+                </div>
+              )}
+              {order.refundStatus && (
+                <div className="flex items-center justify-between">
+                  <span className="text-stone-600">Refund Status:</span>
+                  <span className="rounded-xs border border-purple-200 bg-purple-50 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-purple-700">
+                    {order.refundStatus}
+                  </span>
+                </div>
+              )}
+              {order.refundId && (
+                <div className="flex justify-between">
+                  <span className="text-stone-600">Razorpay Refund ID:</span>
+                  <span className="font-mono font-medium text-primary">{order.refundId}</span>
+                </div>
+              )}
+              {refundedAmount > 0 && (
+                <div className="flex justify-between text-purple-700">
+                  <span>Refunded Amount:</span>
+                  <span className="font-semibold">Rs. {formatInr(refundedAmount)}</span>
+                </div>
+              )}
+              {refundedAmount > 0 && remaining > 0 && (
+                <div className="flex justify-between">
+                  <span className="text-stone-600">Remaining Balance:</span>
+                  <span className="font-medium text-primary">Rs. {formatInr(remaining)}</span>
+                </div>
+              )}
+              {order.refundReason && (
+                <div className="rounded bg-purple-50/60 p-2 text-[11px] text-purple-900">
+                  Refund Note: {order.refundReason}
+                </div>
+              )}
+
+              <div className="flex flex-wrap gap-2 pt-1">
+                {canRefund && (
+                  <button
+                    type="button"
+                    onClick={() => onOpenRefund(order)}
+                    className="inline-flex items-center gap-1.5 border border-purple-300 bg-purple-50 px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-purple-800 transition hover:bg-purple-100"
+                  >
+                    <RotateCcw size={12} />
+                    <span>{refundedAmount > 0 ? "Refund Remaining / Partial" : "Issue Razorpay Refund"}</span>
+                  </button>
+                )}
+                {(order.refundStatus === "pending" || (order.gatewayTransactionId && order.refundId)) && (
+                  <button
+                    type="button"
+                    disabled={syncingRefund}
+                    onClick={() => onSyncRefund(order.id)}
+                    className="inline-flex items-center gap-1.5 border border-border bg-white px-3 py-1.5 text-[11px] font-medium text-primary transition hover:bg-stone-50 disabled:opacity-50"
+                  >
+                    <RefreshCw size={12} className={syncingRefund ? "animate-spin" : ""} />
+                    <span>{syncingRefund ? "Syncing..." : "Sync Refund Status"}</span>
+                  </button>
+                )}
+              </div>
+            </div>
+          )}
         </div>
       </div>
     </div>
@@ -516,6 +635,9 @@ export function OrderDetailDialog({
   onTrackingChange,
   onSaveFulfillment,
   onRequestCancel,
+  onOpenRefund,
+  onSyncRefund,
+  syncingRefundId,
   onPrint,
   onClose,
 }: {
@@ -533,6 +655,9 @@ export function OrderDetailDialog({
   onTrackingChange: (val: string) => void;
   onSaveFulfillment: (e: FormEvent) => void;
   onRequestCancel: (id: string) => void;
+  onOpenRefund: (order: AdminOrderDetail) => void;
+  onSyncRefund: (orderId: string) => void;
+  syncingRefundId: string | null;
   onPrint: () => void;
   onClose: () => void;
 }) {
@@ -632,7 +757,12 @@ export function OrderDetailDialog({
 
               <OrderItemsCard order={order} />
 
-              <OrderCustomerAndSummaryGrid order={order} />
+              <OrderCustomerAndSummaryGrid
+                order={order}
+                syncingRefund={syncingRefundId === order.id}
+                onOpenRefund={onOpenRefund}
+                onSyncRefund={onSyncRefund}
+              />
             </>
           ) : null}
         </div>
@@ -653,17 +783,28 @@ export function OrderDetailDialog({
 
 export function OrderCancelDialog({
   busy,
+  order,
   cancelReason,
+  cancelWithRefund,
   onReasonChange,
+  onCancelWithRefundChange,
   onClose,
   onConfirm,
 }: {
   busy: boolean;
+  order?: AdminOrderDetail | null;
   cancelReason: string;
+  cancelWithRefund: boolean;
   onReasonChange: (val: string) => void;
+  onCancelWithRefundChange: (val: boolean) => void;
   onClose: () => void;
   onConfirm: () => void;
 }) {
+  const canRefund = isOrderRazorpayRefundable(order);
+  const refundableAmount = order
+    ? Math.max(0, Number(order.total) - Number(order.refundedAmount ?? 0))
+    : 0;
+
   return (
     <dialog
       open
@@ -691,7 +832,7 @@ export function OrderCancelDialog({
         </div>
         <p className="mt-3 text-xs text-muted-foreground leading-relaxed">
           Are you sure you want to cancel this order? This will mark the order as
-          cancelled and notify the records.
+          cancelled and restore stock for paid items.
         </p>
         <div className="mt-3">
           <label htmlFor="cancel-order-reason" className="text-[11px] font-medium text-stone-700">
@@ -706,6 +847,19 @@ export function OrderCancelDialog({
             className="mt-1 w-full border border-input bg-white px-3 py-2 text-xs outline-none focus:border-accent"
           />
         </div>
+        {canRefund && (
+          <label className="mt-4 flex items-start gap-2.5 border border-purple-200 bg-purple-50/70 p-3 text-xs text-purple-900 cursor-pointer">
+            <input
+              type="checkbox"
+              checked={cancelWithRefund}
+              onChange={(e) => onCancelWithRefundChange(e.target.checked)}
+              className="mt-0.5 accent-purple-700"
+            />
+            <span>
+              <strong>Also issue full Razorpay refund</strong> (Rs. {formatInr(refundableAmount)}) to the customer&apos;s original payment method.
+            </span>
+          </label>
+        )}
         <div className="mt-6 flex justify-end gap-3">
           <button
             type="button"
@@ -721,7 +875,218 @@ export function OrderCancelDialog({
             onClick={onConfirm}
             className="bg-rose-600 px-4 py-2 text-[10px] font-semibold uppercase tracking-wider text-white hover:bg-rose-700 disabled:opacity-50"
           >
-            {busy ? "Cancelling..." : "Confirm Cancel"}
+            {busy ? "Processing..." : cancelWithRefund ? "Cancel & Refund" : "Confirm Cancel"}
+          </button>
+        </div>
+      </div>
+    </dialog>
+  );
+}
+
+export function OrderRefundDialog({
+  order,
+  busy,
+  refundMode,
+  refundAmount,
+  refundSpeed,
+  refundReason,
+  refundCancelOrder,
+  refundRestoreStock,
+  onModeChange,
+  onAmountChange,
+  onSpeedChange,
+  onReasonChange,
+  onCancelOrderChange,
+  onRestoreStockChange,
+  onClose,
+  onConfirm,
+}: {
+  order: AdminOrderDetail;
+  busy: boolean;
+  refundMode: "full" | "partial";
+  refundAmount: string;
+  refundSpeed: RefundSpeed;
+  refundReason: string;
+  refundCancelOrder: boolean;
+  refundRestoreStock: boolean;
+  onModeChange: (val: "full" | "partial") => void;
+  onAmountChange: (val: string) => void;
+  onSpeedChange: (val: RefundSpeed) => void;
+  onReasonChange: (val: string) => void;
+  onCancelOrderChange: (val: boolean) => void;
+  onRestoreStockChange: (val: boolean) => void;
+  onClose: () => void;
+  onConfirm: () => void;
+}) {
+  const alreadyRefunded = Number(order.refundedAmount ?? 0);
+  const remaining = Math.max(0, Number(order.total) - alreadyRefunded);
+
+  return (
+    <dialog
+      open
+      aria-modal="true"
+      aria-labelledby="refund-dialog-title"
+      className="fixed inset-0 z-50 m-0 flex h-dvh w-screen max-w-none max-h-none items-center justify-center overflow-y-auto border-0 bg-black/60 p-4"
+    >
+      <button
+        type="button"
+        tabIndex={-1}
+        aria-hidden="true"
+        onClick={() => {
+          if (!busy) onClose();
+        }}
+        className="fixed inset-0 -z-10 cursor-default bg-transparent"
+      />
+      <div className="relative my-auto w-full max-w-md border border-border bg-white p-6 shadow-2xl">
+        <div className="flex items-center justify-between border-b border-border pb-3">
+          <div className="flex items-center gap-2.5 text-purple-700">
+            <RotateCcw size={20} />
+            <h3 id="refund-dialog-title" className="font-serif text-xl text-primary">
+              Issue Razorpay Refund
+            </h3>
+          </div>
+          <button
+            type="button"
+            disabled={busy}
+            onClick={onClose}
+            aria-label="Close refund dialog"
+            className="p-1 text-stone-400 hover:text-stone-700"
+          >
+            <X size={18} />
+          </button>
+        </div>
+
+        <div className="mt-4 space-y-4 text-xs">
+          <div className="border border-border bg-stone-50 p-3 space-y-1">
+            <div className="flex justify-between">
+              <span className="text-muted-foreground">Order:</span>
+              <span className="font-mono font-bold text-primary">{order.reference}</span>
+            </div>
+            <div className="flex justify-between">
+              <span className="text-muted-foreground">Payment ID:</span>
+              <span className="font-mono text-primary">{order.gatewayTransactionId || "—"}</span>
+            </div>
+            <div className="flex justify-between">
+              <span className="text-muted-foreground">Refundable Balance:</span>
+              <span className="font-semibold text-purple-700">Rs. {formatInr(remaining)}</span>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-2">
+            <button
+              type="button"
+              onClick={() => onModeChange("full")}
+              className={`border px-3 py-2 text-xs font-semibold transition ${
+                refundMode === "full"
+                  ? "border-purple-600 bg-purple-50 text-purple-800"
+                  : "border-input bg-white text-stone-600 hover:bg-stone-50"
+              }`}
+            >
+              Full Balance (Rs. {formatInr(remaining)})
+            </button>
+            <button
+              type="button"
+              onClick={() => onModeChange("partial")}
+              className={`border px-3 py-2 text-xs font-semibold transition ${
+                refundMode === "partial"
+                  ? "border-purple-600 bg-purple-50 text-purple-800"
+                  : "border-input bg-white text-stone-600 hover:bg-stone-50"
+              }`}
+            >
+              Partial Amount
+            </button>
+          </div>
+
+          {refundMode === "partial" && (
+            <div>
+              <label htmlFor="refund-amount-input" className="text-[11px] font-medium text-stone-700">
+                Refund Amount (INR) *
+              </label>
+              <input
+                id="refund-amount-input"
+                type="number"
+                min={1}
+                max={remaining}
+                step="0.01"
+                value={refundAmount}
+                onChange={(e) => onAmountChange(e.target.value)}
+                placeholder={`Max ${remaining}`}
+                className="mt-1 w-full border border-input bg-white px-3 py-2 text-xs outline-none focus:border-accent"
+              />
+            </div>
+          )}
+
+          <div>
+            <label htmlFor="refund-speed-select" className="text-[11px] font-medium text-stone-700">
+              Refund Speed
+            </label>
+            <select
+              id="refund-speed-select"
+              value={refundSpeed}
+              onChange={(e) => onSpeedChange(e.target.value as RefundSpeed)}
+              className="mt-1 w-full border border-input bg-white px-3 py-2 text-xs outline-none focus:border-accent"
+            >
+              <option value="normal">Normal (5–7 working days)</option>
+              <option value="optimum">Optimum (Instant if eligible)</option>
+            </select>
+          </div>
+
+          <div>
+            <label htmlFor="refund-reason-input" className="text-[11px] font-medium text-stone-700">
+              Refund Reason / Audit Note
+            </label>
+            <input
+              id="refund-reason-input"
+              type="text"
+              value={refundReason}
+              onChange={(e) => onReasonChange(e.target.value)}
+              placeholder="e.g. Customer returned item / out of stock"
+              className="mt-1 w-full border border-input bg-white px-3 py-2 text-xs outline-none focus:border-accent"
+            />
+          </div>
+
+          {refundMode === "full" && order.orderStatus !== "cancelled" && (
+            <div className="space-y-2 border-t border-border pt-3">
+              <label className="flex items-center gap-2 text-stone-700 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={refundCancelOrder}
+                  onChange={(e) => onCancelOrderChange(e.target.checked)}
+                  className="accent-purple-700"
+                />
+                <span>Mark order status as Cancelled</span>
+              </label>
+              {refundCancelOrder && (
+                <label className="flex items-center gap-2 text-stone-700 cursor-pointer pl-5">
+                  <input
+                    type="checkbox"
+                    checked={refundRestoreStock}
+                    onChange={(e) => onRestoreStockChange(e.target.checked)}
+                    className="accent-purple-700"
+                  />
+                  <span>Restore order items back to inventory</span>
+                </label>
+              )}
+            </div>
+          )}
+        </div>
+
+        <div className="mt-6 flex justify-end gap-3">
+          <button
+            type="button"
+            disabled={busy}
+            onClick={onClose}
+            className="border border-input px-4 py-2 text-[10px] uppercase tracking-wider text-stone-700 hover:bg-stone-50"
+          >
+            Cancel
+          </button>
+          <button
+            type="button"
+            disabled={busy}
+            onClick={onConfirm}
+            className="bg-purple-700 px-4 py-2 text-[10px] font-semibold uppercase tracking-wider text-white hover:bg-purple-800 disabled:opacity-50"
+          >
+            {busy ? "Initiating Refund..." : "Confirm Razorpay Refund"}
           </button>
         </div>
       </div>

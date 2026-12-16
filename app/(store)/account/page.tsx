@@ -5,7 +5,10 @@ import Link from "next/link";
 import { Loader2, LogOut, ShoppingBag, Truck, User } from "lucide-react";
 import { AccountAuthGate } from "@/components/storefront/account/account-auth-gate";
 import { AccountProfileTab } from "@/components/storefront/account/account-profile-tab";
-import { AccountOrdersTab } from "@/components/storefront/account/account-orders-tab";
+import {
+  AccountOrdersTab,
+  CustomerCancelOrderDialog,
+} from "@/components/storefront/account/account-orders-tab";
 import { AccountTrackTab } from "@/components/storefront/account/account-track-tab";
 import { useCustomerAccount, type AccountTabType } from "@/src/lib/hooks/use-customer-account";
 
@@ -107,6 +110,7 @@ function CustomerAccountContent() {
             orders={account.orders}
             loadingOrders={account.loadingOrders}
             expandedOrderId={account.expandedOrderId}
+            cancelFeedback={account.cancelFeedback}
             onRefreshOrders={account.refreshOrders}
             onToggleExpand={(id) =>
               account.setExpandedOrderId(account.expandedOrderId === id ? null : id)
@@ -116,6 +120,7 @@ function CustomerAccountContent() {
               account.selectTab("track");
               void account.performTracking(ref);
             }}
+            onCancelOrder={account.requestCancelOrder}
           />
         )}
 
@@ -126,9 +131,38 @@ function CustomerAccountContent() {
             trackingResult={account.trackingResult}
             trackingLoading={account.trackingLoading}
             trackingError={account.trackingError}
+            canManageTrackedOrder={Boolean(
+              account.trackingResult &&
+                (account.orders.some((o) => o.id === account.trackingResult?.id) ||
+                  (account.user?.email &&
+                    account.trackingResult.customerEmail?.toLowerCase() ===
+                      account.user.email.toLowerCase())),
+            )}
+            cancelFeedback={account.cancelFeedback}
             onTrackingReferenceChange={account.setTrackingReference}
             onTrackingPhoneChange={account.setTrackingPhone}
             onPerformTracking={() => void account.performTracking()}
+            onCancelOrder={account.requestCancelOrder}
+          />
+        )}
+
+        {account.cancelTargetOrder && (
+          <CustomerCancelOrderDialog
+            order={account.cancelTargetOrder}
+            reason={account.cancelReason}
+            busy={account.cancellingOrder}
+            errorText={
+              account.cancelFeedback?.type === "error"
+                ? account.cancelFeedback.text
+                : null
+            }
+            onReasonChange={account.setCancelReason}
+            onClose={() => {
+              if (!account.cancellingOrder) {
+                account.setCancelTargetOrder(null);
+              }
+            }}
+            onConfirm={() => void account.confirmCancelOrder()}
           />
         )}
       </div>

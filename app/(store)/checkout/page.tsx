@@ -66,7 +66,7 @@ function CheckoutForm() {
         copy={
           form.completedOrder
             ? "Your payment is confirmed and your order is being prepared for dispatch."
-            : "Enter your delivery details and complete payment securely via Razorpay (UPI, Cards, Net Banking & Wallets)."
+            : "Enter your delivery details and complete payment securely via Razorpay (UPI, Cards & Net Banking)."
         }
       />
       <div className="container mx-auto px-4 py-8 sm:px-6 sm:py-12">

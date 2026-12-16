@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { Check } from "lucide-react";
+import { AlertTriangle, Check } from "lucide-react";
 import { formatPrice } from "@/src/lib/store/catalog";
+import { hasSingleProductOverOneQty } from "@/src/lib/store/order-cancellation";
 import type { CartItem } from "@/components/storefront/cart-provider";
 
 export type CompletedOrder = {
@@ -95,6 +96,20 @@ export function CheckoutSuccessCard({
             <span>{formatPrice(completedOrder.total)}</span>
           </div>
         </div>
+
+        {hasSingleProductOverOneQty(completedOrder.items) && (
+          <div className="mt-4 flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-950">
+            <AlertTriangle size={15} className="mt-0.5 shrink-0 text-amber-700" />
+            <p className="leading-5">
+              Because this order includes more than 1 quantity of a product, it cannot be
+              cancelled online after confirmation. Please{" "}
+              <Link href="/contact" className="font-semibold underline underline-offset-2">
+                contact administration
+              </Link>{" "}
+              for any cancellation request.
+            </p>
+          </div>
+        )}
       </div>
 
       <div className="mt-8 text-center">

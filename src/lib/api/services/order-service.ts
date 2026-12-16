@@ -10,6 +10,8 @@ export type OrderStatus =
   | "cancelled";
 
 export type PaymentStatus = "pending" | "paid" | "failed" | "refunded";
+export type RefundStatus = "pending" | "partial" | "processed" | "failed" | null;
+export type RefundSpeed = "normal" | "optimum";
 
 export type OrderItemDetail = {
   id: string;
@@ -45,6 +47,13 @@ export type AdminOrderDetail = {
   notes?: string | null;
   paymentMethod?: string;
   paymentStatus: PaymentStatus;
+  paymentGateway?: string | null;
+  gatewayTransactionId?: string | null;
+  refundedAmount?: number;
+  refundStatus?: RefundStatus;
+  refundId?: string | null;
+  refundReason?: string | null;
+  refundedAt?: string | null;
   orderStatus: OrderStatus;
   trackingNumber?: string | null;
   shippingCarrier?: string | null;
@@ -67,8 +76,20 @@ export type AdminOrderRow = {
   order_status: OrderStatus;
   payment_status: PaymentStatus;
   payment_method: string;
+  refund_status?: RefundStatus;
+  refunded_amount?: number;
   items_count: number;
   details: AdminOrderDetail;
+};
+
+export type OrderRefundResult = {
+  order: AdminOrderDetail;
+  refund: {
+    id?: string | null;
+    status?: string | null;
+    amount?: number | null;
+    speed?: string | null;
+  };
 };
 
 export const orderApiService = {
@@ -115,15 +136,59 @@ export const orderApiService = {
     return parseApiEnvelope<AdminOrderDetail>(res, "Failed to update order", false);
   },
 
-  async cancel(id: string, notes?: string): Promise<AdminOrderDetail> {
+  async cancel(
+    id: string,
+    notes?: string,
+    options?: { refund?: boolean; speed?: RefundSpeed },
+  ): Promise<AdminOrderDetail> {
     const res = await apiFetch(
       `/api/admin/orders/${encodeURIComponent(id)}/cancel`,
       {
         method: "POST",
         headers: getAuthHeaders(true),
-        body: JSON.stringify({ notes }),
+        body: JSON.stringify({
+          notes,
+          refund: options?.refund ?? false,
+          speed: options?.speed ?? "normal",
+        }),
       },
     );
     return parseApiEnvelope<AdminOrderDetail>(res, "Failed to cancel order", false);
+  },
+
+  async refund(
+    id: string,
+    payload: {
+      amount?: number;
+      reason?: string;
+      speed?: RefundSpeed;
+      cancelOrder?: boolean;
+      restoreStock?: boolean;
+    },
+  ): Promise<OrderRefundResult> {
+    const res = await apiFetch(
+      `/api/admin/orders/${encodeURIComponent(id)}/refund`,
+      {
+        method: "POST",
+        headers: getAuthHeaders(true),
+        body: JSON.stringify(payload),
+      },
+    );
+    return parseApiEnvelope<OrderRefundResult>(res, "Failed to initiate Razorpay refund", false);
+  },
+
+  async syncRefund(id: string): Promise<{ order: AdminOrderDetail }> {
+    const res = await apiFetch(
+      `/api/admin/orders/${encodeURIComponent(id)}/refund/sync`,
+      {
+        method: "POST",
+        headers: getAuthHeaders(true),
+      },
+    );
+    return parseApiEnvelope<{ order: AdminOrderDetail }>(
+      res,
+      "Failed to sync refund status",
+      false,
+    );
   },
 };

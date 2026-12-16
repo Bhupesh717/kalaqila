@@ -25,6 +25,22 @@ type RazorpayInstanceOptions = {
   name: string;
   description?: string;
   order_id: string;
+  method?: {
+    upi?: boolean;
+    card?: boolean;
+    netbanking?: boolean;
+    wallet?: boolean;
+    emi?: boolean;
+    paylater?: boolean;
+  };
+  config?: {
+    display?: {
+      hide?: Array<{ method: string }>;
+      preferences?: {
+        show_default_blocks?: boolean;
+      };
+    };
+  };
   prefill?: {
     name?: string;
     email?: string;
@@ -156,6 +172,27 @@ export async function openRazorpayCheckout({
     name: brandName,
     description,
     order_id: razorpayOrderId,
+    method: {
+      upi: true,
+      card: true,
+      netbanking: true,
+      wallet: false,
+      emi: false,
+      paylater: false,
+    },
+    config: {
+      display: {
+        hide: [
+          { method: "wallet" },
+          { method: "emi" },
+          { method: "paylater" },
+          { method: "cardless_emi" },
+        ],
+        preferences: {
+          show_default_blocks: true,
+        },
+      },
+    },
     prefill,
     notes,
     theme: {

@@ -9,6 +9,7 @@ import {
   type AdminOrderRow,
   type OrderStatus,
   type PaymentStatus,
+  type RefundSpeed,
 } from "@/src/lib/api/services/order-service";
 
 export type OrderStatusFilter = "all" | OrderStatus;
@@ -33,6 +34,18 @@ export function useOrderManager() {
   const [busyId, setBusyId] = useState<string | null>(null);
   const [confirmCancelId, setConfirmCancelId] = useState<string | null>(null);
   const [cancelReason, setCancelReason] = useState("");
+  const [cancelWithRefund, setCancelWithRefund] = useState(false);
+
+  const [refundTargetOrder, setRefundTargetOrder] = useState<AdminOrderDetail | null>(null);
+  const [refundMode, setRefundMode] = useState<"full" | "partial">("full");
+  const [refundAmount, setRefundAmount] = useState("");
+  const [refundSpeed, setRefundSpeed] = useState<RefundSpeed>("normal");
+  const [refundReason, setRefundReason] = useState("");
+  const [refundCancelOrder, setRefundCancelOrder] = useState(true);
+  const [refundRestoreStock, setRefundRestoreStock] = useState(true);
+  const [refundBusy, setRefundBusy] = useState(false);
+  const [syncingRefundId, setSyncingRefundId] = useState<string | null>(null);
+
   const [feedback, setFeedback] = useState<{ type: "success" | "error"; message: string } | null>(
     null,
   );
@@ -84,16 +97,17 @@ export function useOrderManager() {
   }, [selectedOrderId, orders, syncFulfillmentDraft]);
 
   useEffect(() => {
-    if (!selectedOrderId && !confirmCancelId) return;
+    if (!selectedOrderId && !confirmCancelId && !refundTargetOrder) return;
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         setSelectedOrderId(null);
         setConfirmCancelId(null);
+        setRefundTargetOrder(null);
       }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [selectedOrderId, confirmCancelId]);
+  }, [selectedOrderId, confirmCancelId, refundTargetOrder]);
 
   const counts = useMemo(
     () => ({
@@ -121,18 +135,18 @@ export function useOrderManager() {
 
   const pagination = useTablePagination(filteredOrders);
 
-  async function handleQuickStatusChange(orderId: string, newStatus: OrderStatus) {
-    setBusyId(orderId);
-    setFeedback(null);
-    try {
-      const updated = await orderApiService.update(orderId, { orderStatus: newStatus });
+  const applyUpdatedOrder = useCallback(
+    (updated: AdminOrderDetail) => {
       setOrders((prev) =>
         prev.map((o) =>
-          o.id === orderId || o.order === orderId
+          o.id === updated.id || o.order === updated.reference
             ? {
                 ...o,
-                status: newStatus.charAt(0).toUpperCase() + newStatus.slice(1),
-                order_status: newStatus,
+                status: updated.orderStatus.charAt(0).toUpperCase() + updated.orderStatus.slice(1),
+                order_status: updated.orderStatus,
+                payment_status: updated.paymentStatus,
+                refund_status: updated.refundStatus ?? null,
+                refunded_amount: updated.refundedAmount ?? 0,
                 details: updated,
               }
             : o,
@@ -140,11 +154,20 @@ export function useOrderManager() {
       );
       if (
         activeOrderDetail &&
-        (activeOrderDetail.id === orderId || activeOrderDetail.reference === orderId)
+        (activeOrderDetail.id === updated.id || activeOrderDetail.reference === updated.reference)
       ) {
-        setActiveOrderDetail(updated);
-        setEditStatus(updated.orderStatus);
+        syncFulfillmentDraft(updated);
       }
+    },
+    [activeOrderDetail, syncFulfillmentDraft],
+  );
+
+  async function handleQuickStatusChange(orderId: string, newStatus: OrderStatus) {
+    setBusyId(orderId);
+    setFeedback(null);
+    try {
+      const updated = await orderApiService.update(orderId, { orderStatus: newStatus });
+      applyUpdatedOrder(updated);
       setFeedback({
         type: "success",
         message: `Order ${updated.reference} status updated to ${ORDER_STATUS_CONFIG[newStatus]?.label || newStatus}.`,
@@ -173,20 +196,7 @@ export function useOrderManager() {
         paymentStatus: editPaymentStatus,
       });
 
-      setOrders((prev) =>
-        prev.map((o) =>
-          o.id === activeOrderDetail.id || o.order === activeOrderDetail.reference
-            ? {
-                ...o,
-                status: editStatus.charAt(0).toUpperCase() + editStatus.slice(1),
-                order_status: editStatus,
-                payment_status: editPaymentStatus,
-                details: updated,
-              }
-            : o,
-        ),
-      );
-      setActiveOrderDetail(updated);
+      applyUpdatedOrder(updated);
       setFeedback({
         type: "success",
         message: `Order ${updated.reference} fulfillment details updated successfully.`,
@@ -209,25 +219,18 @@ export function useOrderManager() {
       const updated = await orderApiService.cancel(
         confirmCancelId,
         cancelReason.trim() || "Cancelled by admin",
+        { refund: cancelWithRefund },
       );
-      setOrders((prev) =>
-        prev.map((o) =>
-          o.id === confirmCancelId || o.order === confirmCancelId
-            ? { ...o, status: "Cancelled", order_status: "cancelled", details: updated }
-            : o,
-        ),
-      );
-      if (
-        activeOrderDetail &&
-        (activeOrderDetail.id === confirmCancelId ||
-          activeOrderDetail.reference === confirmCancelId)
-      ) {
-        setActiveOrderDetail(updated);
-        setEditStatus("cancelled");
-      }
-      setFeedback({ type: "success", message: `Order ${updated.reference} has been cancelled.` });
+      applyUpdatedOrder(updated);
+      setFeedback({
+        type: "success",
+        message: cancelWithRefund
+          ? `Order ${updated.reference} cancelled and Razorpay refund initiated (${updated.refundId || updated.refundStatus || "submitted"}).`
+          : `Order ${updated.reference} has been cancelled.`,
+      });
       setConfirmCancelId(null);
       setCancelReason("");
+      setCancelWithRefund(false);
     } catch (err) {
       setFeedback({
         type: "error",
@@ -237,6 +240,93 @@ export function useOrderManager() {
       setBusyId(null);
     }
   }
+
+  const openRefundDialog = useCallback((order: AdminOrderDetail) => {
+    const remaining = Math.max(0, Number(order.total) - Number(order.refundedAmount ?? 0));
+    setRefundTargetOrder(order);
+    setRefundMode("full");
+    setRefundAmount(remaining > 0 ? remaining.toFixed(2).replace(/\.00$/, "") : "");
+    setRefundSpeed("normal");
+    setRefundReason("");
+    setRefundCancelOrder(order.orderStatus !== "cancelled");
+    setRefundRestoreStock(order.orderStatus !== "cancelled");
+  }, []);
+
+  async function handleConfirmRefund() {
+    if (!refundTargetOrder) return;
+    const remaining = Math.max(
+      0,
+      Number(refundTargetOrder.total) - Number(refundTargetOrder.refundedAmount ?? 0),
+    );
+    const parsedAmount = refundMode === "partial" ? Number(refundAmount) : undefined;
+
+    if (refundMode === "partial") {
+      if (!Number.isFinite(parsedAmount) || (parsedAmount ?? 0) < 1 || (parsedAmount ?? 0) > remaining + 0.01) {
+        setFeedback({
+          type: "error",
+          message: `Please enter a valid refund amount between Rs. 1 and Rs. ${remaining.toFixed(2)}.`,
+        });
+        return;
+      }
+    }
+
+    setRefundBusy(true);
+    setFeedback(null);
+    try {
+      const result = await orderApiService.refund(refundTargetOrder.id, {
+        amount: parsedAmount,
+        reason: refundReason.trim() || undefined,
+        speed: refundSpeed,
+        cancelOrder: refundMode === "full" ? refundCancelOrder : false,
+        restoreStock: refundMode === "full" && refundCancelOrder ? refundRestoreStock : false,
+      });
+
+      applyUpdatedOrder(result.order);
+      setFeedback({
+        type: "success",
+        message: `Razorpay refund ${result.refund.id || ""} (${result.refund.status || "initiated"}) recorded for ${result.order.reference}.`,
+      });
+      setRefundTargetOrder(null);
+    } catch (err) {
+      setFeedback({
+        type: "error",
+        message: err instanceof Error ? err.message : "Failed to initiate Razorpay refund",
+      });
+    } finally {
+      setRefundBusy(false);
+    }
+  }
+
+  async function handleSyncRefund(orderId: string) {
+    setSyncingRefundId(orderId);
+    setFeedback(null);
+    try {
+      const result = await orderApiService.syncRefund(orderId);
+      applyUpdatedOrder(result.order);
+      setFeedback({
+        type: "success",
+        message: `Synced Razorpay refund status for ${result.order.reference}: ${result.order.refundStatus || result.order.paymentStatus}.`,
+      });
+    } catch (err) {
+      setFeedback({
+        type: "error",
+        message: err instanceof Error ? err.message : "Failed to sync refund status",
+      });
+    } finally {
+      setSyncingRefundId(null);
+    }
+  }
+
+  const cancelTargetOrder = useMemo(() => {
+    if (!confirmCancelId) return null;
+    if (
+      activeOrderDetail &&
+      (activeOrderDetail.id === confirmCancelId || activeOrderDetail.reference === confirmCancelId)
+    ) {
+      return activeOrderDetail;
+    }
+    return orders.find((o) => o.id === confirmCancelId || o.order === confirmCancelId)?.details ?? null;
+  }, [confirmCancelId, activeOrderDetail, orders]);
 
   return {
     orders,
@@ -261,8 +351,27 @@ export function useOrderManager() {
     busyId,
     confirmCancelId,
     setConfirmCancelId,
+    cancelTargetOrder,
     cancelReason,
     setCancelReason,
+    cancelWithRefund,
+    setCancelWithRefund,
+    refundTargetOrder,
+    setRefundTargetOrder,
+    refundMode,
+    setRefundMode,
+    refundAmount,
+    setRefundAmount,
+    refundSpeed,
+    setRefundSpeed,
+    refundReason,
+    setRefundReason,
+    refundCancelOrder,
+    setRefundCancelOrder,
+    refundRestoreStock,
+    setRefundRestoreStock,
+    refundBusy,
+    syncingRefundId,
     feedback,
     counts,
     filteredOrders,
@@ -271,5 +380,8 @@ export function useOrderManager() {
     handleQuickStatusChange,
     handleSaveFulfillment,
     handleConfirmCancel,
+    openRefundDialog,
+    handleConfirmRefund,
+    handleSyncRefund,
   };
 }

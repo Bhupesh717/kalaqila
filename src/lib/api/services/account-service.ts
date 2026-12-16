@@ -46,7 +46,16 @@ export type AccountOrder = {
   promoCode?: string;
   paymentMethod: string;
   paymentStatus: string;
+  refundedAmount?: number;
+  refundStatus?: "pending" | "partial" | "processed" | "failed" | null;
+  refundId?: string | null;
+  refundReason?: string | null;
+  refundedAt?: string | null;
   orderStatus: string;
+  hasMultiQuantityItem?: boolean;
+  canCancel?: boolean;
+  cancelReasonCode?: string | null;
+  cancelBlockedReason?: string | null;
   trackingNumber?: string;
   shippingCarrier?: string;
   createdAt: string;
@@ -121,6 +130,22 @@ export const accountApiService = {
     return parseApiEnvelope<AccountOrder>(
       response,
       "No matching order found. Please check your order reference number.",
+      false,
+    );
+  },
+
+  async cancelOrder(orderId: string, reason?: string): Promise<AccountOrder> {
+    const response = await apiFetch(
+      `/api/orders/${encodeURIComponent(orderId)}/cancel`,
+      {
+        method: "POST",
+        headers: getCustomerAuthHeaders(true),
+        body: JSON.stringify({ reason }),
+      },
+    );
+    return parseApiEnvelope<AccountOrder>(
+      response,
+      "Unable to cancel this order right now.",
       false,
     );
   },

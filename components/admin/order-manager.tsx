@@ -6,6 +6,7 @@ import { AdminFeedbackBanner } from "@/components/admin/shared-feedback-banner";
 import {
   OrderCancelDialog,
   OrderDetailDialog,
+  OrderRefundDialog,
   OrdersTable,
 } from "@/components/admin/order/order-views";
 import { useOrderManager } from "@/src/lib/hooks/use-order-manager";
@@ -35,8 +36,27 @@ export function OrderManager() {
     busyId,
     confirmCancelId,
     setConfirmCancelId,
+    cancelTargetOrder,
     cancelReason,
     setCancelReason,
+    cancelWithRefund,
+    setCancelWithRefund,
+    refundTargetOrder,
+    setRefundTargetOrder,
+    refundMode,
+    setRefundMode,
+    refundAmount,
+    setRefundAmount,
+    refundSpeed,
+    setRefundSpeed,
+    refundReason,
+    setRefundReason,
+    refundCancelOrder,
+    setRefundCancelOrder,
+    refundRestoreStock,
+    setRefundRestoreStock,
+    refundBusy,
+    syncingRefundId,
     feedback,
     counts,
     filteredOrders,
@@ -45,6 +65,9 @@ export function OrderManager() {
     handleQuickStatusChange,
     handleSaveFulfillment,
     handleConfirmCancel,
+    openRefundDialog,
+    handleConfirmRefund,
+    handleSyncRefund,
   } = useOrderManager();
 
   const statusTabs = [
@@ -133,7 +156,11 @@ export function OrderManager() {
           busyId={busyId}
           onQuickStatusChange={handleQuickStatusChange}
           onViewOrder={setSelectedOrderId}
-          onConfirmCancel={setConfirmCancelId}
+          onConfirmCancel={(id) => {
+            setCancelWithRefund(false);
+            setConfirmCancelId(id);
+          }}
+          onOpenRefund={openRefundDialog}
         />
 
         {loading && (
@@ -173,7 +200,13 @@ export function OrderManager() {
           onCarrierChange={setEditCarrier}
           onTrackingChange={setEditTracking}
           onSaveFulfillment={handleSaveFulfillment}
-          onRequestCancel={setConfirmCancelId}
+          onRequestCancel={(id) => {
+            setCancelWithRefund(false);
+            setConfirmCancelId(id);
+          }}
+          onOpenRefund={openRefundDialog}
+          onSyncRefund={handleSyncRefund}
+          syncingRefundId={syncingRefundId}
           onPrint={() => {
             if (typeof window !== "undefined") window.print();
           }}
@@ -184,10 +217,37 @@ export function OrderManager() {
       {confirmCancelId && (
         <OrderCancelDialog
           busy={Boolean(busyId)}
+          order={cancelTargetOrder}
           cancelReason={cancelReason}
+          cancelWithRefund={cancelWithRefund}
           onReasonChange={setCancelReason}
-          onClose={() => setConfirmCancelId(null)}
+          onCancelWithRefundChange={setCancelWithRefund}
+          onClose={() => {
+            setConfirmCancelId(null);
+            setCancelWithRefund(false);
+          }}
           onConfirm={handleConfirmCancel}
+        />
+      )}
+
+      {refundTargetOrder && (
+        <OrderRefundDialog
+          order={refundTargetOrder}
+          busy={refundBusy}
+          refundMode={refundMode}
+          refundAmount={refundAmount}
+          refundSpeed={refundSpeed}
+          refundReason={refundReason}
+          refundCancelOrder={refundCancelOrder}
+          refundRestoreStock={refundRestoreStock}
+          onModeChange={setRefundMode}
+          onAmountChange={setRefundAmount}
+          onSpeedChange={setRefundSpeed}
+          onReasonChange={setRefundReason}
+          onCancelOrderChange={setRefundCancelOrder}
+          onRestoreStockChange={setRefundRestoreStock}
+          onClose={() => setRefundTargetOrder(null)}
+          onConfirm={handleConfirmRefund}
         />
       )}
     </section>

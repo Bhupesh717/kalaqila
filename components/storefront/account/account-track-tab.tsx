@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { Check, HelpCircle, Loader2, Search, Truck } from "lucide-react";
+import { AlertTriangle, Check, HelpCircle, Loader2, Search, Truck, XCircle } from "lucide-react";
 import type { AccountOrder } from "@/src/lib/api/services/account-service";
+import { getCustomerOrderCancellationPolicy } from "@/src/lib/store/order-cancellation";
 import { useSiteSettings } from "@/components/providers/site-settings-provider";
 
 const INR_FORMATTER = new Intl.NumberFormat("en-IN");
@@ -78,20 +79,35 @@ export function AccountTrackTab({
   trackingResult,
   trackingLoading,
   trackingError,
+  canManageTrackedOrder = false,
+  cancelFeedback,
   onTrackingReferenceChange,
   onTrackingPhoneChange,
   onPerformTracking,
+  onCancelOrder,
 }: {
   trackingReference: string;
   trackingPhone: string;
   trackingResult: AccountOrder | null;
   trackingLoading: boolean;
   trackingError: string;
+  canManageTrackedOrder?: boolean;
+  cancelFeedback?: { type: "success" | "error"; text: string } | null;
   onTrackingReferenceChange: (val: string) => void;
   onTrackingPhoneChange: (val: string) => void;
   onPerformTracking: () => void;
+  onCancelOrder?: (order: AccountOrder) => void;
 }) {
   const { settings } = useSiteSettings();
+  const trackCancelPolicy = trackingResult
+    ? getCustomerOrderCancellationPolicy(trackingResult)
+    : null;
+  const showTrackCancelButton = Boolean(
+    trackingResult &&
+      canManageTrackedOrder &&
+      trackCancelPolicy?.canCancel &&
+      onCancelOrder,
+  );
   return (
     <div className="mt-8 space-y-8">
       <div className="rounded-2xl border border-border bg-card p-6 shadow-sm">
@@ -189,11 +205,70 @@ export function AccountTrackTab({
                   <strong className="text-primary">{trackingResult.trackingNumber}</strong>
                 </p>
               )}
-              <span className="mt-1 inline-block rounded bg-accent px-2 py-0.5 text-[10px] font-bold text-white uppercase tracking-wider">
-                {trackingResult.paymentStatus === "paid" ? "Paid Online" : "Cash on Delivery"}
-              </span>
+              <div className="mt-1 flex flex-wrap items-center justify-end gap-2">
+                <span className="inline-block rounded bg-accent px-2 py-0.5 text-[10px] font-bold text-white uppercase tracking-wider">
+                  {trackingResult.paymentStatus === "refunded"
+                    ? "Refunded"
+                    : trackingResult.refundStatus === "partial"
+                      ? `Partially Refunded (Rs. ${formatInr(Number(trackingResult.refundedAmount ?? 0))})`
+                      : trackingResult.refundStatus === "pending"
+                        ? "Refund Pending"
+                        : trackingResult.paymentStatus === "paid"
+                          ? "Paid Online"
+                          : trackingResult.paymentStatus === "failed"
+                            ? "Payment Failed"
+                            : "Payment Pending"}
+                </span>
+                {showTrackCancelButton && (
+                  <button
+                    type="button"
+                    onClick={() => onCancelOrder?.(trackingResult)}
+                    className="inline-flex items-center gap-1 rounded border border-red-200 bg-white px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-red-600 transition hover:bg-red-50"
+                  >
+                    <XCircle size={12} /> Cancel Order
+                  </button>
+                )}
+              </div>
             </div>
           </div>
+
+          {cancelFeedback && (
+            <div
+              role="status"
+              className={`rounded-xl border p-3.5 text-xs ${
+                cancelFeedback.type === "success"
+                  ? "border-emerald-200 bg-emerald-50 text-emerald-800"
+                  : "border-red-200 bg-red-50 text-red-700"
+              }`}
+            >
+              {cancelFeedback.text}
+            </div>
+          )}
+
+          {trackCancelPolicy && !trackCancelPolicy.canCancel && trackCancelPolicy.message && (
+            <div
+              className={`flex items-start gap-2 rounded-xl border p-3.5 text-xs ${
+                trackCancelPolicy.reasonCode === "MULTI_QUANTITY_NOT_CANCELLABLE"
+                  ? "border-amber-200 bg-amber-50/80 text-amber-950"
+                  : "border-border bg-secondary/40 text-muted-foreground"
+              }`}
+            >
+              <AlertTriangle
+                size={15}
+                className={`mt-0.5 shrink-0 ${
+                  trackCancelPolicy.reasonCode === "MULTI_QUANTITY_NOT_CANCELLABLE"
+                    ? "text-amber-700"
+                    : "text-muted-foreground"
+                }`}
+              />
+              <p className="leading-5">
+                {trackCancelPolicy.message}{" "}
+                <Link href="/contact" className="font-semibold underline underline-offset-2">
+                  Contact Administration →
+                </Link>
+              </p>
+            </div>
+          )}
 
           <div>
             <h4 className="font-serif text-sm font-bold text-primary uppercase tracking-wider">

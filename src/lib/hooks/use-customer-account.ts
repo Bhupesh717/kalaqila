@@ -73,6 +73,14 @@ export function useCustomerAccount() {
   const [trackingLoading, setTrackingLoading] = useState(false);
   const [trackingError, setTrackingError] = useState("");
 
+  const [cancelTargetOrder, setCancelTargetOrder] = useState<AccountOrder | null>(null);
+  const [cancelReason, setCancelReason] = useState("");
+  const [cancellingOrder, setCancellingOrder] = useState(false);
+  const [cancelFeedback, setCancelFeedback] = useState<{
+    type: "success" | "error";
+    text: string;
+  } | null>(null);
+
   useEffect(() => {
     const tabFromUrl = searchParams.get("tab") as AccountTabType;
     if (tabFromUrl && (tabFromUrl === "profile" || tabFromUrl === "orders" || tabFromUrl === "track")) {
@@ -305,6 +313,46 @@ export function useCustomerAccount() {
     router.push("/");
   }
 
+  function requestCancelOrder(order: AccountOrder) {
+    setCancelFeedback(null);
+    setCancelReason("");
+    setCancelTargetOrder(order);
+  }
+
+  async function confirmCancelOrder() {
+    if (!cancelTargetOrder) return;
+    setCancellingOrder(true);
+    setCancelFeedback(null);
+    try {
+      const updated = await accountApiService.cancelOrder(
+        cancelTargetOrder.id,
+        cancelReason.trim() || undefined,
+      );
+      setOrders((prev) =>
+        prev.map((item) => (item.id === updated.id ? updated : item)),
+      );
+      if (trackingResult && trackingResult.id === updated.id) {
+        setTrackingResult(updated);
+      }
+      setCancelFeedback({
+        type: "success",
+        text:
+          updated.paymentStatus === "refunded" || updated.refundStatus === "pending"
+            ? `Order ${updated.reference} cancelled and Razorpay refund initiated (${updated.refundId || "submitted"}).`
+            : `Order ${updated.reference} has been cancelled.`,
+      });
+      setCancelTargetOrder(null);
+      setCancelReason("");
+    } catch (err) {
+      setCancelFeedback({
+        type: "error",
+        text: err instanceof Error ? err.message : "Unable to cancel order right now.",
+      });
+    } finally {
+      setCancellingOrder(false);
+    }
+  }
+
   function selectTab(tab: AccountTabType) {
     setActiveTab(tab);
     router.replace(`/account?tab=${tab}`);
@@ -351,5 +399,13 @@ export function useCustomerAccount() {
     handleAddressSave,
     performTracking,
     handleSignOut,
+    cancelTargetOrder,
+    setCancelTargetOrder,
+    cancelReason,
+    setCancelReason,
+    cancellingOrder,
+    cancelFeedback,
+    requestCancelOrder,
+    confirmCancelOrder,
   };
 }

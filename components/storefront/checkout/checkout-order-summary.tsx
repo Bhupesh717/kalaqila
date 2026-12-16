@@ -1,7 +1,9 @@
 "use client";
 
-import { Tag } from "lucide-react";
+import Link from "next/link";
+import { AlertTriangle, Tag } from "lucide-react";
 import { formatPrice, type PromoCodeRule } from "@/src/lib/store/catalog";
+import { hasSingleProductOverOneQty } from "@/src/lib/store/order-cancellation";
 import { BlogCoverImage } from "@/components/storefront/blog-cover-image";
 import type { CartItem } from "@/components/storefront/cart-provider";
 
@@ -103,6 +105,7 @@ export function CheckoutOrderSummary({
     isBuyNow,
     grandTotal,
   );
+  const hasMultiQtySingleProduct = hasSingleProductOverOneQty(activeItems);
 
   return (
     <aside className="h-fit rounded-2xl border border-border bg-white p-5 shadow-xs">
@@ -197,6 +200,33 @@ export function CheckoutOrderSummary({
         <span className="font-semibold">Total</span>
         <strong>{formatPrice(grandTotal)}</strong>
       </div>
+
+      {hasMultiQtySingleProduct && (
+        <div
+          role="note"
+          className="mt-4 rounded-xl border border-amber-300 bg-amber-50 p-3.5 text-xs leading-5 text-amber-950"
+        >
+          <div className="flex items-start gap-2.5">
+            <AlertTriangle size={16} className="mt-0.5 shrink-0 text-amber-700" />
+            <div>
+              <p className="font-semibold text-amber-950">
+                Non-Cancellable After Confirmation
+              </p>
+              <p className="mt-0.5 text-[11px] leading-4 text-amber-900">
+                You are ordering more than 1 quantity of a product. Once this order is
+                confirmed, it cannot be cancelled online. If you need to cancel, please{" "}
+                <Link
+                  href="/contact"
+                  className="font-semibold underline underline-offset-2 hover:text-amber-700"
+                >
+                  contact administration
+                </Link>
+                .
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
 
       {serverOrderError && (
         <div
