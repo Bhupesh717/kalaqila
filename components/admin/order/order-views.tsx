@@ -159,7 +159,11 @@ export function OrdersTable({
                 <td className="px-5 py-4">
                   <div className="relative inline-block">
                     <select
-                      disabled={isBusy}
+                      disabled={
+                        isBusy ||
+                        (o.order_status === "cancelled" &&
+                          (o.details?.paymentStatus || o.payment_status) === "refunded")
+                      }
                       aria-label={`Update status for order ${o.details?.reference || o.id}`}
                       value={o.order_status}
                       onChange={(e) =>
@@ -276,9 +280,10 @@ function OrderFulfillmentForm({
           <div className="relative mt-1">
             <select
               id="order-edit-status"
+              disabled={order.orderStatus === "cancelled" && order.paymentStatus === "refunded"}
               value={editStatus}
               onChange={(e) => onStatusChange(e.target.value as OrderStatus)}
-              className="w-full appearance-none border border-input bg-white px-3 py-2 pr-7 text-xs font-medium text-primary outline-none focus:border-accent"
+              className="w-full appearance-none border border-input bg-white px-3 py-2 pr-7 text-xs font-medium text-primary outline-none focus:border-accent disabled:bg-stone-100 disabled:opacity-60"
             >
               <option value="placed">Placed</option>
               <option value="confirmed">Confirmed</option>
