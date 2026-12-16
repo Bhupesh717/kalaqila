@@ -69,6 +69,16 @@ export type InventoryFilters = {
   health?: "all" | InventoryHealth;
 };
 
+const IST_LOG_FORMATTER = new Intl.DateTimeFormat("en-IN", {
+  timeZone: "Asia/Kolkata",
+  day: "2-digit",
+  month: "short",
+  year: "numeric",
+  hour: "2-digit",
+  minute: "2-digit",
+  hour12: true,
+});
+
 export const inventoryApiService = {
   async getOverview(filters: InventoryFilters = {}): Promise<InventoryOverviewResponse> {
     const params = new URLSearchParams();
@@ -87,7 +97,7 @@ export const inventoryApiService = {
       logs: data.logs.map((log) => ({
         ...log,
         formattedTime: log.createdAt
-          ? log.createdAt.slice(0, 16).replace("T", " ")
+          ? `${IST_LOG_FORMATTER.format(new Date(log.createdAt))} IST`
           : "—",
       })),
     };

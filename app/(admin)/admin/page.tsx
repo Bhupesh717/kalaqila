@@ -50,6 +50,7 @@ const quickActions = [
 ] as const;
 
 const ADMIN_DATE_FORMATTER = new Intl.DateTimeFormat("en-IN", {
+  timeZone: "Asia/Kolkata",
   weekday: "long",
   day: "numeric",
   month: "long",

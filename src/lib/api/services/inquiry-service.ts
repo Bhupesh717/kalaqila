@@ -24,12 +24,14 @@ export type NewsletterSubscriber = {
 };
 
 const INQUIRY_DATE_FMT = new Intl.DateTimeFormat("en-IN", {
+  timeZone: "Asia/Kolkata",
   day: "numeric",
   month: "short",
   year: "numeric",
 });
 
 const SUBSCRIBER_DATE_FMT = new Intl.DateTimeFormat("en-IN", {
+  timeZone: "Asia/Kolkata",
   day: "numeric",
   month: "short",
   year: "numeric",
