@@ -97,7 +97,7 @@ export const inventoryApiService = {
       logs: data.logs.map((log) => ({
         ...log,
         formattedTime: log.createdAt
-          ? `${IST_LOG_FORMATTER.format(new Date(log.createdAt))} IST`
+          ? IST_LOG_FORMATTER.format(new Date(log.createdAt))
           : "—",
       })),
     };
