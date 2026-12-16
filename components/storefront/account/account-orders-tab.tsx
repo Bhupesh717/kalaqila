@@ -73,7 +73,7 @@ function AccountOrderCard({
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <span
             className={`rounded-full border px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider ${
               ORDER_STATUS_COLORS[order.orderStatus.toLowerCase()] ||
@@ -82,6 +82,21 @@ function AccountOrderCard({
           >
             ● {order.orderStatus}
           </span>
+          {order.paymentStatus === "refunded" && (
+            <span className="rounded-full border border-purple-200 bg-purple-50 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-purple-700">
+              ● Refunded
+            </span>
+          )}
+          {order.paymentStatus !== "refunded" && order.refundStatus === "partial" && (
+            <span className="rounded-full border border-purple-200 bg-purple-50 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-purple-700">
+              ● Partial Refund
+            </span>
+          )}
+          {order.paymentStatus !== "refunded" && order.refundStatus === "pending" && (
+            <span className="rounded-full border border-amber-200 bg-amber-50 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-amber-700">
+              ● Refund Pending
+            </span>
+          )}
           <button
             type="button"
             onClick={() => onTrackOrder(order.reference)}
@@ -162,6 +177,24 @@ function AccountOrderCard({
             {isExpanded ? "Hide Receipt Breakdown" : "View Price Breakdown"}
           </button>
         </div>
+
+        {(order.paymentStatus === "refunded" ||
+          order.refundStatus === "partial" ||
+          order.refundStatus === "pending") && (
+          <div className="mt-3 rounded-xl border border-purple-200 bg-purple-50/70 px-3.5 py-2.5 text-xs text-purple-900">
+            <strong>
+              {order.refundStatus === "pending"
+                ? "Refund Initiated:"
+                : order.refundStatus === "partial"
+                  ? "Partial Refund Processed:"
+                  : "Order Refunded:"}
+            </strong>{" "}
+            {order.refundStatus === "pending"
+              ? "Your refund has been initiated via Razorpay and is pending bank settlement."
+              : `Rs. ${formatInr(Number(order.refundedAmount ?? order.total))} has been refunded to your original payment method.`}
+            {order.refundId ? ` (Ref: ${order.refundId})` : ""}
+          </div>
+        )}
 
         {!cancelPolicy.canCancel && cancelPolicy.message && (
           <div
