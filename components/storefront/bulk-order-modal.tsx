@@ -2,7 +2,11 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { type ProductVariant, type StoreProduct } from "@/src/lib/store/catalog";
+import {
+  getProductCoverForColor,
+  type ProductVariant,
+  type StoreProduct,
+} from "@/src/lib/store/catalog";
 import {
   BULK_ITEMS_STORAGE_KEY,
   BULK_NOTES_STORAGE_KEY,
@@ -198,7 +202,7 @@ export function BulkOrderModal({
         <div className="flex-1 space-y-5 overflow-y-auto p-5 sm:p-6">
           <BulkProductSummaryCard
             product={product}
-            activeImage={activeImage}
+            activeImage={getProductCoverForColor(product, modalColor) || activeImage}
             activeUnitPrice={activeUnitPrice}
             activeVariant={activeVariant}
             modalColor={modalColor}

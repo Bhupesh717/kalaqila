@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Minus, Plus, ShoppingBag, Trash2 } from "lucide-react";
 import {
   formatPrice,
+  getProductCoverForColor,
   resolveShippingConfig,
 } from "@/src/lib/store/catalog";
 import { BlogCoverImage } from "@/components/storefront/blog-cover-image";
@@ -59,7 +60,7 @@ export function CartPage() {
         <div className="mt-8 grid gap-8 lg:grid-cols-[1fr_340px]">
           {items.length ? (
             <div className="border-y border-border">
-              {items.map(({ lineKey, product, size, quantity, selected }) => (
+              {items.map(({ lineKey, product, size, color, quantity, selected }) => (
                 <article
                   key={lineKey}
                   className="grid grid-cols-[22px_82px_1fr] gap-3 border-b border-border py-4 last:border-b-0 sm:grid-cols-[22px_112px_1fr_auto] sm:gap-5"
@@ -68,15 +69,15 @@ export function CartPage() {
                     type="checkbox"
                     aria-label={`Select ${product.name} for checkout`}
                     checked={selected}
-                    onChange={() => toggleSelected(product.id, size)}
+                    onChange={() => toggleSelected(product.id, size, color)}
                     className="mt-3 accent-accent"
                   />
                   <Link
-                    href={`/products/${product.slug}`}
+                    href={`/products/${product.slug}${color ? `?color=${encodeURIComponent(color)}` : ""}`}
                     className="relative aspect-[3/4] w-full overflow-hidden rounded-xl bg-secondary"
                   >
                     <BlogCoverImage
-                      src={product.image}
+                      src={getProductCoverForColor(product, color)}
                       alt={product.name}
                       sizes="112px"
                       className="object-cover"
@@ -84,7 +85,7 @@ export function CartPage() {
                   </Link>
                   <div className="min-w-0 py-1">
                     <Link
-                      href={`/products/${product.slug}`}
+                      href={`/products/${product.slug}${color ? `?color=${encodeURIComponent(color)}` : ""}`}
                       className="font-serif text-lg leading-tight hover:text-accent"
                     >
                       {product.name}
@@ -97,7 +98,7 @@ export function CartPage() {
                       <button
                         type="button"
                         onClick={() =>
-                          setQuantity(product.id, size, quantity - 1)
+                          setQuantity(product.id, size, quantity - 1, color)
                         }
                         disabled={quantity <= 1}
                         aria-label={`Decrease ${product.name} quantity`}
@@ -111,7 +112,7 @@ export function CartPage() {
                       <button
                         type="button"
                         onClick={() =>
-                          setQuantity(product.id, size, quantity + 1)
+                          setQuantity(product.id, size, quantity + 1, color)
                         }
                         aria-label={`Increase ${product.name} quantity`}
                         disabled={quantity >= product.stock}
@@ -127,7 +128,7 @@ export function CartPage() {
                     </strong>
                     <button
                       type="button"
-                      onClick={() => removeItem(product.id, size)}
+                      onClick={() => removeItem(product.id, size, color)}
                       aria-label={`Delete ${product.name} from cart`}
                       className="mt-2 flex items-center gap-1 text-[10px] uppercase tracking-wider text-accent hover:opacity-75"
                     >

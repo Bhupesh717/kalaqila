@@ -2,7 +2,11 @@
 
 import Link from "next/link";
 import { AlertTriangle, Tag } from "lucide-react";
-import { formatPrice, type PromoCodeRule } from "@/src/lib/store/catalog";
+import {
+  formatPrice,
+  getProductCoverForColor,
+  type PromoCodeRule,
+} from "@/src/lib/store/catalog";
 import { hasSingleProductOverOneQty } from "@/src/lib/store/order-cancellation";
 import { BlogCoverImage } from "@/components/storefront/blog-cover-image";
 import type { CartItem } from "@/components/storefront/cart-provider";
@@ -119,7 +123,7 @@ export function CheckoutOrderSummary({
           <div key={lineKey} className="flex gap-3">
             <div className="relative size-14 shrink-0 overflow-hidden rounded-lg bg-secondary">
               <BlogCoverImage
-                src={product.image}
+                src={getProductCoverForColor(product, color)}
                 alt={product.name}
                 sizes="56px"
                 className="object-cover"

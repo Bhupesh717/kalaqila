@@ -1,8 +1,25 @@
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { getRelatedProducts, type StoreProduct } from "@/src/lib/store/catalog";
+import {
+  getProductGalleryForColor,
+  getRelatedProducts,
+  type StoreProduct,
+} from "@/src/lib/store/catalog";
 import { useCart } from "@/components/storefront/cart-provider";
 import { productApiService } from "@/src/lib/api/services/product-service";
+
+function pickMatchingColor(product: StoreProduct, candidate: string | null): string | null {
+  if (!candidate?.trim()) return null;
+  const target = candidate.trim().toLowerCase();
+  const variantMatch = product.variants?.find(
+    (v) => v.color?.trim().toLowerCase() === target,
+  )?.color;
+  if (variantMatch) return variantMatch;
+  const colorMatch = product.colors?.find(
+    (c) => c?.trim().toLowerCase() === target,
+  );
+  return colorMatch ?? null;
+}
 
 export function useProductDetail(initialProduct: StoreProduct) {
   const router = useRouter();
@@ -25,24 +42,61 @@ export function useProductDetail(initialProduct: StoreProduct) {
   );
 
   const gallery = useMemo(
-    () => Array.from(new Set([product.image, ...(product.images ?? [])].filter(Boolean))),
-    [product.image, product.images],
+    () => getProductGalleryForColor(product, selectedColor),
+    [product, selectedColor],
   );
-  const [activeImage, setActiveImage] = useState(gallery[0] ?? product.image);
+  const [selectedImageState, setActiveImage] = useState(gallery[0] ?? product.image);
+  const activeImage = gallery.includes(selectedImageState)
+    ? selectedImageState
+    : (gallery[0] ?? product.image);
   const { addItem, openCart, isWishlisted, toggleWishlist } = useCart();
 
   useEffect(() => {
     let active = true;
+    const urlColorParam =
+      typeof window !== "undefined"
+        ? new URLSearchParams(window.location.search).get("color")
+        : null;
+    const initialMatchedColor = pickMatchingColor(initialProduct, urlColorParam);
+    if (initialMatchedColor) {
+      setSelectedColor(initialMatchedColor);
+      const firstInColor = initialProduct.variants?.find(
+        (v) => v.color.toLowerCase() === initialMatchedColor.toLowerCase(),
+      );
+      if (firstInColor) setSelectedSize(firstInColor.size);
+      const colorGallery = getProductGalleryForColor(initialProduct, initialMatchedColor);
+      if (colorGallery[0]) setActiveImage(colorGallery[0]);
+    }
+
     productApiService
       .bySlug(initialProduct.slug)
       .then((live) => {
         if (!active || !live) return;
         setProduct(live);
-        if (live.image) setActiveImage(live.image);
-        if (live.variants?.length) {
-          setSelectedColor(live.variants[0].color);
-          setSelectedSize(live.variants[0].size);
-        }
+        setSelectedColor((prevColor) => {
+          const preferred =
+            pickMatchingColor(live, urlColorParam) ||
+            pickMatchingColor(live, prevColor) ||
+            (live.variants?.length ? live.variants[0].color : (live.colors?.[0] ?? prevColor));
+          if (live.variants?.length && preferred) {
+            const firstInColor = live.variants.find(
+              (v) => v.color.toLowerCase() === preferred.toLowerCase(),
+            );
+            if (firstInColor) {
+              setSelectedSize((prevSize) => {
+                const stillValid = live.variants?.some(
+                  (v) =>
+                    v.color.toLowerCase() === preferred.toLowerCase() &&
+                    v.size.toLowerCase() === prevSize.toLowerCase(),
+                );
+                return stillValid ? prevSize : firstInColor.size;
+              });
+            }
+          }
+          const nextGallery = getProductGalleryForColor(live, preferred);
+          if (nextGallery[0]) setActiveImage(nextGallery[0]);
+          return preferred;
+        });
       })
       .catch(() => {});
 
@@ -101,6 +155,10 @@ export function useProductDetail(initialProduct: StoreProduct) {
 
   function handleColorSelect(color: string) {
     setSelectedColor(color);
+    const nextGallery = getProductGalleryForColor(product, color);
+    if (nextGallery[0]) {
+      setActiveImage(nextGallery[0]);
+    }
     if (!product.variants?.length) return;
     const match = product.variants.find(
       (v) =>

@@ -1,5 +1,10 @@
 import { useEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent } from "react";
-import type { ProductVariant, StoreProduct } from "@/src/lib/store/catalog";
+import {
+  findColorImagesEntry,
+  getProductColorOptions,
+  type ProductVariant,
+  type StoreProduct,
+} from "@/src/lib/store/catalog";
 import { normalizeRichContentInput } from "@/src/lib/store/blog";
 import { masterApiService } from "@/src/lib/api/services/master-service";
 import type { MasterItem } from "@/src/lib/store/masters";
@@ -45,6 +50,7 @@ export function useProductManager() {
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState("");
   const [imageError, setImageError] = useState("");
+  const [activeImageColor, setActiveImageColor] = useState<string>("__general__");
   const [editorSessionKey, setEditorSessionKey] = useState(0);
 
   const [categoryOptions, setCategoryOptions] = useState<MasterItem[]>([]);
@@ -132,6 +138,24 @@ export function useProductManager() {
     return matches.length > 0 ? matches : subCategoryOptions;
   }, [subCategoryOptions, draft.categorySlug]);
 
+  const draftColorOptions = useMemo(
+    () => getProductColorOptions({ variants: draft.variants }),
+    [draft.variants],
+  );
+
+  useEffect(() => {
+    if (draftColorOptions.length === 0) {
+      if (activeImageColor !== "__general__") setActiveImageColor("__general__");
+      return;
+    }
+    const matchesColor = draftColorOptions.some(
+      (c) => c.name.toLowerCase() === activeImageColor.toLowerCase(),
+    );
+    if (!matchesColor && !(activeImageColor === "__general__" && draft.images.length > 0)) {
+      setActiveImageColor(draftColorOptions[0].name);
+    }
+  }, [draftColorOptions, activeImageColor, draft.images.length]);
+
   const activeProduct = products.find((p) => p.id === activeId);
   const visibleProducts = useMemo(
     () =>
@@ -160,6 +184,7 @@ export function useProductManager() {
       categorySlug: categoryOptions[0]?.slug ?? "textile",
       tag: tagOptions[0]?.name ?? "New Arrival",
     });
+    setActiveImageColor("__general__");
     resetGenerator();
     setActiveId(null);
     setEditorSessionKey((k) => k + 1);
@@ -170,9 +195,23 @@ export function useProductManager() {
     setFormError("");
     setImageError("");
     setActiveId(product.id);
-    const existingGallery = Array.from(
-      new Set([product.image, ...(product.images ?? [])].filter(Boolean)),
-    ).slice(0, MAX_PRODUCT_IMAGES);
+    const rawColorImages = product.colorImages ?? {};
+    const normalizedColorImages: Record<string, string[]> = {};
+    for (const [col, urls] of Object.entries(rawColorImages)) {
+      if (Array.isArray(urls) && urls.length > 0) {
+        normalizedColorImages[col] = Array.from(new Set(urls.filter(Boolean))).slice(
+          0,
+          MAX_PRODUCT_IMAGES,
+        );
+      }
+    }
+    const hasColorImages = Object.keys(normalizedColorImages).length > 0;
+    const existingGallery = hasColorImages
+      ? []
+      : Array.from(new Set([product.image, ...(product.images ?? [])].filter(Boolean))).slice(
+          0,
+          MAX_PRODUCT_IMAGES,
+        );
     const rawVariants = product.variants?.length
       ? product.variants
       : [
@@ -200,13 +239,16 @@ export function useProductManager() {
       fabric: product.fabric ?? "",
       tag: product.tag,
       images: existingGallery,
-      coverImage: product.image,
+      coverImage: hasColorImages ? "" : product.image,
+      colorImages: normalizedColorImages,
       description: product.description,
       longDescription: product.longDescription || `<p>${product.description}</p>`,
       variants,
       isFeatured: Boolean(product.isFeatured ?? product.is_featured),
       status: product.status === "inactive" ? "inactive" : "active",
     });
+    const firstCol = variants.find((v) => v.color?.trim())?.color;
+    setActiveImageColor(firstCol || "__general__");
     resetGenerator();
     setEditorSessionKey((k) => k + 1);
     setDialog("edit");
@@ -339,14 +381,32 @@ export function useProductManager() {
     setEditorSessionKey((k) => k + 1);
   }
 
-  async function handleProductImageUpload(event: ChangeEvent<HTMLInputElement>) {
+  async function handleProductImageUpload(
+    event: ChangeEvent<HTMLInputElement>,
+    targetColor?: string,
+  ) {
     const files = Array.from(event.target.files ?? []);
     event.target.value = "";
     if (!files.length) return;
 
-    const remainingSlots = MAX_PRODUCT_IMAGES - draft.images.length;
+    const effectiveColor =
+      targetColor && targetColor !== "__general__"
+        ? targetColor
+        : activeImageColor !== "__general__" && draftColorOptions.length > 0
+          ? activeImageColor
+          : null;
+
+    const currentImages = effectiveColor
+      ? findColorImagesEntry(draft.colorImages, effectiveColor)
+      : draft.images;
+
+    const remainingSlots = MAX_PRODUCT_IMAGES - currentImages.length;
     if (remainingSlots <= 0) {
-      return setImageError(`Maximum ${MAX_PRODUCT_IMAGES} images allowed per product.`);
+      return setImageError(
+        effectiveColor
+          ? `Maximum ${MAX_PRODUCT_IMAGES} images allowed for ${effectiveColor}.`
+          : `Maximum ${MAX_PRODUCT_IMAGES} images allowed per product.`,
+      );
     }
 
     const selected = files.slice(0, remainingSlots);
@@ -360,6 +420,22 @@ export function useProductManager() {
     try {
       const uploadedUrls = await Promise.all(selected.map((f) => productApiService.uploadImage(f)));
       setDraft((prev) => {
+        if (effectiveColor) {
+          const existingKey = Object.keys(prev.colorImages).find(
+            (k) => k.toLowerCase() === effectiveColor.toLowerCase(),
+          );
+          const key = existingKey || effectiveColor;
+          const prevList = prev.colorImages[key] ?? [];
+          const nextList = Array.from(new Set([...prevList, ...uploadedUrls])).slice(
+            0,
+            MAX_PRODUCT_IMAGES,
+          );
+          return {
+            ...prev,
+            colorImages: { ...prev.colorImages, [key]: nextList },
+          };
+        }
+
         const nextImages = Array.from(new Set([...prev.images, ...uploadedUrls])).slice(
           0,
           MAX_PRODUCT_IMAGES,
@@ -437,20 +513,39 @@ export function useProductManager() {
   async function saveProduct(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setFormError("");
-    if (draft.images.length === 0) {
-      return setImageError("Please upload at least 1 product image (up to 4).");
-    }
     if (draft.variants.length === 0) {
       return setFormError("Please configure at least 1 variant (Size & Color) for this product.");
     }
 
+    const cleanColorImages: Record<string, string[]> = {};
+    for (const col of draftColorOptions) {
+      const urls = findColorImagesEntry(draft.colorImages, col.name).slice(0, MAX_PRODUCT_IMAGES);
+      if (urls.length > 0) {
+        cleanColorImages[col.name] = urls;
+      }
+    }
+
+    const firstColorImages = Object.values(cleanColorImages)[0] ?? [];
+    const hasGeneralImages = draft.images.length > 0;
+    const hasAnyColorImages = firstColorImages.length > 0;
+
+    if (!hasGeneralImages && !hasAnyColorImages) {
+      return setImageError("Please upload at least 1 product image (up to 4 per color).");
+    }
+
     const minPrice = Math.min(...draft.variants.map((v) => Number(v.price) || 0));
     const totalStock = draft.variants.reduce((sum, v) => sum + (Number(v.stock) || 0), 0);
-    const coverImage = draft.images.includes(draft.coverImage) ? draft.coverImage : draft.images[0];
-    const galleryImages = [coverImage, ...draft.images.filter((url) => url !== coverImage)].slice(
-      0,
-      MAX_PRODUCT_IMAGES,
-    );
+    const coverImage = hasAnyColorImages
+      ? firstColorImages[0]
+      : draft.images.includes(draft.coverImage)
+        ? draft.coverImage
+        : draft.images[0];
+    const galleryImages = hasAnyColorImages
+      ? firstColorImages
+      : [coverImage, ...draft.images.filter((url) => url !== coverImage)].slice(
+          0,
+          MAX_PRODUCT_IMAGES,
+        );
 
     setSaving(true);
     try {
@@ -465,6 +560,7 @@ export function useProductManager() {
         tag: draft.tag.trim() || "New Arrival",
         image: coverImage,
         images: galleryImages,
+        colorImages: cleanColorImages,
         description: draft.description.trim(),
         longDescription: normalizeRichContentInput(draft.longDescription || draft.description),
         variants: draft.variants,
@@ -502,6 +598,9 @@ export function useProductManager() {
     formError,
     imageError,
     setImageError,
+    activeImageColor,
+    setActiveImageColor,
+    draftColorOptions,
     editorSessionKey,
     categoryOptions,
     filteredSubCategories,
@@ -553,9 +652,23 @@ export function useProductManager() {
     removeVariant,
     insertMeterTemplate,
     handleProductImageUpload,
-    removeDraftImage: (targetUrl: string) => {
+    removeDraftImage: (targetUrl: string, targetColor?: string) => {
       setImageError("");
       setDraft((prev) => {
+        if (targetColor && targetColor !== "__general__") {
+          const existingKey = Object.keys(prev.colorImages).find(
+            (k) => k.toLowerCase() === targetColor.toLowerCase(),
+          );
+          if (!existingKey) return prev;
+          const nextList = (prev.colorImages[existingKey] ?? []).filter((url) => url !== targetUrl);
+          const nextColorImages = { ...prev.colorImages };
+          if (nextList.length > 0) {
+            nextColorImages[existingKey] = nextList;
+          } else {
+            delete nextColorImages[existingKey];
+          }
+          return { ...prev, colorImages: nextColorImages };
+        }
         const nextImages = prev.images.filter((url) => url !== targetUrl);
         return {
           ...prev,
@@ -564,7 +677,48 @@ export function useProductManager() {
         };
       });
     },
-    setDraftCover: (targetUrl: string) => setDraft((prev) => ({ ...prev, coverImage: targetUrl })),
+    setDraftCover: (targetUrl: string, targetColor?: string) => {
+      setDraft((prev) => {
+        if (targetColor && targetColor !== "__general__") {
+          const existingKey = Object.keys(prev.colorImages).find(
+            (k) => k.toLowerCase() === targetColor.toLowerCase(),
+          );
+          if (!existingKey) return prev;
+          const current = prev.colorImages[existingKey] ?? [];
+          const nextList = [targetUrl, ...current.filter((url) => url !== targetUrl)];
+          return {
+            ...prev,
+            colorImages: { ...prev.colorImages, [existingKey]: nextList },
+          };
+        }
+        return { ...prev, coverImage: targetUrl };
+      });
+    },
+    copyGeneralToColor: (targetColor: string) => {
+      if (!targetColor || targetColor === "__general__") return;
+      setImageError("");
+      setDraft((prev) => {
+        if (prev.images.length === 0) return prev;
+        const existingKey =
+          Object.keys(prev.colorImages).find(
+            (k) => k.toLowerCase() === targetColor.toLowerCase(),
+          ) ?? targetColor;
+        const orderedGeneral =
+          prev.coverImage && prev.images.includes(prev.coverImage)
+            ? [prev.coverImage, ...prev.images.filter((u) => u !== prev.coverImage)]
+            : prev.images;
+        const merged = Array.from(
+          new Set([...(prev.colorImages[existingKey] ?? []), ...orderedGeneral]),
+        ).slice(0, MAX_PRODUCT_IMAGES);
+        return {
+          ...prev,
+          colorImages: { ...prev.colorImages, [existingKey]: merged },
+          images: [],
+          coverImage: "",
+        };
+      });
+      setActiveImageColor(targetColor);
+    },
     adjustStock,
     toggleStatus,
     toggleFeatured,

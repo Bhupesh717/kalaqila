@@ -21,6 +21,7 @@ import {
 } from "@/src/lib/seo/schema-builders";
 import { createPageMetadata } from "@/src/lib/seo/site-metadata";
 import { fetchHomePayload } from "@/src/lib/seo/storefront-server";
+import { ArrowRight } from "lucide-react";
 
 export const revalidate = 60;
 
@@ -75,7 +76,7 @@ export default async function HomePage() {
       <section className="container mx-auto px-4 py-12 sm:px-6 sm:py-16">
         <div className="mb-7 flex items-end justify-between">
           <div>
-            <p className="text-[10px] uppercase tracking-[0.3em] text-accent">
+            <p className="eyebrow text-[10px] uppercase tracking-[0.3em] text-accent">
               Curated for you
             </p>
             <h2 className="mt-2 font-serif text-3xl sm:text-4xl text-primary">
@@ -84,9 +85,9 @@ export default async function HomePage() {
           </div>
           <Link
             href="/collection"
-            className="text-[10px] font-semibold uppercase tracking-[0.16em] text-accent underline underline-offset-4"
+            className="text-[10px] font-semibold uppercase tracking-[0.16em] text-accent  flex items-center gap-2 hover:text-white hover:bg-accent rounded-full border border-ink/15 px-5 py-2.5"
           >
-            Shop all
+            View all <ArrowRight className="h-4 w-4" />
           </Link>
         </div>
         <SyncedProductGrid

@@ -7,7 +7,13 @@ export type ProductVariant = {
   price: number;
   compareAtPrice?: number;
   stock: number;
+  image?: string;
   status?: string;
+};
+
+export type ProductColorOption = {
+  name: string;
+  colorCode?: string;
 };
 
 export type StoreProduct = {
@@ -23,6 +29,7 @@ export type StoreProduct = {
   currency?: string;
   image: string;
   images?: string[];
+  colorImages?: Record<string, string[]>;
   tag: string;
   description: string;
   longDescription?: string;
@@ -97,6 +104,88 @@ export const products: StoreProduct[] = [];
 
 export function formatPrice(price: number) {
   return `Rs. ${Number(price || 0).toLocaleString("en-IN")}`;
+}
+
+/** Deduplicated list of product colors preserving variant order and hex swatches. */
+export function getProductColorOptions(
+  product: Pick<StoreProduct, "variants" | "colors">,
+): ProductColorOption[] {
+  const seen = new Set<string>();
+  const options: ProductColorOption[] = [];
+
+  for (const v of product.variants ?? []) {
+    const name = v.color?.trim();
+    if (!name) continue;
+    const key = name.toLowerCase();
+    if (seen.has(key)) {
+      if (v.colorCode) {
+        const existing = options.find((o) => o.name.toLowerCase() === key);
+        if (existing && !existing.colorCode) existing.colorCode = v.colorCode;
+      }
+      continue;
+    }
+    seen.add(key);
+    options.push({ name, colorCode: v.colorCode });
+  }
+
+  if (options.length === 0 && product.colors?.length) {
+    for (const c of product.colors) {
+      const name = c?.trim();
+      if (!name) continue;
+      const key = name.toLowerCase();
+      if (seen.has(key)) continue;
+      seen.add(key);
+      options.push({ name });
+    }
+  }
+
+  return options;
+}
+
+/** Case-insensitive lookup for color-specific gallery URLs. */
+export function findColorImagesEntry(
+  colorImages: Record<string, string[]> | undefined,
+  color?: string,
+): string[] {
+  if (!colorImages || !color?.trim()) return [];
+  const target = color.trim().toLowerCase();
+  for (const [key, urls] of Object.entries(colorImages)) {
+    if (key.trim().toLowerCase() === target && Array.isArray(urls)) {
+      return Array.from(new Set(urls.filter((u): u is string => typeof u === "string" && u.trim() !== "")));
+    }
+  }
+  return [];
+}
+
+/** Resolves gallery images for a selected color, falling back to default product gallery. */
+export function getProductGalleryForColor(
+  product: Pick<StoreProduct, "image" | "images" | "colorImages" | "variants">,
+  color?: string,
+): string[] {
+  const colorGallery = findColorImagesEntry(product.colorImages, color);
+  if (colorGallery.length > 0) {
+    return colorGallery;
+  }
+
+  if (color?.trim()) {
+    const target = color.trim().toLowerCase();
+    const variantImage = product.variants?.find(
+      (v) => v.color?.trim().toLowerCase() === target && v.image,
+    )?.image;
+    if (variantImage) {
+      return Array.from(new Set([variantImage, product.image, ...(product.images ?? [])].filter(Boolean)));
+    }
+  }
+
+  return Array.from(new Set([product.image, ...(product.images ?? [])].filter(Boolean)));
+}
+
+/** Resolves the primary/cover image for a selected color. */
+export function getProductCoverForColor(
+  product: Pick<StoreProduct, "image" | "images" | "colorImages" | "variants">,
+  color?: string,
+): string {
+  return getProductGalleryForColor(product, color)[0] ?? product.image;
 }
 
 export function getProductBySlug(slug: string) {

@@ -1,6 +1,12 @@
 "use client";
 
-import { formatPrice, type StoreProduct } from "@/src/lib/store/catalog";
+import { useState } from "react";
+import {
+  formatPrice,
+  getProductColorOptions,
+  getProductGalleryForColor,
+  type StoreProduct,
+} from "@/src/lib/store/catalog";
 import { normalizeRichContentInput } from "@/src/lib/store/blog";
 import { BlogCoverImage } from "@/components/storefront/blog-cover-image";
 import { BlogRichContent } from "@/components/storefront/blog-rich-content";
@@ -19,25 +25,70 @@ export function ProductViewBody({
   onClose: () => void;
 }) {
   const isFeatured = Boolean(product.isFeatured ?? product.is_featured);
+  const colorOptions = getProductColorOptions(product);
+  const hasColorGalleries = Boolean(
+    product.colorImages && Object.keys(product.colorImages).length > 0,
+  );
+  const [selectedColor, setSelectedColor] = useState<string>(
+    colorOptions[0]?.name ?? "",
+  );
+  const activeGallery = hasColorGalleries
+    ? getProductGalleryForColor(product, selectedColor)
+    : Array.from(new Set([product.image, ...(product.images ?? [])].filter(Boolean)));
+  const activeMainImage =
+    previewImage && activeGallery.includes(previewImage)
+      ? previewImage
+      : (activeGallery[0] ?? product.image);
 
   return (
     <div className="mt-5 grid grid-cols-1 gap-6 md:grid-cols-12">
       <div className="md:col-span-5 flex flex-col gap-3">
+        {hasColorGalleries && colorOptions.length > 0 && (
+          <div className="flex flex-wrap gap-1.5">
+            {colorOptions.map((col) => {
+              const isActive = col.name.toLowerCase() === selectedColor.toLowerCase();
+              return (
+                <button
+                  key={`view-col-${col.name}`}
+                  type="button"
+                  onClick={() => {
+                    setSelectedColor(col.name);
+                    const nextGallery = getProductGalleryForColor(product, col.name);
+                    if (nextGallery[0]) onSelectPreview(nextGallery[0]);
+                  }}
+                  className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[10px] font-medium transition ${
+                    isActive
+                      ? "border-accent bg-accent text-white"
+                      : "border-border bg-white text-primary hover:border-accent"
+                  }`}
+                >
+                  {col.colorCode && (
+                    <span
+                      className="size-2.5 rounded-full border border-black/20"
+                      style={{ backgroundColor: col.colorCode }}
+                    />
+                  )}
+                  <span>{col.name}</span>
+                </button>
+              );
+            })}
+          </div>
+        )}
         <div className="relative aspect-[3/4] w-full overflow-hidden rounded-xs border border-border bg-stone-100 shadow-xs">
           <BlogCoverImage
-            src={previewImage || product.image}
+            src={activeMainImage}
             alt={product.name}
             sizes="(max-width: 768px) 100vw, 400px"
             className="object-cover object-center"
           />
         </div>
-        {product.images && product.images.length > 1 && (
+        {activeGallery.length > 1 && (
           <div className="grid grid-cols-4 gap-2">
-            {product.images.map((imgUrl, idx) => {
-              const isSelected = (previewImage || product.image) === imgUrl;
+            {activeGallery.map((imgUrl, idx) => {
+              const isSelected = activeMainImage === imgUrl;
               return (
                 <button
-                  key={imgUrl}
+                  key={`${selectedColor}-${imgUrl}`}
                   type="button"
                   onClick={() => onSelectPreview(imgUrl)}
                   className={`relative aspect-[3/4] overflow-hidden rounded-xs border transition cursor-pointer ${
@@ -52,7 +103,7 @@ export function ProductViewBody({
                     sizes="90px"
                     className="object-cover object-center"
                   />
-                  {imgUrl === product.image && (
+                  {imgUrl === activeGallery[0] && (
                     <span className="absolute left-1 top-1 bg-primary/90 px-1 py-0.5 text-[8px] font-semibold uppercase tracking-wider text-white">
                       Cover
                     </span>

@@ -18,6 +18,7 @@ export type ProductInput = {
   tag?: string;
   image?: string;
   images?: string[];
+  colorImages?: Record<string, string[]>;
   description?: string;
   longDescription?: string;
   variants?: ProductVariant[];

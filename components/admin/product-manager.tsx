@@ -157,6 +157,8 @@ export function ProductManager() {
                 imageError={pm.imageError}
                 saving={pm.saving}
                 uploadingImages={pm.uploadingImages}
+                activeImageColor={pm.activeImageColor}
+                draftColorOptions={pm.draftColorOptions}
                 editorSessionKey={pm.editorSessionKey}
                 fileInputRef={pm.fileInputRef}
                 categoryOptions={pm.categoryOptions}
@@ -203,9 +205,11 @@ export function ProductManager() {
                 onUpdateVariant={pm.updateVariant}
                 onRemoveVariant={pm.removeVariant}
                 onUploadImages={pm.handleProductImageUpload}
+                onSelectImageColor={pm.setActiveImageColor}
                 onDismissImageError={() => pm.setImageError("")}
                 onRemoveDraftImage={pm.removeDraftImage}
                 onSetDraftCover={pm.setDraftCover}
+                onCopyGeneralToColor={pm.copyGeneralToColor}
                 onInsertMeterTemplate={pm.insertMeterTemplate}
                 onClose={() => pm.setDialog(null)}
                 onSubmit={pm.saveProduct}

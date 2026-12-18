@@ -19,6 +19,7 @@ export type ProductDraft = {
   tag: string;
   images: string[];
   coverImage: string;
+  colorImages: Record<string, string[]>;
   description: string;
   longDescription: string;
   variants: ProductVariant[];
@@ -37,6 +38,7 @@ export const EMPTY_PRODUCT_DRAFT: ProductDraft = {
   tag: "New Arrival",
   images: [],
   coverImage: "",
+  colorImages: {},
   description: "",
   longDescription: "<p></p>",
   variants: [],

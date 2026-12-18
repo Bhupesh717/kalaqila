@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Minus, Plus, ShoppingBag, Trash2, X } from "lucide-react";
 import {
   formatPrice,
+  getProductCoverForColor,
   resolveShippingConfig,
   type StoreProduct,
 } from "@/src/lib/store/catalog";
@@ -211,12 +212,12 @@ function CartDrawerItemRow({
         className="mt-2 accent-accent"
       />
       <Link
-        href={`/products/${product.slug}`}
+        href={`/products/${product.slug}${color ? `?color=${encodeURIComponent(color)}` : ""}`}
         onClick={closeCart}
         className="relative size-20 shrink-0 overflow-hidden rounded-lg bg-secondary"
       >
         <BlogCoverImage
-          src={product.image}
+          src={getProductCoverForColor(product, color)}
           alt={product.name}
           sizes="80px"
           className="object-cover"

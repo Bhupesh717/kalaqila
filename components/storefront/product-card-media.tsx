@@ -4,21 +4,21 @@ import Link from "next/link";
 import { BlogCoverImage } from "@/components/storefront/blog-cover-image";
 
 type ProductCardMediaProps = {
-  slug: string;
+  href: string;
   name: string;
   primaryImage: string;
   hoverImage: string | null;
 };
 
 export function ProductCardMedia({
-  slug,
+  href,
   name,
   primaryImage,
   hoverImage,
 }: ProductCardMediaProps) {
   return (
     <Link
-      href={`/products/${slug}`}
+      href={href}
       aria-label={`View ${name}`}
       className={`relative block size-full ${
         hoverImage ? "[perspective:1200px]" : ""

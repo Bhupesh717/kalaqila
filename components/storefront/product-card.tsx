@@ -1,18 +1,26 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import { Heart, ShoppingBag } from "lucide-react";
-import { formatPrice, type StoreProduct } from "@/src/lib/store/catalog";
+import {
+  formatPrice,
+  getProductColorOptions,
+  getProductGalleryForColor,
+  type StoreProduct,
+} from "@/src/lib/store/catalog";
 import { useCart } from "@/components/storefront/cart-provider";
 import { ProductCardMedia } from "@/components/storefront/product-card-media";
+
+const MAX_VISIBLE_CARD_SWATCHES = 5;
 
 function getCardPricing(product: StoreProduct) {
   const discountPercent =
     product.compareAtPrice && product.compareAtPrice > product.price
       ? Math.round(
-        ((product.compareAtPrice - product.price) / product.compareAtPrice) *
-        100,
-      )
+          ((product.compareAtPrice - product.price) / product.compareAtPrice) *
+            100,
+        )
       : null;
   const variantPrices =
     product.variants?.map((v) => v.price).filter(Boolean) ?? [];
@@ -34,23 +42,51 @@ export function ProductCard({ product }: { product: StoreProduct }) {
   const outOfStock = product.stock <= 0;
   const { discountPercent, minPrice, hasPriceRange } = getCardPricing(product);
 
-  const gallery = Array.from(
-    new Set([product.image, ...(product.images ?? [])].filter(Boolean)),
+  const colorOptions = getProductColorOptions(product);
+  const showColorSwatches =
+    colorOptions.length > 1 ||
+    (colorOptions.length === 1 &&
+      !["standard", "default"].includes(colorOptions[0].name.toLowerCase()));
+
+  const [selectedColor, setSelectedColor] = useState<string>(
+    () => colorOptions[0]?.name ?? "",
   );
+
+  const activeColor = colorOptions.some(
+    (c) => c.name.toLowerCase() === selectedColor.toLowerCase(),
+  )
+    ? selectedColor
+    : (colorOptions[0]?.name ?? "");
+
+  const gallery = getProductGalleryForColor(product, activeColor);
   const primaryImage = gallery[0] ?? product.image;
   const hoverImage = gallery[1] ?? null;
-  const firstVariant =
-    product.variants?.find((v) => v.stock > 0) ?? product.variants?.[0];
+
+  const activeVariant =
+    product.variants?.find(
+      (v) =>
+        v.color.toLowerCase() === activeColor.toLowerCase() && v.stock > 0,
+    ) ??
+    product.variants?.find(
+      (v) => v.color.toLowerCase() === activeColor.toLowerCase(),
+    ) ??
+    product.variants?.find((v) => v.stock > 0) ??
+    product.variants?.[0];
+
+  const productHref =
+    showColorSwatches && activeColor
+      ? `/products/${product.slug}?color=${encodeURIComponent(activeColor)}`
+      : `/products/${product.slug}`;
 
   function handleQuickAdd() {
-    if (firstVariant) {
+    if (activeVariant) {
       addItem(product.id, 1, {
-        size: firstVariant.size,
-        color: firstVariant.color,
-        sku: firstVariant.sku,
-        variantId: firstVariant.id,
-        price: firstVariant.price,
-        stock: firstVariant.stock,
+        size: activeVariant.size,
+        color: activeVariant.color,
+        sku: activeVariant.sku,
+        variantId: activeVariant.id,
+        price: activeVariant.price,
+        stock: activeVariant.stock,
       });
     } else {
       addItem(product.id, 1);
@@ -62,7 +98,7 @@ export function ProductCard({ product }: { product: StoreProduct }) {
     <article className="group min-w-0">
       <div className="relative aspect-[3/4] overflow-hidden rounded-xl bg-secondary">
         <ProductCardMedia
-          slug={product.slug}
+          href={productHref}
           name={product.name}
           primaryImage={primaryImage}
           hoverImage={hoverImage}
@@ -112,7 +148,7 @@ export function ProductCard({ product }: { product: StoreProduct }) {
         )}
       </div>
       <Link
-        href={`/products/${product.slug}`}
+        href={productHref}
         className="mt-1 block font-serif text-lg leading-tight transition hover:text-accent"
       >
         {product.name}
@@ -129,6 +165,48 @@ export function ProductCard({ product }: { product: StoreProduct }) {
           </span>
         )}
       </div>
+      {showColorSwatches && (
+        <div
+          className="mt-2 flex flex-wrap items-center gap-1.5"
+          aria-label={`Available colors for ${product.name}`}
+        >
+          {colorOptions.slice(0, MAX_VISIBLE_CARD_SWATCHES).map((col) => {
+            const isSelected =
+              col.name.toLowerCase() === activeColor.toLowerCase();
+            return (
+              <button
+                key={`${product.id}-swatch-${col.name}`}
+                type="button"
+                title={col.name}
+                aria-label={`Select ${col.name} color for ${product.name}`}
+                aria-pressed={isSelected}
+                onClick={() => setSelectedColor(col.name)}
+                className={`inline-flex items-center gap-1 rounded-full border p-0.5 transition ${
+                  isSelected
+                    ? "border-accent ring-1 ring-accent"
+                    : "border-border hover:border-primary"
+                }`}
+              >
+                {col.colorCode ? (
+                  <span
+                    className="block size-3.5 rounded-full border border-black/15"
+                    style={{ backgroundColor: col.colorCode }}
+                  />
+                ) : (
+                  <span className="px-1.5 py-0.5 text-[9px] font-medium leading-none text-primary">
+                    {col.name}
+                  </span>
+                )}
+              </button>
+            );
+          })}
+          {colorOptions.length > MAX_VISIBLE_CARD_SWATCHES && (
+            <span className="text-[10px] text-muted-foreground">
+              +{colorOptions.length - MAX_VISIBLE_CARD_SWATCHES}
+            </span>
+          )}
+        </div>
+      )}
     </article>
   );
 }

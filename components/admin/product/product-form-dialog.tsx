@@ -2,7 +2,7 @@
 
 import type { ChangeEvent, FormEvent, RefObject } from "react";
 import { Plus } from "lucide-react";
-import type { ProductVariant } from "@/src/lib/store/catalog";
+import type { ProductColorOption, ProductVariant } from "@/src/lib/store/catalog";
 import type { MasterItem } from "@/src/lib/store/masters";
 import { ProductImageManager } from "@/components/admin/product/product-image-manager";
 import { ProductVariantGenerator } from "@/components/admin/product/product-variant-generator";
@@ -25,6 +25,8 @@ type ProductFormBodyProps = {
   imageError: string;
   saving: boolean;
   uploadingImages: boolean;
+  activeImageColor: string;
+  draftColorOptions: ProductColorOption[];
   editorSessionKey: number;
   fileInputRef: RefObject<HTMLInputElement | null>;
   categoryOptions: MasterItem[];
@@ -70,10 +72,12 @@ type ProductFormBodyProps = {
   onAddVariantRow: () => void;
   onUpdateVariant: (index: number, patch: Partial<ProductVariant>) => void;
   onRemoveVariant: (index: number) => void;
-  onUploadImages: (event: ChangeEvent<HTMLInputElement>) => void;
+  onUploadImages: (event: ChangeEvent<HTMLInputElement>, targetColor?: string) => void;
+  onSelectImageColor: (color: string) => void;
   onDismissImageError: () => void;
-  onRemoveDraftImage: (url: string) => void;
-  onSetDraftCover: (url: string) => void;
+  onRemoveDraftImage: (url: string, targetColor?: string) => void;
+  onSetDraftCover: (url: string, targetColor?: string) => void;
+  onCopyGeneralToColor: (targetColor: string) => void;
   onInsertMeterTemplate: () => void;
   onClose: () => void;
   onSubmit: (event: FormEvent<HTMLFormElement>) => void;
@@ -88,6 +92,8 @@ export function ProductFormBody(props: ProductFormBodyProps) {
     imageError,
     saving,
     uploadingImages,
+    activeImageColor,
+    draftColorOptions,
     editorSessionKey,
     fileInputRef,
     categoryOptions,
@@ -101,9 +107,11 @@ export function ProductFormBody(props: ProductFormBodyProps) {
     onUpdateVariant,
     onRemoveVariant,
     onUploadImages,
+    onSelectImageColor,
     onDismissImageError,
     onRemoveDraftImage,
     onSetDraftCover,
+    onCopyGeneralToColor,
     onInsertMeterTemplate,
     onClose,
     onSubmit,
@@ -229,13 +237,18 @@ export function ProductFormBody(props: ProductFormBodyProps) {
         <ProductImageManager
           images={draft.images}
           coverImage={draft.coverImage}
+          colorImages={draft.colorImages}
+          colorOptions={draftColorOptions}
+          activeColor={activeImageColor}
           uploadingImages={uploadingImages}
           imageError={imageError}
           fileInputRef={fileInputRef}
+          onSelectColor={onSelectImageColor}
           onUploadImages={onUploadImages}
           onDismissError={onDismissImageError}
           onRemoveImage={onRemoveDraftImage}
           onSetCover={onSetDraftCover}
+          onCopyGeneralToColor={onCopyGeneralToColor}
         />
 
         <ProductDescriptionFields
