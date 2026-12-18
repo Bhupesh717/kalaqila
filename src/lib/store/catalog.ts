@@ -1,121 +1,131 @@
 export type ProductVariant = {
-  id?: string
-  sku?: string
-  size: string
-  color: string
-  colorCode?: string
-  price: number
-  compareAtPrice?: number
-  stock: number
-  status?: string
-}
+  id?: string;
+  sku?: string;
+  size: string;
+  color: string;
+  colorCode?: string;
+  price: number;
+  compareAtPrice?: number;
+  stock: number;
+  status?: string;
+};
 
 export type StoreProduct = {
-  id: string
-  slug: string
-  name: string
-  category: string
-  categorySlug: string
-  subCategory?: string
-  subCategorySlug?: string
-  price: number
-  compareAtPrice?: number
-  currency?: string
-  image: string
-  images?: string[]
-  tag: string
-  description: string
-  longDescription?: string
-  fabric?: string
-  stock: number
-  variants?: ProductVariant[]
-  colors?: string[]
-  sizes?: string[]
-  isFeatured?: boolean
-  is_featured?: boolean
-  status?: "active" | "inactive"
-  available?: boolean
-}
+  id: string;
+  slug: string;
+  name: string;
+  category: string;
+  categorySlug: string;
+  subCategory?: string;
+  subCategorySlug?: string;
+  price: number;
+  compareAtPrice?: number;
+  currency?: string;
+  image: string;
+  images?: string[];
+  tag: string;
+  description: string;
+  longDescription?: string;
+  fabric?: string;
+  stock: number;
+  variants?: ProductVariant[];
+  colors?: string[];
+  sizes?: string[];
+  isFeatured?: boolean;
+  is_featured?: boolean;
+  status?: "active" | "inactive";
+  available?: boolean;
+};
 
 export type StoreCategory = {
-  name: string
-  slug: string
-  image: string
-  description: string
-}
+  name: string;
+  slug: string;
+  image: string;
+  description: string;
+};
 
 export type PromoCodeRule = {
-  code: string
-  type: "percentage" | "fixed"
-  value: number
-  label: string
-  active: boolean
-}
+  code: string;
+  type: "percentage" | "fixed";
+  value: number;
+  label: string;
+  active: boolean;
+};
 
-export const FREE_SHIPPING_THRESHOLD = 1999
-export const STANDARD_SHIPPING_FEE = 99
+export const FREE_SHIPPING_THRESHOLD = 1999;
+export const STANDARD_SHIPPING_FEE = 99;
 
 export function resolveShippingConfig(settings?: {
-  free_shipping_threshold?: number | null
-  default_shipping_fee?: number | null
+  free_shipping_threshold?: number | null;
+  default_shipping_fee?: number | null;
 }) {
-  const rawThreshold = settings?.free_shipping_threshold
-  const rawFee = settings?.default_shipping_fee
+  const rawThreshold = settings?.free_shipping_threshold;
+  const rawFee = settings?.default_shipping_fee;
 
   const freeThreshold =
-    rawThreshold !== undefined && rawThreshold !== null && Number.isFinite(Number(rawThreshold))
+    rawThreshold !== undefined &&
+    rawThreshold !== null &&
+    Number.isFinite(Number(rawThreshold))
       ? Math.max(0, Number(rawThreshold))
-      : FREE_SHIPPING_THRESHOLD
+      : FREE_SHIPPING_THRESHOLD;
 
   const standardFee =
     rawFee !== undefined && rawFee !== null && Number.isFinite(Number(rawFee))
       ? Math.max(0, Number(rawFee))
-      : STANDARD_SHIPPING_FEE
+      : STANDARD_SHIPPING_FEE;
 
-  return { freeThreshold, standardFee }
+  return { freeThreshold, standardFee };
 }
 
 export const AVAILABLE_PRODUCT_IMAGES = [
-  { label: "Handloom Textiles", value: "/about/pillar-textile.jpg" },
+  { label: "Handloom Textiles", value: "/about/pillar-textile.png" },
   { label: "Heritage Silk Ensemble", value: "/hero-ethnic-wear.png" },
-  { label: "Ethnic & Contemporary Fashion", value: "/about/pillar-fashion.jpg" },
-  { label: "Jaipur Fashion Atelier", value: "/about/about-fashion-hero.jpg" },
-  { label: "B2B Wholesale Apparel", value: "/about/pillar-b2b-apparel.jpg" },
+  {
+    label: "Ethnic & Contemporary Fashion",
+    value: "/about/pillar-fashion.png",
+  },
+  { label: "Jaipur Fashion Atelier", value: "/about/about-fashion-hero.png" },
+  { label: "B2B Wholesale Apparel", value: "/about/pillar-b2b-apparel.png" },
   { label: "Boutique Studio Collection", value: "/home/home-intro.jpg" },
-] as const
+] as const;
 
-export const DEMO_PROMO_CODES: PromoCodeRule[] = []
+export const DEMO_PROMO_CODES: PromoCodeRule[] = [];
 
-export const categories: StoreCategory[] = []
+export const categories: StoreCategory[] = [];
 
-export const products: StoreProduct[] = []
+export const products: StoreProduct[] = [];
 
 export function formatPrice(price: number) {
-  return `Rs. ${Number(price || 0).toLocaleString("en-IN")}`
+  return `Rs. ${Number(price || 0).toLocaleString("en-IN")}`;
 }
 
 export function getProductBySlug(slug: string) {
-  return products.find((item) => item.slug === slug)
+  return products.find((item) => item.slug === slug);
 }
 
 export function getCategoryBySlug(slug: string) {
-  return categories.find((item) => item.slug === slug)
+  return categories.find((item) => item.slug === slug);
 }
 
 export function getRelatedProducts(product: StoreProduct, limit = 4) {
   const sameCategory = products.filter(
-    (item) => item.id !== product.id && item.categorySlug === product.categorySlug,
-  )
+    (item) =>
+      item.id !== product.id && item.categorySlug === product.categorySlug,
+  );
   const others = products.filter(
-    (item) => item.id !== product.id && item.categorySlug !== product.categorySlug,
-  )
-  return [...sameCategory, ...others].slice(0, limit)
+    (item) =>
+      item.id !== product.id && item.categorySlug !== product.categorySlug,
+  );
+  return [...sameCategory, ...others].slice(0, limit);
 }
 
-export function computePromoDiscount(subtotal: number, rule: PromoCodeRule | null) {
-  if (!rule || !rule.active || subtotal <= 0) return 0
+export function computePromoDiscount(
+  subtotal: number,
+  rule: PromoCodeRule | null,
+) {
+  if (!rule || !rule.active || subtotal <= 0) return 0;
   if (rule.type === "percentage") {
-    return Math.round((subtotal * rule.value) / 100)
+    return Math.round((subtotal * rule.value) / 100);
   }
-  return Math.min(subtotal, rule.value)
+  return Math.min(subtotal, rule.value);
 }

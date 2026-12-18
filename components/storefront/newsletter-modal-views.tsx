@@ -18,7 +18,7 @@ export function NewsletterVisualColumn() {
   return (
     <div className="relative hidden min-h-[420px] md:flex flex-col justify-between overflow-hidden bg-primary p-6 text-white">
       <Image
-        src="/about/pillar-textile.jpg"
+        src="/about/pillar-textile.png"
         alt="Kala Qila Collection"
         fill
         sizes="(max-width: 768px) 100vw, 360px"
@@ -190,11 +190,10 @@ export function NewsletterCouponSuccess({
           <button
             type="button"
             onClick={onCopy}
-            className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-bold transition shadow-sm ${
-              copied
+            className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-bold transition shadow-sm ${copied
                 ? "bg-emerald-600 text-white"
                 : "bg-primary text-primary-foreground hover:bg-primary/90"
-            }`}
+              }`}
           >
             {copied ? (
               <>

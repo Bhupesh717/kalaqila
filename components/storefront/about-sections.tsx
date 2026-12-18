@@ -13,11 +13,11 @@ import {
   Sparkles,
 } from "lucide-react";
 import { useSiteSettings } from "@/components/providers/site-settings-provider";
-import heroPortrait from "@/public/about/about-fashion-hero.jpg";
+import heroPortrait from "@/public/about/about-fashion-hero.png";
 import craftDetailImg from "@/public/about/pillar-craft-detail.jpg";
-import pillarTextileImg from "@/public/about/pillar-textile.jpg";
-import pillarFashionImg from "@/public/about/pillar-fashion.jpg";
-import pillarB2bApparelImg from "@/public/about/pillar-b2b-apparel.jpg";
+import pillarTextileImg from "@/public/about/pillar-textile.png";
+import pillarFashionImg from "@/public/about/pillar-fashion.png";
+import pillarB2bApparelImg from "@/public/about/b2bnew.png";
 
 const ATELIER_METRICS = [
   {

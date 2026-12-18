@@ -6,7 +6,7 @@ import { ArrowRight, Gem, Layers, PackageCheck, Sparkles } from "lucide-react";
 import { useSiteSettings } from "@/components/providers/site-settings-provider";
 import spotlightFashionImg from "@/public/home/spotlight-kurti-suits.jpg";
 import spotlightB2bImg from "@/public/home/spotlight-retail.jpg";
-import homeIntroImg from "@/public/home/home-intro.jpg";
+import homeIntroImg from "@/public/home/home-intro.png";
 import craftCtaImg from "@/public/sub-header.png";
 
 export function HomeIntroSection() {

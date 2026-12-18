@@ -11,7 +11,7 @@ import {
   Sparkles,
   Star,
 } from "lucide-react";
-import reviewsImg from "@/public/about/about-fashion-hero.jpg";
+import reviewsImg from "@/public/about/about-fashion-hero.png";
 import fallbackImg from "@/public/home/home-intro.jpg";
 
 export type CustomerReview = {
@@ -246,11 +246,10 @@ export function CustomerReviews() {
               />
 
               <div
-                className={`transition-all duration-300 ${
-                  animating
+                className={`transition-all duration-300 ${animating
                     ? "opacity-0 translate-y-2"
                     : "opacity-100 translate-y-0"
-                }`}
+                  }`}
               >
                 {/* Rating Stars & Category Tag */}
                 <div className="flex flex-wrap items-center justify-between gap-2">
@@ -325,11 +324,10 @@ export function CustomerReviews() {
                     type="button"
                     onClick={() => goToSlide(idx)}
                     aria-label={`Go to review ${idx + 1}`}
-                    className={`h-2 rounded-full transition-all duration-300 ${
-                      idx === activeIndex
+                    className={`h-2 rounded-full transition-all duration-300 ${idx === activeIndex
                         ? "w-8 bg-accent"
                         : "w-2 bg-border hover:bg-accent/40"
-                    }`}
+                      }`}
                   />
                 ))}
               </div>

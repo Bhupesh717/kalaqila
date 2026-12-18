@@ -33,10 +33,13 @@ export const BLOG_CATEGORIES = [
 ] as const;
 
 export const AVAILABLE_BLOG_IMAGES = [
-  { label: "Jaipur Fashion Atelier", value: "/about/about-fashion-hero.jpg" },
-  { label: "Handloom Silk & Zari", value: "/about/pillar-textile.jpg" },
-  { label: "Ethnic & Contemporary Fashion", value: "/about/pillar-fashion.jpg" },
-  { label: "B2B Apparel Studio", value: "/about/pillar-b2b-apparel.jpg" },
+  { label: "Jaipur Fashion Atelier", value: "/about/about-fashion-hero.png" },
+  { label: "Handloom Silk & Zari", value: "/about/pillar-textile.png" },
+  {
+    label: "Ethnic & Contemporary Fashion",
+    value: "/about/pillar-fashion.png",
+  },
+  { label: "B2B Apparel Studio", value: "/about/pillar-b2b-apparel.png" },
   { label: "Fashion Studio Worktable", value: "/home/home-intro.jpg" },
   { label: "Heritage Silk Ensemble", value: "/hero-ethnic-wear.png" },
 ] as const;
@@ -174,7 +177,10 @@ export function sanitizeBlogHtml(input: string): string {
   if (!input.trim()) return "";
 
   const withoutDangerousBlocks = input
-    .replace(/<\s*(script|style|iframe|object|embed|svg|math)[^>]*>[\s\S]*?<\s*\/\s*\1\s*>/gi, "")
+    .replace(
+      /<\s*(script|style|iframe|object|embed|svg|math)[^>]*>[\s\S]*?<\s*\/\s*\1\s*>/gi,
+      "",
+    )
     .replace(/<\s*(script|style|iframe|object|embed)[^>]*\/?\s*>/gi, "");
 
   return withoutDangerousBlocks.replace(
@@ -202,7 +208,9 @@ export function sanitizeBlogHtml(input: string): string {
         const href = attrs.href ?? "";
         if (!isSafeHref(href)) return "<a>";
         const isExternal = /^https?:\/\//i.test(href);
-        const relAttr = isExternal ? ' target="_blank" rel="noopener noreferrer"' : "";
+        const relAttr = isExternal
+          ? ' target="_blank" rel="noopener noreferrer"'
+          : "";
         return `<a href="${escapeAttribute(href)}"${relAttr}>`;
       }
 
@@ -210,7 +218,9 @@ export function sanitizeBlogHtml(input: string): string {
         const src = attrs.src ?? "";
         if (!isSafeImageSrc(src)) return "";
         const alt = escapeAttribute(attrs.alt ?? "");
-        const title = attrs.title ? ` title="${escapeAttribute(attrs.title)}"` : "";
+        const title = attrs.title
+          ? ` title="${escapeAttribute(attrs.title)}"`
+          : "";
         return `<img src="${escapeAttribute(src)}" alt="${alt}"${title} loading="lazy" />`;
       }
 
@@ -234,4 +244,3 @@ export function normalizeRichContentInput(raw: string): string {
 }
 
 export const defaultBlogPosts: BlogPost[] = [];
-
