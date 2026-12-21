@@ -90,29 +90,34 @@ async function validateShowcaseMedia(
   return null;
 }
 
-function MediaUploadInput({
+function MediaUploadCard({
   id,
   label,
+  badge,
   value,
+  posterForVideo,
   accept,
   mediaKind,
   placeholder,
-  hint,
+  specNote,
   onChange,
 }: {
   id: string;
   label: string;
+  badge: string;
   value: string;
+  posterForVideo?: string;
   accept: string;
   mediaKind: "video" | "image";
   placeholder: string;
-  hint: string;
+  specNote: string;
   onChange: (url: string) => void;
 }) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState("");
   const [uploadedOk, setUploadedOk] = useState(false);
+  const isVideo = mediaKind === "video";
 
   async function handleFileSelect(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
@@ -142,57 +147,125 @@ function MediaUploadInput({
   }
 
   return (
-    <div className="space-y-1.5">
+    <div className="flex flex-col gap-4 border border-border bg-background/40 p-4 sm:p-5">
+      {/* Card label & spec pill */}
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <label htmlFor={id} className="text-xs font-medium text-primary">
-          {label}
-        </label>
-        <div className="flex items-center gap-1.5">
-          <input
-            ref={inputRef}
-            type="file"
-            accept={accept}
-            onChange={handleFileSelect}
-            className="sr-only"
-          />
-          {value && (
-            <button
-              type="button"
-              onClick={() => onChange("")}
-              className="inline-flex items-center gap-1 border border-border bg-white px-2.5 py-1.5 text-[11px] text-muted-foreground transition hover:border-red-300 hover:text-red-600"
-              title="Clear"
-            >
-              <Trash2 size={12} /> Clear
-            </button>
+        <label
+          htmlFor={id}
+          className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.12em] text-primary"
+        >
+          {isVideo ? (
+            <Film size={14} className="text-accent" />
+          ) : (
+            <ImageIcon size={14} className="text-accent" />
           )}
+          <span>{label}</span>
+        </label>
+        <span className="border border-border bg-white px-2 py-0.5 text-[10px] font-medium uppercase tracking-[0.08em] text-muted-foreground">
+          {badge}
+        </span>
+      </div>
+
+      {/* Crisp 16:9 preview frame / empty drop target */}
+      <div className="relative aspect-video w-full overflow-hidden border border-border bg-secondary">
+        {value ? (
+          isVideo ? (
+            <video
+              key={value}
+              src={value}
+              poster={posterForVideo || undefined}
+              controls
+              muted
+              playsInline
+              preload="metadata"
+              className="absolute inset-0 size-full object-cover object-top"
+            />
+          ) : (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={value}
+              alt="Poster preview"
+              className="absolute inset-0 size-full object-cover object-top"
+            />
+          )
+        ) : (
           <button
             type="button"
             disabled={uploading}
             onClick={() => inputRef.current?.click()}
-            className="inline-flex items-center gap-1.5 border border-primary bg-white px-3 py-1.5 text-[11px] font-medium text-primary transition hover:bg-primary hover:text-white disabled:opacity-50"
+            className="flex size-full flex-col items-center justify-center gap-2 bg-white px-4 text-center text-muted-foreground transition hover:bg-background hover:text-primary disabled:opacity-50"
           >
-            {uploadedOk ? (
-              <>
-                <Check size={12} /> Uploaded
-              </>
-            ) : (
-              <>
-                <Upload size={12} />
-                {uploading
-                  ? "Uploading..."
-                  : mediaKind === "video"
-                    ? "Upload video"
-                    : "Upload poster"}
-              </>
-            )}
+            <span className="flex size-10 items-center justify-center rounded-full border border-border bg-background text-accent">
+              <Upload size={18} />
+            </span>
+            <span className="text-xs font-medium text-primary">
+              {uploading
+                ? "Uploading..."
+                : isVideo
+                  ? "Click to upload showcase video"
+                  : "Click to upload poster image"}
+            </span>
+            <span className="text-[11px] text-muted-foreground">{specNote}</span>
           </button>
-        </div>
+        )}
       </div>
 
-      <div className="relative flex items-center">
-        <span className="pointer-events-none absolute left-3 text-muted-foreground">
-          {mediaKind === "video" ? <Film size={14} /> : <ImageIcon size={14} />}
-        </span>
+      {/* Upload & clear action row */}
+      <div className="flex flex-wrap items-center gap-2">
+        <input
+          ref={inputRef}
+          type="file"
+          accept={accept}
+          onChange={handleFileSelect}
+          className="sr-only"
+        />
+        <button
+          type="button"
+          disabled={uploading}
+          onClick={() => inputRef.current?.click()}
+          className="inline-flex flex-1 items-center justify-center gap-1.5 border border-primary bg-white px-3.5 py-2 text-xs font-medium text-primary transition hover:bg-primary hover:text-white disabled:opacity-50"
+        >
+          {uploadedOk ? (
+            <>
+              <Check size={13} className="text-success" />
+              <span>Uploaded</span>
+            </>
+          ) : (
+            <>
+              <Upload size={13} />
+              <span>
+                {uploading
+                  ? "Uploading..."
+                  : value
+                    ? isVideo
+                      ? "Replace video"
+                      : "Replace poster"
+                    : isVideo
+                      ? "Upload video"
+                      : "Upload poster"}
+              </span>
+            </>
+          )}
+        </button>
+
+        {value && (
+          <button
+            type="button"
+            onClick={() => {
+              setError("");
+              onChange("");
+            }}
+            title={isVideo ? "Clear video" : "Clear poster"}
+            className="inline-flex items-center gap-1 border border-border bg-white px-3 py-2 text-xs text-muted-foreground transition hover:border-red-300 hover:text-red-600"
+          >
+            <Trash2 size={13} />
+            <span>Clear</span>
+          </button>
+        )}
+      </div>
+
+      {/* Clean URL input */}
+      <div className="space-y-1">
         <input
           id={id}
           type="text"
@@ -202,12 +275,12 @@ function MediaUploadInput({
             onChange(e.target.value);
           }}
           placeholder={placeholder}
-          className="w-full border border-input bg-white py-2.5 pl-9 pr-3 font-mono text-xs text-foreground outline-none focus:border-accent"
+          className="w-full border border-input bg-white px-3 py-2 font-mono text-[11px] text-foreground outline-none transition focus:border-accent"
         />
+        <p className="text-[11px] text-muted-foreground">{specNote}</p>
       </div>
 
-      <p className="text-[11px] text-muted-foreground">{hint}</p>
-
+      {/* Validation error */}
       {error && (
         <div className="flex items-start gap-2 border border-red-200 bg-red-50 p-3 text-xs text-red-700">
           <AlertCircle size={14} className="mt-0.5 shrink-0 text-red-600" />
@@ -224,7 +297,7 @@ function MediaUploadInput({
   );
 }
 
-/** Simple 2-field editor for video showcase sections: Video + Poster. */
+/** Polished side-by-side 2-field editor for video showcase sections: Video + Poster. */
 export function VideoSectionEditor({
   idPrefix,
   config,
@@ -238,26 +311,29 @@ export function VideoSectionEditor({
   const posterUrl = typeof config.posterUrl === "string" ? config.posterUrl : "";
 
   return (
-    <div className="space-y-5">
-      <MediaUploadInput
+    <div className="grid gap-6 md:grid-cols-2">
+      <MediaUploadCard
         id={`${idPrefix}-video-url`}
         label="Video *"
+        badge="16:9 · Max 30 MB"
         value={videoUrl}
+        posterForVideo={posterUrl}
         accept="video/mp4,video/webm,video/quicktime,video/x-m4v"
         mediaKind="video"
         placeholder="/kalaqila.mp4 or https://..."
-        hint="Required: 16:9 widescreen (min 960×540px, recommended 1920×1080px or 1280×720px) · MP4, WEBM, MOV, M4V · Max 30 MB"
+        specNote="MP4, WEBM, MOV, M4V · Min 960×540px (recommended 1920×1080px)"
         onChange={(url) => onChange({ ...config, videoUrl: url })}
       />
 
-      <MediaUploadInput
+      <MediaUploadCard
         id={`${idPrefix}-poster-url`}
         label="Poster Image"
+        badge="16:9 · Max 5 MB"
         value={posterUrl}
         accept="image/png,image/jpeg,image/webp,image/avif"
         mediaKind="image"
         placeholder="/home/home-intro.jpg or https://..."
-        hint="Required: 16:9 widescreen (min 960×540px, recommended 1920×1080px or 1280×720px) · PNG, JPG, WEBP, AVIF · Max 5 MB"
+        specNote="PNG, JPG, WEBP, AVIF · Min 960×540px (recommended 1920×1080px)"
         onChange={(url) => onChange({ ...config, posterUrl: url })}
       />
     </div>

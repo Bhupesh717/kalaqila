@@ -11,6 +11,12 @@ import { VideoSectionEditor } from "@/components/admin/sections/section-editors"
 import { sectionApiService } from "@/src/lib/api/services/section-service";
 import type { StorefrontSection } from "@/src/lib/store/sections";
 
+function extractConfig(section: StorefrontSection): Record<string, unknown> {
+  return section.config && typeof section.config === "object" && !Array.isArray(section.config)
+    ? (section.config as Record<string, unknown>)
+    : {};
+}
+
 function SectionCard({
   section,
   onSaved,
@@ -20,20 +26,16 @@ function SectionCard({
   onSaved: (updated: StorefrontSection) => void;
   onError: (message: string) => void;
 }) {
-  const initialConfig =
-    section.config && typeof section.config === "object" && !Array.isArray(section.config)
-      ? (section.config as Record<string, unknown>)
-      : {};
-
-  const [config, setConfig] = useState<Record<string, unknown>>(initialConfig);
+  const [config, setConfig] = useState<Record<string, unknown>>(() => extractConfig(section));
   const [saving, setSaving] = useState(false);
 
+  const savedConfig = extractConfig(section);
+  const isDirty =
+    (config.videoUrl ?? "") !== (savedConfig.videoUrl ?? "") ||
+    (config.posterUrl ?? "") !== (savedConfig.posterUrl ?? "");
+
   useEffect(() => {
-    const nextConfig =
-      section.config && typeof section.config === "object" && !Array.isArray(section.config)
-        ? (section.config as Record<string, unknown>)
-        : {};
-    setConfig(nextConfig);
+    setConfig(extractConfig(section));
   }, [section]);
 
   async function handleSave() {
@@ -49,14 +51,32 @@ function SectionCard({
   }
 
   return (
-    <div className="border border-border bg-white p-6">
-      <h2 className="font-serif text-xl text-primary">{section.label}</h2>
+    <div className="overflow-hidden border border-border bg-white">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-6 py-5">
+        <div>
+          <h2 className="font-serif text-2xl text-primary">{section.label}</h2>
+          <p className="mt-1 text-xs text-muted-foreground">
+            Upload a 16:9 widescreen video and matching poster image for the homepage showcase.
+          </p>
+        </div>
+        {isDirty && (
+          <span className="border border-amber-200 bg-amber-50 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.1em] text-amber-800">
+            Unsaved changes
+          </span>
+        )}
+      </div>
 
-      <div className="mt-5">
+      <div className="p-6">
         <VideoSectionEditor idPrefix={section.key} config={config} onChange={setConfig} />
       </div>
 
-      <div className="mt-6 flex justify-end border-t border-border pt-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border bg-background/50 px-6 py-4">
+        <span className="text-[11px] text-muted-foreground">
+          {section.updatedAt
+            ? `Last updated: ${section.updatedAt.slice(0, 16).replace("T", " ")}`
+            : "Ready to save"}
+        </span>
+
         <button
           type="button"
           onClick={() => void handleSave()}
@@ -64,14 +84,14 @@ function SectionCard({
           className="inline-flex items-center gap-1.5 bg-accent px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.14em] text-white transition hover:bg-accent/90 disabled:opacity-50"
         >
           <Save size={14} />
-          {saving ? "Saving..." : "Save"}
+          {saving ? "Saving..." : "Save Changes"}
         </button>
       </div>
     </div>
   );
 }
 
-/** Minimal admin workspace for updating small dynamic storefront parts. */
+/** Clean admin workspace for updating small dynamic storefront parts. */
 export function PageSectionsManager() {
   const [sections, setSections] = useState<StorefrontSection[]>([]);
   const [loading, setLoading] = useState(true);
@@ -105,20 +125,23 @@ export function PageSectionsManager() {
   }
 
   return (
-    <section className="container mx-auto max-w-3xl px-4 py-7 sm:px-6 lg:py-10">
-      <div className="flex flex-col justify-between gap-4 border-b border-border pb-6 sm:flex-row sm:items-end">
+    <section className="container mx-auto px-6 py-8 lg:px-10 lg:py-12">
+      <div className="flex flex-col justify-between gap-5 border-b border-border pb-8 sm:flex-row sm:items-end">
         <div>
           <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-accent">
             Storefront
           </p>
           <h1 className="mt-2 font-serif text-4xl text-primary">Page Sections</h1>
+          <p className="mt-2 max-w-xl text-sm text-muted-foreground">
+            Manage dynamic media blocks displayed across your storefront.
+          </p>
         </div>
 
         <div className="flex items-center gap-2">
           <Link
             href="/"
             target="_blank"
-            className="inline-flex items-center gap-2 border border-border bg-white px-3.5 py-2.5 text-xs font-medium text-primary transition hover:border-primary"
+            className="inline-flex items-center gap-2 border border-border bg-white px-4 py-2.5 text-xs font-medium text-primary transition hover:border-primary"
           >
             <ExternalLink size={14} /> View homepage
           </Link>
@@ -129,7 +152,7 @@ export function PageSectionsManager() {
               void loadSections();
             }}
             disabled={loading}
-            className="inline-flex items-center gap-2 border border-border bg-white px-3 py-2.5 text-xs text-muted-foreground transition hover:border-accent disabled:opacity-50"
+            className="inline-flex items-center gap-2 border border-border bg-white px-4 py-2.5 text-xs font-medium text-muted-foreground transition hover:border-accent hover:text-primary disabled:opacity-50"
           >
             <RefreshCw size={14} className={loading ? "animate-spin" : ""} /> Refresh
           </button>
@@ -138,16 +161,16 @@ export function PageSectionsManager() {
 
       <AdminFeedbackBanner feedback={feedback} />
 
-      <div className="mt-6 space-y-6">
+      <div className="mt-8 space-y-6">
         {loading && (
-          <div className="border border-border bg-white p-8 text-center text-sm text-muted-foreground">
-            Loading...
+          <div className="border border-border bg-white p-10 text-center text-sm text-muted-foreground">
+            Loading page sections...
           </div>
         )}
 
         {!loading && sections.length === 0 && (
-          <div className="border border-border bg-white p-8 text-center text-sm text-muted-foreground">
-            No sections found.
+          <div className="border border-border bg-white p-10 text-center text-sm text-muted-foreground">
+            No page sections found.
           </div>
         )}
 
