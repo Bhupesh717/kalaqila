@@ -28,7 +28,7 @@ export function ProductDetailGallery({
   onSelectImage: (imgUrl: string) => void;
 }) {
   return (
-    <div>
+    <div className="md:sticky md:top-24 md:self-start">
       <div className="relative aspect-[4/5] overflow-hidden rounded-2xl bg-secondary shadow-sm">
         <BlogCoverImage
           src={activeImage}

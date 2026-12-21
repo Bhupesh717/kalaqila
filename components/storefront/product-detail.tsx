@@ -53,7 +53,7 @@ export function ProductDetail({
           <span className="font-medium text-primary">{pd.product.name}</span>
         </nav>
 
-        <div className="grid gap-8 md:grid-cols-2 md:gap-12 lg:gap-16">
+        <div className="grid gap-8 md:grid-cols-2 md:items-start md:gap-12 lg:gap-16">
           <ProductDetailGallery
             gallery={pd.gallery}
             activeImage={pd.activeImage}
