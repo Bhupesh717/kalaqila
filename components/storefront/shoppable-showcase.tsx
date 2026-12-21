@@ -80,7 +80,7 @@ export function ShoppableShowcase({
         loop={config.loop}
         playsInline
         preload="metadata"
-        className="absolute inset-0 size-full object-cover"
+        className="absolute inset-0 size-full object-cover object-top"
       />
 
       {(hasCaption || config.showControls) && (

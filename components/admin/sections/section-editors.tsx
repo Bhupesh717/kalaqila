@@ -3,6 +3,92 @@
 import { useRef, useState, type ChangeEvent } from "react";
 import { AlertCircle, Check, Film, Image as ImageIcon, Trash2, Upload, X } from "lucide-react";
 import { sectionApiService } from "@/src/lib/api/services/section-service";
+import {
+  readImageDimensions,
+  readVideoDimensions,
+} from "@/src/lib/utils/image-dimensions";
+
+const VALID_VIDEO_MIMES = new Set([
+  "video/mp4",
+  "video/webm",
+  "video/quicktime",
+  "video/x-m4v",
+]);
+const VALID_IMAGE_MIMES = new Set([
+  "image/png",
+  "image/jpeg",
+  "image/jpg",
+  "image/webp",
+  "image/avif",
+]);
+
+const MAX_VIDEO_BYTES = 30 * 1024 * 1024; // 30 MB
+const MAX_IMAGE_BYTES = 5 * 1024 * 1024; // 5 MB
+
+// Showcase container is exact 16:9 (1.78). Keep uploads tightly within 16:9 so nothing gets cropped.
+const MIN_RATIO = 1.6;
+const MAX_RATIO = 1.95;
+const MIN_WIDTH = 960;
+const MIN_HEIGHT = 540;
+
+async function validateShowcaseMedia(
+  file: File,
+  mediaKind: "video" | "image",
+): Promise<string | null> {
+  const isVideo = mediaKind === "video";
+  const label = isVideo ? "Video" : "Poster image";
+
+  if (isVideo) {
+    const okType =
+      VALID_VIDEO_MIMES.has(file.type.toLowerCase()) ||
+      /\.(mp4|webm|mov|m4v)$/i.test(file.name);
+    if (!okType) {
+      return "Invalid video format. Only MP4, WEBM, MOV, and M4V files are allowed.";
+    }
+    if (file.size > MAX_VIDEO_BYTES) {
+      return `Video size is ${(file.size / (1024 * 1024)).toFixed(2)} MB. Maximum allowed size is 30 MB.`;
+    }
+  } else {
+    const okType =
+      VALID_IMAGE_MIMES.has(file.type.toLowerCase()) ||
+      /\.(png|jpe?g|webp|avif)$/i.test(file.name);
+    if (!okType) {
+      return "Invalid image format. Only PNG, JPG, WEBP, and AVIF images are allowed.";
+    }
+    if (file.size > MAX_IMAGE_BYTES) {
+      return `Image size is ${(file.size / (1024 * 1024)).toFixed(2)} MB. Maximum allowed size is 5 MB.`;
+    }
+  }
+
+  try {
+    const { width, height } = isVideo
+      ? await readVideoDimensions(file)
+      : await readImageDimensions(file);
+
+    if (!width || !height) {
+      return `Could not read ${label.toLowerCase()} dimensions. Please select a valid 16:9 file.`;
+    }
+
+    const ratio = width / height;
+    if (ratio < MIN_RATIO || ratio > MAX_RATIO) {
+      const orientation =
+        width < height
+          ? "Portrait / Vertical"
+          : ratio < MIN_RATIO
+            ? "Square / Too tall"
+            : "Ultra-wide";
+      return `Invalid aspect ratio! ${label} must be 16:9 widescreen (recommended: 1920×1080px or 1280×720px) so it does not get cropped. Selected file is ${width}×${height}px (${orientation}, ratio ${ratio.toFixed(2)}:1).`;
+    }
+
+    if (width < MIN_WIDTH || height < MIN_HEIGHT) {
+      return `${label} resolution is too low (${width}×${height}px). Minimum required is ${MIN_WIDTH}×${MIN_HEIGHT}px (recommended: 1920×1080px or 1280×720px).`;
+    }
+  } catch {
+    return `Could not read ${label.toLowerCase()} dimensions. Please make sure it is a valid ${isVideo ? "MP4/WEBM/MOV/M4V video" : "PNG/JPG/WEBP/AVIF image"}.`;
+  }
+
+  return null;
+}
 
 function MediaUploadInput({
   id,
@@ -35,8 +121,14 @@ function MediaUploadInput({
 
     setError("");
     setUploadedOk(false);
-    setUploading(true);
 
+    const validationError = await validateShowcaseMedia(file, mediaKind);
+    if (validationError) {
+      setError(validationError);
+      return;
+    }
+
+    setUploading(true);
     try {
       const result = await sectionApiService.uploadMedia(file);
       onChange(result.url);
@@ -117,9 +209,12 @@ function MediaUploadInput({
       <p className="text-[11px] text-muted-foreground">{hint}</p>
 
       {error && (
-        <div className="flex items-start gap-2 border border-red-200 bg-red-50 p-2.5 text-xs text-red-700">
+        <div className="flex items-start gap-2 border border-red-200 bg-red-50 p-3 text-xs text-red-700">
           <AlertCircle size={14} className="mt-0.5 shrink-0 text-red-600" />
-          <span className="flex-1">{error}</span>
+          <div className="flex-1">
+            <p className="font-semibold text-red-900">Upload Validation Error</p>
+            <p className="mt-0.5 leading-relaxed">{error}</p>
+          </div>
           <button type="button" onClick={() => setError("")} aria-label="Dismiss error">
             <X size={13} />
           </button>
@@ -151,7 +246,7 @@ export function VideoSectionEditor({
         accept="video/mp4,video/webm,video/quicktime,video/x-m4v"
         mediaKind="video"
         placeholder="/kalaqila.mp4 or https://..."
-        hint="MP4, WEBM, MOV, M4V (max 30 MB)"
+        hint="Required: 16:9 widescreen (min 960×540px, recommended 1920×1080px or 1280×720px) · MP4, WEBM, MOV, M4V · Max 30 MB"
         onChange={(url) => onChange({ ...config, videoUrl: url })}
       />
 
@@ -162,7 +257,7 @@ export function VideoSectionEditor({
         accept="image/png,image/jpeg,image/webp,image/avif"
         mediaKind="image"
         placeholder="/home/home-intro.jpg or https://..."
-        hint="PNG, JPG, WEBP, AVIF (max 5 MB)"
+        hint="Required: 16:9 widescreen (min 960×540px, recommended 1920×1080px or 1280×720px) · PNG, JPG, WEBP, AVIF · Max 5 MB"
         onChange={(url) => onChange({ ...config, posterUrl: url })}
       />
     </div>
