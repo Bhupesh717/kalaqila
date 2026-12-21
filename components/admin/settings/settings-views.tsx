@@ -290,7 +290,7 @@ export function SocialSeoSettingsCard({
         </p>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         <div>
           <label htmlFor="instagram_url" className="text-xs font-medium text-stone-700">
             Instagram URL
@@ -329,6 +329,34 @@ export function SocialSeoSettingsCard({
             value={settings.youtube_url}
             onChange={(e) => onChange("youtube_url", e.target.value)}
             placeholder="https://youtube.com/@kalaqila"
+            className="mt-1 w-full border border-input bg-white px-3 py-2.5 text-xs outline-none focus:border-accent"
+          />
+        </div>
+
+        <div>
+          <label htmlFor="snapchat_url" className="text-xs font-medium text-stone-700">
+            Snapchat URL
+          </label>
+          <input
+            id="snapchat_url"
+            type="url"
+            value={settings.snapchat_url ?? ""}
+            onChange={(e) => onChange("snapchat_url", e.target.value)}
+            placeholder="https://www.snapchat.com/add/kalaqila"
+            className="mt-1 w-full border border-input bg-white px-3 py-2.5 text-xs outline-none focus:border-accent"
+          />
+        </div>
+
+        <div>
+          <label htmlFor="linkedin_url" className="text-xs font-medium text-stone-700">
+            LinkedIn URL
+          </label>
+          <input
+            id="linkedin_url"
+            type="url"
+            value={settings.linkedin_url ?? ""}
+            onChange={(e) => onChange("linkedin_url", e.target.value)}
+            placeholder="https://www.linkedin.com/company/kalaqila"
             className="mt-1 w-full border border-input bg-white px-3 py-2.5 text-xs outline-none focus:border-accent"
           />
         </div>

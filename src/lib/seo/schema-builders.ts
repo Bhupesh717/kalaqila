@@ -33,6 +33,8 @@ export function buildOrganizationSchema(
     settings?.instagram_url || "https://instagram.com/kalaqila",
     settings?.facebook_url || "https://facebook.com/kalaqila",
     settings?.youtube_url || "",
+    settings?.snapchat_url || "",
+    settings?.linkedin_url || "",
   ].filter(Boolean);
 
   return {

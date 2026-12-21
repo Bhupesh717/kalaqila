@@ -21,6 +21,8 @@ export type WebsiteSettings = {
   instagram_url: string;
   facebook_url: string;
   youtube_url: string;
+  snapchat_url: string;
+  linkedin_url: string;
   meta_title: string;
   meta_description: string;
   updated_at?: string;
@@ -50,6 +52,8 @@ export const DEFAULT_WEBSITE_SETTINGS: WebsiteSettings = {
   instagram_url: "https://instagram.com/kalaqila",
   facebook_url: "https://facebook.com/kalaqila",
   youtube_url: "",
+  snapchat_url: "",
+  linkedin_url: "",
   meta_title: "Kala Qila — Clothing, Fashion & B2B Apparel",
   meta_description: "Handloom textiles, ethnic & contemporary fashion, and B2B wholesale apparel crafted in Jaipur.",
 };
