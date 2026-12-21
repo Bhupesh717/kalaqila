@@ -66,9 +66,21 @@ const nextConfig = {
         ],
       },
       {
-        source: '/(home|about)/:path*',
+        source: '/(home|about|banners|products)/:path*',
         headers: [
           { key: 'Cache-Control', value: 'public, max-age=31536000, immutable' },
+        ],
+      },
+      {
+        source: '/:path*\\.(webp|png|jpg|jpeg|avif|svg|ico|woff2)',
+        headers: [
+          { key: 'Cache-Control', value: 'public, max-age=31536000, immutable' },
+        ],
+      },
+      {
+        source: '/:path*\\.(mp4|webm)',
+        headers: [
+          { key: 'Cache-Control', value: 'public, max-age=2592000' },
         ],
       },
     ];
