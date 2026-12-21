@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, type FormEvent } from "react";
+import { useEffect, useRef, type FormEvent, type FormHTMLAttributes } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ChevronDown, Heart, Search, ShoppingBag, X } from "lucide-react";
@@ -159,7 +159,15 @@ export function SiteHeaderSearchBar({
 
   return (
     <div className="border-t border-border bg-popover px-4 py-3 sm:px-6">
-      <form onSubmit={onSubmit} className="container mx-auto flex items-center gap-3">
+      <form
+        onSubmit={onSubmit}
+        {...({
+          toolname: "search_kala_qila_catalog",
+          tooldescription:
+            "Search Kala Qila clothing, handloom textiles, ethnic fashion, and B2B wholesale apparel.",
+        } as FormHTMLAttributes<HTMLFormElement>)}
+        className="container mx-auto flex items-center gap-3"
+      >
         <Search size={16} className="shrink-0 text-muted-foreground" />
         <input
           ref={inputRef}

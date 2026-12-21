@@ -23,12 +23,12 @@ export function HomeIntroSection() {
               Welcome to {brand}
             </span>
 
-            <h2 className="mt-4 font-serif text-3xl sm:text-4xl lg:text-5xl leading-[1.15] text-primary">
+            <h1 className="mt-4 font-serif text-3xl sm:text-4xl lg:text-5xl leading-[1.15] text-primary">
               Heritage Textiles. Modern Fashion.{" "}
               <span className="italic font-normal text-accent">
                 Built for Retail &amp; B2B.
               </span>
-            </h2>
+            </h1>
 
             <p className="mt-5 text-sm sm:text-base leading-relaxed text-muted-foreground">
               At {brand}, we weave India&apos;s finest handloom fabrics into

@@ -333,7 +333,21 @@ export function SiteFooterColumns({
           <span>
             © {year > 2025 ? `2025–${year}` : year} {settings.brand_name || "Kala Qila"}. All rights reserved.
           </span>
-          <div className="flex items-center gap-4 text-[10px]">
+          <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-[10px]">
+            <Link
+              href="/about"
+              className="transition hover:text-white hover:underline underline-offset-4"
+            >
+              About Us
+            </Link>
+            <span className="text-white/20">·</span>
+            <Link
+              href="/contact"
+              className="transition hover:text-white hover:underline underline-offset-4"
+            >
+              Contact
+            </Link>
+            <span className="text-white/20">·</span>
             <Link
               href="/faq"
               className="transition hover:text-white hover:underline underline-offset-4"
@@ -354,7 +368,6 @@ export function SiteFooterColumns({
             >
               Terms &amp; Conditions
             </Link>
-
           </div>
         </div>
       </div>

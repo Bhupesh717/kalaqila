@@ -76,9 +76,9 @@ export function HeroBanner({ banners }: { banners: StoreBanner[] }) {
         aria-label={`${brand} featured banner`}
         className="w-full bg-background"
       >
-        <h1 className="sr-only">
+        <p className="sr-only">
           {brand} — {tagline} | Handloom Textiles &amp; Fashion
-        </h1>
+        </p>
         <Link
           href="/collection"
           className="relative mx-auto block aspect-video max-h-[calc(100vh-36px)] w-full overflow-hidden bg-secondary"
@@ -97,9 +97,9 @@ export function HeroBanner({ banners }: { banners: StoreBanner[] }) {
       onMouseLeave={() => setPaused(false)}
       className="relative w-full bg-background"
     >
-      <h1 className="sr-only">
+      <p className="sr-only">
         {brand} — {tagline} | Daily &amp; Festive Collections
-      </h1>
+      </p>
 
       <div className="relative mx-auto aspect-video max-h-[calc(100vh-36px)] w-full overflow-hidden bg-secondary">
         <Link href="/collection" className="relative block size-full">

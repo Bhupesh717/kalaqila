@@ -259,3 +259,61 @@ export function buildFaqSchema(faqs: readonly AeoFaqItem[]): Record<string, unkn
     })),
   };
 }
+
+/** Builds a ClothingStore schema anchoring Kala Qila's retail & B2B physical storefront entity. */
+export function buildClothingStoreSchema(
+  settings?: Partial<WebsiteSettings> | null,
+): Record<string, unknown> {
+  const name = settings?.brand_name || SITE_NAME;
+  const email = settings?.support_email || DEFAULT_CONTACT_EMAIL;
+  const phone = settings?.support_phone || DEFAULT_PHONE;
+  const city = settings?.city || "Jaipur";
+  const state = settings?.state || "Rajasthan";
+  const streetAddress = settings?.address || "Plot No. 12, Textile & Apparel Hub, Mansarovar";
+  const postalCode = settings?.pincode || "302001";
+  const sameAs = [
+    settings?.instagram_url || "https://instagram.com/kalaqila",
+    settings?.facebook_url || "https://facebook.com/kalaqila",
+    settings?.youtube_url || "",
+    settings?.snapchat_url || "",
+    settings?.linkedin_url || "",
+  ].filter(Boolean);
+
+  return {
+    "@context": "https://schema.org",
+    "@type": "ClothingStore",
+    "@id": `${SITE_URL}/#store`,
+    name,
+    url: SITE_URL,
+    image: absoluteUrl(DEFAULT_OG_IMAGE),
+    description: settings?.meta_description || SITE_DEFAULT_DESCRIPTION,
+    email,
+    telephone: phone,
+    priceRange: "₹₹",
+    address: {
+      "@type": "PostalAddress",
+      streetAddress,
+      addressLocality: city,
+      addressRegion: state,
+      postalCode,
+      addressCountry: "IN",
+    },
+    ...(sameAs.length > 0 ? { sameAs } : {}),
+  };
+}
+
+/** Builds an ItemList of BlogPosting entries for editorial discovery by AI and search engines. */
+export function buildBlogListSchema(blogs: BlogPost[]): Record<string, unknown> | null {
+  if (!blogs || blogs.length === 0) return null;
+  return {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    "@id": `${SITE_URL}/#journal`,
+    name: `${SITE_NAME} Blog & Journal`,
+    itemListElement: blogs.slice(0, 6).map((post, idx) => ({
+      "@type": "ListItem",
+      position: idx + 1,
+      item: buildArticleSchema(post),
+    })),
+  };
+}

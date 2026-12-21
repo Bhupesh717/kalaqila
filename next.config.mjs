@@ -59,6 +59,17 @@ const nextConfig = {
         ],
       },
       {
+        source: '/',
+        headers: [
+          {
+            key: 'Link',
+            value:
+              '</llms.txt>; rel="alternate"; type="text/plain"; title="LLM Summary", </llms-full.txt>; rel="alternate"; type="text/plain"; title="LLM Knowledge Base", </api/markdown?path=/>; rel="alternate"; type="text/markdown"; title="Markdown Version", </.well-known/mcp/server-card.json>; rel="mcp-server-card"; type="application/json", </sitemap.xml>; rel="sitemap"; type="application/xml"',
+          },
+          { key: 'Vary', value: 'Accept' },
+        ],
+      },
+      {
         source: '/.well-known/security.txt',
         headers: [
           { key: 'Content-Type', value: 'text/plain; charset=utf-8' },

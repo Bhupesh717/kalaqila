@@ -17,6 +17,8 @@ import { WhyChooseUsSection } from "@/components/storefront/why-choose-us-sectio
 import { KALA_QILA_AEO_FAQS } from "@/src/lib/seo/aeo-faqs";
 import { JsonLd } from "@/src/lib/seo/json-ld";
 import {
+  buildBlogListSchema,
+  buildClothingStoreSchema,
   buildCollectionSchema,
   buildFaqSchema,
   buildOrganizationSchema,
@@ -49,12 +51,15 @@ export default async function HomePage() {
       ? home.seo.faqs
       : KALA_QILA_AEO_FAQS;
 
+  const blogListSchema = buildBlogListSchema(home.blogs);
+
   return (
     <main className="min-h-screen bg-background text-foreground">
       <HomeSettingsHydrator settings={home.settings} />
       <JsonLd
         data={[
           buildOrganizationSchema(home.settings),
+          buildClothingStoreSchema(home.settings),
           buildFaqSchema(faqs),
           buildCollectionSchema({
             name: "Featured Kala Qila Collections",
@@ -64,6 +69,7 @@ export default async function HomePage() {
             path: "/",
             products: home.featuredProducts,
           }),
+          ...(blogListSchema ? [blogListSchema] : []),
         ]}
       />
 
