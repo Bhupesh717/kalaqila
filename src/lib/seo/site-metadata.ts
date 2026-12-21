@@ -5,11 +5,11 @@ export const SITE_TAGLINE = "Clothing, Fashion & B2B Apparel";
 export const SITE_DEFAULT_DESCRIPTION =
   "Kala Qila — Handloom textiles, ethnic & contemporary fashion, and reliable B2B wholesale apparel crafted in Jaipur.";
 export const SITE_URL = (
-  process.env.NEXT_PUBLIC_SITE_URL || "https://kalaqila.com"
+  process.env.NEXT_PUBLIC_SITE_URL || "https://kalaqila.in"
 ).replace(/\/+$/, "");
 
 export const DEFAULT_OG_IMAGE = "/Majisavesh_Banner.png";
-export const DEFAULT_CONTACT_EMAIL = "hello@kalaqila.com";
+export const DEFAULT_CONTACT_EMAIL = "hello@kalaqila.in";
 export const DEFAULT_PHONE = "+91 98765 43210";
 
 export const DEFAULT_KEYWORDS = [

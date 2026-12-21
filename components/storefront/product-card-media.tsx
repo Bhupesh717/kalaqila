@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useState } from "react";
 import { BlogCoverImage } from "@/components/storefront/blog-cover-image";
 
 type ProductCardMediaProps = {
@@ -16,10 +17,21 @@ export function ProductCardMedia({
   primaryImage,
   hoverImage,
 }: ProductCardMediaProps) {
+  // Defer mounting the back-face flip image until pointer hover/focus so initial load downloads only 1 image per card.
+  const [backMounted, setBackMounted] = useState(false);
+
+  const enableBackFace = () => {
+    if (hoverImage && !backMounted) {
+      setBackMounted(true);
+    }
+  };
+
   return (
     <Link
       href={href}
       aria-label={`View ${name}`}
+      onPointerEnter={enableBackFace}
+      onFocus={enableBackFace}
       className={`relative block size-full ${
         hoverImage ? "[perspective:1200px]" : ""
       }`}
@@ -34,14 +46,16 @@ export function ProductCardMedia({
               className="object-cover"
             />
           </div>
-          <div className="absolute inset-0 overflow-hidden [backface-visibility:hidden] [transform:rotateY(180deg)]">
-            <BlogCoverImage
-              src={hoverImage}
-              alt={`${name} alternate view`}
-              sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
-              className="object-cover"
-            />
-          </div>
+          {backMounted && (
+            <div className="absolute inset-0 overflow-hidden [backface-visibility:hidden] [transform:rotateY(180deg)]">
+              <BlogCoverImage
+                src={hoverImage}
+                alt={`${name} alternate view`}
+                sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
+                className="object-cover"
+              />
+            </div>
+          )}
         </div>
       ) : (
         <BlogCoverImage

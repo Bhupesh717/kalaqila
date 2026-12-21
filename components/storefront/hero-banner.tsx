@@ -26,6 +26,7 @@ function BannerImage({
         alt={DEFAULT_BANNER_ALT}
         fill
         preload={preload}
+        fetchPriority={preload ? "high" : undefined}
         placeholder="blur"
         sizes="(max-width: 1672px) 100vw, 1672px"
         className="object-cover"

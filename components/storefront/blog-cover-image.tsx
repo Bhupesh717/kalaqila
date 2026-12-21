@@ -8,6 +8,25 @@ type BlogCoverImageProps = {
   className?: string;
 };
 
+function canOptimizeWithNextImage(src: string): boolean {
+  // Bundled static files from /public (excluding proxied /uploads and /storage paths)
+  if (
+    src.startsWith("/") &&
+    !src.startsWith("//") &&
+    !src.startsWith("/uploads/") &&
+    !src.startsWith("/storage/")
+  ) {
+    return true;
+  }
+
+  // Public HTTPS remote images (e.g. https://api.kalaqila.in/storage/...) optimize to AVIF/WebP via Next.js
+  if (/^https:\/\//i.test(src)) {
+    return true;
+  }
+
+  return false;
+}
+
 export function BlogCoverImage({
   src,
   alt,
@@ -16,13 +35,8 @@ export function BlogCoverImage({
   className = "object-cover object-center",
 }: BlogCoverImageProps) {
   const safeSrc = src.trim() || "/hero-ethnic-wear.png";
-  const isBundledLocalAsset =
-    safeSrc.startsWith("/") &&
-    !safeSrc.startsWith("//") &&
-    !safeSrc.startsWith("/uploads/") &&
-    !safeSrc.startsWith("/storage/");
 
-  if (!isBundledLocalAsset) {
+  if (!canOptimizeWithNextImage(safeSrc)) {
     return (
       // eslint-disable-next-line @next/next/no-img-element
       <img
@@ -48,4 +62,3 @@ export function BlogCoverImage({
     />
   );
 }
-

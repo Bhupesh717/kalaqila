@@ -19,9 +19,33 @@ export function ShoppableShowcase({
       : null,
   );
 
+  const sectionRef = useRef<HTMLElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
+  const [shouldLoadVideo, setShouldLoadVideo] = useState(false);
   const [paused, setPaused] = useState(!config.autoPlay);
   const [muted, setMuted] = useState(config.muted);
+
+  useEffect(() => {
+    if (shouldLoadVideo || !config.videoUrl) return;
+    const node = sectionRef.current;
+    if (!node || typeof IntersectionObserver === "undefined") {
+      setShouldLoadVideo(true);
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setShouldLoadVideo(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: "250px 0px" },
+    );
+
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [shouldLoadVideo, config.videoUrl]);
 
   useEffect(() => {
     setMuted(config.muted);
@@ -47,6 +71,7 @@ export function ShoppableShowcase({
     event.stopPropagation();
     const video = videoRef.current;
     if (!video) return;
+    if (!shouldLoadVideo) setShouldLoadVideo(true);
     if (video.paused) {
       void video.play();
       setPaused(false);
@@ -73,13 +98,13 @@ export function ShoppableShowcase({
       <video
         key={config.videoUrl}
         ref={videoRef}
-        src={config.videoUrl}
+        src={shouldLoadVideo ? config.videoUrl : undefined}
         poster={config.posterUrl || undefined}
-        autoPlay={config.autoPlay}
+        autoPlay={shouldLoadVideo && config.autoPlay}
         muted={muted}
         loop={config.loop}
         playsInline
-        preload="metadata"
+        preload={shouldLoadVideo ? "metadata" : "none"}
         className="absolute inset-0 size-full object-cover object-top"
       />
 
@@ -130,6 +155,7 @@ export function ShoppableShowcase({
 
   return (
     <section
+      ref={sectionRef}
       aria-label={config.ariaLabel}
       className="container mx-auto px-4 py-8 sm:px-6 sm:py-12"
     >

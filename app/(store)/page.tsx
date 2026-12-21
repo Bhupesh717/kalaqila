@@ -19,6 +19,7 @@ import { JsonLd } from "@/src/lib/seo/json-ld";
 import {
   buildCollectionSchema,
   buildFaqSchema,
+  buildOrganizationSchema,
 } from "@/src/lib/seo/schema-builders";
 import { createPageMetadata } from "@/src/lib/seo/site-metadata";
 import { fetchHomePayload } from "@/src/lib/seo/storefront-server";
@@ -53,6 +54,7 @@ export default async function HomePage() {
       <HomeSettingsHydrator settings={home.settings} />
       <JsonLd
         data={[
+          buildOrganizationSchema(home.settings),
           buildFaqSchema(faqs),
           buildCollectionSchema({
             name: "Featured Kala Qila Collections",
