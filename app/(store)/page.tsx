@@ -6,6 +6,7 @@ import { CategorySlider } from "@/components/storefront/category-slider";
 import { HeroBanner } from "@/components/storefront/hero-banner";
 import { SyncedProductGrid } from "@/components/storefront/synced-product-grid";
 import { ShoppableShowcase } from "@/components/storefront/shoppable-showcase";
+import { HOME_SHOWCASE_SECTION_KEY } from "@/src/lib/store/sections";
 import { CustomerReviews } from "@/components/storefront/customer-reviews";
 import {
   HomeIntroSection,
@@ -97,7 +98,7 @@ export default async function HomePage() {
           skipInitialFetch={home.featuredProducts.length > 0}
         />
       </section>
-      <ShoppableShowcase />
+      <ShoppableShowcase section={home.sections[HOME_SHOWCASE_SECTION_KEY]} />
       <HomeSpotlightsSection />
 
 

@@ -16,6 +16,7 @@ import {
   Image as ImageIcon,
   Layers,
   LayoutDashboard,
+  LayoutTemplate,
   LogOut,
   Mail,
   Palette,
@@ -32,6 +33,7 @@ import type { AdminUser } from "@/src/lib/api/auth-token";
 const sections = [
   { label: "Overview", href: "/admin", icon: LayoutDashboard },
   { label: "Banners", href: "/admin/banners", icon: ImageIcon },
+  { label: "Page Sections", href: "/admin/sections", icon: LayoutTemplate },
   { label: "Products", href: "/admin/products", icon: ShoppingBag },
   { label: "Inventory", href: "/admin/inventory", icon: Boxes },
   { label: "Orders", href: "/admin/orders", icon: ClipboardList },

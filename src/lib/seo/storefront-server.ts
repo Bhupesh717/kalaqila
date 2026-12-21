@@ -3,6 +3,7 @@ import type { StoreBanner } from "@/src/lib/store/banners";
 import type { BlogPost } from "@/src/lib/store/blog";
 import type { StoreCategory, StoreProduct } from "@/src/lib/store/catalog";
 import type { MasterItem } from "@/src/lib/store/masters";
+import type { StorefrontSection } from "@/src/lib/store/sections";
 import type { WebsiteSettings } from "@/src/lib/api/services/settings-service";
 import type { AeoFaqItem } from "@/src/lib/seo/aeo-faqs";
 
@@ -33,6 +34,7 @@ export interface StorefrontHomePayload {
   subcategories: MasterItem[];
   featuredProducts: StoreProduct[];
   blogs: BlogPost[];
+  sections: Record<string, StorefrontSection>;
 }
 
 const EMPTY_HOME_PAYLOAD: StorefrontHomePayload = {
@@ -43,6 +45,7 @@ const EMPTY_HOME_PAYLOAD: StorefrontHomePayload = {
   subcategories: [],
   featuredProducts: [],
   blogs: [],
+  sections: {},
 };
 
 async function fetchApiJson<T>(
@@ -84,6 +87,10 @@ export async function fetchHomePayload(
     subcategories: Array.isArray(data.subcategories) ? data.subcategories : [],
     featuredProducts: Array.isArray(data.featuredProducts) ? data.featuredProducts : [],
     blogs: Array.isArray(data.blogs) ? data.blogs : [],
+    sections:
+      data.sections && typeof data.sections === "object" && !Array.isArray(data.sections)
+        ? (data.sections as Record<string, StorefrontSection>)
+        : {},
   };
 }
 

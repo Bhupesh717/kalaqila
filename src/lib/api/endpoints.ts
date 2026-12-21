@@ -16,5 +16,6 @@ export const endpoints = {
   shipping: { pincode: (pincode: string) => `/shipping/pincode/${encodeURIComponent(pincode)}` },
   blog: { list: "/blog", bySlug: (slug: string) => `/blog/${encodeURIComponent(slug)}` },
   content: { home: "/content/home", page: (slug: string) => `/content/pages/${encodeURIComponent(slug)}` },
-  admin: { dashboard: "/admin/dashboard", products: "/admin/products", orders: "/admin/orders", customers: "/admin/customers" },
+  sections: { list: "/sections", byKey: (key: string) => `/sections/${encodeURIComponent(key)}` },
+  admin: { dashboard: "/admin/dashboard", products: "/admin/products", orders: "/admin/orders", customers: "/admin/customers", sections: "/admin/sections" },
 } as const

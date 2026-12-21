@@ -63,6 +63,7 @@ export function AdminAuthShell({ children }: { children: ReactNode }) {
   const links = [
     ["Overview", "/admin"],
     ["Banners", "/admin/banners"],
+    ["Sections", "/admin/sections"],
     ["Products", "/admin/products"],
     ["Orders", "/admin/orders"],
     ["Customers", "/admin/customers"],
