@@ -33,7 +33,7 @@ export const BLOG_CATEGORIES = [
 ] as const;
 
 export const AVAILABLE_BLOG_IMAGES = [
-  { label: "Jaipur Fashion Atelier", value: "/about/about-fashion-hero.png" },
+  { label: "Jaipur Fashion Atelier", value: "/about/about-fashion-hero.webp" },
   { label: "Handloom Silk & Zari", value: "/about/pillar-textile.png" },
   {
     label: "Ethnic & Contemporary Fashion",

@@ -8,7 +8,7 @@ import type { StoreCategory } from "@/src/lib/store/catalog";
 import type { MasterItem } from "@/src/lib/store/masters";
 import { useCart } from "@/components/storefront/cart-provider";
 import { storefrontApiService } from "@/src/lib/api/services/storefront-service";
-import subHeaderBg from "@/public/sub-header.png";
+import subHeaderBg from "@/public/sub-header.webp";
 import { SiteHeaderUserMenu } from "@/components/storefront/layout/site-header-user-menu";
 import { SiteHeaderMegaMenu } from "@/components/storefront/layout/site-header-mega-menu";
 import { SiteHeaderMobileDrawer } from "@/components/storefront/layout/site-header-mobile-drawer";

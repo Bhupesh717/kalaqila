@@ -11,7 +11,7 @@ import {
   Sparkles,
   Star,
 } from "lucide-react";
-import reviewsImg from "@/public/about/about-fashion-hero.png";
+import reviewsImg from "@/public/about/about-fashion-hero.webp";
 import fallbackImg from "@/public/home/home-intro.jpg";
 
 export type CustomerReview = {

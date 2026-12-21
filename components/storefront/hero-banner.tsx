@@ -6,7 +6,7 @@ import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { BlogCoverImage } from "@/components/storefront/blog-cover-image";
 import type { StoreBanner } from "@/src/lib/store/banners";
-import heroBanner from "@/public/Majisavesh_Banner.png";
+import heroBanner from "@/public/Majisavesh_Banner.webp";
 import { useSiteSettings } from "@/components/providers/site-settings-provider";
 
 const DEFAULT_BANNER_ALT =
@@ -19,7 +19,10 @@ function BannerImage({
   banner: StoreBanner;
   preload: boolean;
 }) {
-  if (banner.image === "/Majisavesh_Banner.png") {
+  if (
+    banner.image === "/Majisavesh_Banner.png" ||
+    banner.image === "/Majisavesh_Banner.webp"
+  ) {
     return (
       <Image
         src={heroBanner}

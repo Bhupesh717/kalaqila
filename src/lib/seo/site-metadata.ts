@@ -8,7 +8,7 @@ export const SITE_URL = (
   process.env.NEXT_PUBLIC_SITE_URL || "https://kalaqila.in"
 ).replace(/\/+$/, "");
 
-export const DEFAULT_OG_IMAGE = "/Majisavesh_Banner.png";
+export const DEFAULT_OG_IMAGE = "/Majisavesh_Banner.webp";
 export const DEFAULT_CONTACT_EMAIL = "hello@kalaqila.in";
 export const DEFAULT_PHONE = "+91 98765 43210";
 

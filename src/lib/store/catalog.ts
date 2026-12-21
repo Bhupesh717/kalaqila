@@ -91,7 +91,7 @@ export const AVAILABLE_PRODUCT_IMAGES = [
     label: "Ethnic & Contemporary Fashion",
     value: "/about/pillar-fashion.png",
   },
-  { label: "Jaipur Fashion Atelier", value: "/about/about-fashion-hero.png" },
+  { label: "Jaipur Fashion Atelier", value: "/about/about-fashion-hero.webp" },
   { label: "B2B Wholesale Apparel", value: "/about/pillar-b2b-apparel.png" },
   { label: "Boutique Studio Collection", value: "/home/home-intro.jpg" },
 ] as const;

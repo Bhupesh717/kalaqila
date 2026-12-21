@@ -21,7 +21,7 @@ export const metadata: Metadata = createPageMetadata({
   description:
     "Discover Kala Qila in Jaipur — crafting handloom textiles, ethnic & contemporary fashion, and reliable B2B wholesale apparel collections.",
   path: "/about",
-  image: "/about/about-fashion-hero.png",
+  image: "/about/about-fashion-hero.webp",
   keywords: [
     "About Kala Qila",
     "Jaipur fashion atelier",
