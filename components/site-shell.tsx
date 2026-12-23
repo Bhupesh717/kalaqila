@@ -127,8 +127,8 @@ export function SiteHeader({
 
   const headerClassName = isHome
     ? `relative w-full transition-colors duration-300 ${isTransparentHomeHeader
-      ? "border-b border-transparent bg-gradient-to-b from-white/55 via-white/20 to-transparent"
-      : " bg-background/95 backdrop-blur shadow-xs"
+      ? "bg-gradient-to-b from-white/55 via-white/20 to-transparent"
+      : "border-b border-border bg-background/95 backdrop-blur shadow-xs"
     }`
     : "sticky top-0 z-30 w-full border-b border-border bg-background/95 backdrop-blur";
 
