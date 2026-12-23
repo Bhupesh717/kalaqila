@@ -42,6 +42,9 @@ export type StoreProduct = {
   is_featured?: boolean;
   status?: "active" | "inactive";
   available?: boolean;
+  rating?: number;
+  reviewCount?: number;
+  updatedAt?: string;
 };
 
 export type StoreCategory = {
@@ -49,6 +52,7 @@ export type StoreCategory = {
   slug: string;
   image: string;
   description: string;
+  updatedAt?: string;
 };
 
 export type PromoCodeRule = {

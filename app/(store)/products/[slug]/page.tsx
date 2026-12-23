@@ -9,8 +9,10 @@ import {
 import { createPageMetadata } from "@/src/lib/seo/site-metadata";
 import {
   fetchAllProducts,
+  fetchHomePayload,
   fetchProductBySlug,
 } from "@/src/lib/seo/storefront-server";
+import { resolveShippingConfig } from "@/src/lib/store/catalog";
 
 export const revalidate = 60;
 
@@ -55,14 +57,22 @@ export default async function ProductPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const product = await fetchProductBySlug(slug, 60);
+  const [product, home] = await Promise.all([
+    fetchProductBySlug(slug, 60),
+    fetchHomePayload(60),
+  ]);
   if (!product) notFound();
+
+  const { freeThreshold, standardFee } = resolveShippingConfig(home.settings ?? undefined);
 
   return (
     <>
       <JsonLd
         data={[
-          buildProductSchema(product),
+          buildProductSchema(product, {
+            freeShippingThreshold: freeThreshold,
+            shippingFee: standardFee,
+          }),
           buildBreadcrumbSchema([
             { name: "Home", path: "/" },
             { name: "Collection", path: "/collection" },

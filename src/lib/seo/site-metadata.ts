@@ -10,7 +10,15 @@ export const SITE_URL = (
 
 export const DEFAULT_OG_IMAGE = "/Majisavesh_Banner.webp";
 export const DEFAULT_CONTACT_EMAIL = "hello@kalaqila.in";
-export const DEFAULT_PHONE = "+91 98765 43210";
+export const DEFAULT_PHONE = "+91 8209038205";
+export const DEFAULT_STREET_ADDRESS =
+  "Plot No. 12, Textile & Apparel Hub, Mansarovar";
+export const DEFAULT_CITY = "Jaipur";
+export const DEFAULT_STATE = "Rajasthan";
+export const DEFAULT_POSTAL_CODE = "302001";
+export const DEFAULT_FREE_SHIPPING_THRESHOLD = 1999;
+export const DEFAULT_SHIPPING_FEE = 99;
+export const DEFAULT_RETURN_WINDOW_DAYS = 7;
 
 export const DEFAULT_KEYWORDS = [
   "Kala Qila",

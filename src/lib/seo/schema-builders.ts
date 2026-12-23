@@ -1,7 +1,14 @@
 import {
+  DEFAULT_CITY,
   DEFAULT_CONTACT_EMAIL,
+  DEFAULT_FREE_SHIPPING_THRESHOLD,
   DEFAULT_OG_IMAGE,
   DEFAULT_PHONE,
+  DEFAULT_POSTAL_CODE,
+  DEFAULT_RETURN_WINDOW_DAYS,
+  DEFAULT_SHIPPING_FEE,
+  DEFAULT_STATE,
+  DEFAULT_STREET_ADDRESS,
   SITE_DEFAULT_DESCRIPTION,
   SITE_NAME,
   SITE_URL,
@@ -24,10 +31,10 @@ export function buildOrganizationSchema(
   const name = settings?.brand_name || SITE_NAME;
   const email = settings?.support_email || DEFAULT_CONTACT_EMAIL;
   const phone = settings?.support_phone || DEFAULT_PHONE;
-  const city = settings?.city || "Jaipur";
-  const state = settings?.state || "Rajasthan";
-  const streetAddress = settings?.address || "Plot No. 12, Textile & Apparel Hub, Mansarovar";
-  const postalCode = settings?.pincode || "302001";
+  const city = settings?.city || DEFAULT_CITY;
+  const state = settings?.state || DEFAULT_STATE;
+  const streetAddress = settings?.address || DEFAULT_STREET_ADDRESS;
+  const postalCode = settings?.pincode || DEFAULT_POSTAL_CODE;
 
   const sameAs = [
     settings?.instagram_url || "https://instagram.com/kalaqila",
@@ -118,9 +125,16 @@ export function buildBreadcrumbSchema(
   };
 }
 
-/** Builds a Product schema with Offer pricing, stock availability, brand, and ratings. */
+export interface ProductSchemaOptions {
+  freeShippingThreshold?: number;
+  shippingFee?: number;
+  returnWindowDays?: number;
+}
+
+/** Builds a Product schema with Offer pricing, shipping, return policy, availability, brand, and verified ratings. */
 export function buildProductSchema(
-  product: StoreProduct & { rating?: number; reviews?: unknown[] },
+  product: StoreProduct & { rating?: number; reviewCount?: number; reviews?: unknown[] },
+  options: ProductSchemaOptions = {},
 ): Record<string, unknown> {
   const productUrl = absoluteUrl(`/products/${product.slug}`);
   const images = Array.from(
@@ -131,33 +145,101 @@ export function buildProductSchema(
     product.variants?.map((v) => v.price).filter((p) => Number.isFinite(p) && p > 0) ?? [];
   const lowPrice = variantPrices.length > 0 ? Math.min(...variantPrices) : product.price;
   const highPrice = variantPrices.length > 0 ? Math.max(...variantPrices) : product.price;
+  const currency = product.currency || "INR";
   const inStock = product.stock > 0 || Boolean(product.variants?.some((v) => v.stock > 0));
+  const availability = inStock
+    ? "https://schema.org/InStock"
+    : "https://schema.org/OutOfStock";
+
+  const freeThreshold =
+    options.freeShippingThreshold !== undefined &&
+    Number.isFinite(options.freeShippingThreshold)
+      ? Math.max(0, options.freeShippingThreshold)
+      : DEFAULT_FREE_SHIPPING_THRESHOLD;
+  const standardFee =
+    options.shippingFee !== undefined && Number.isFinite(options.shippingFee)
+      ? Math.max(0, options.shippingFee)
+      : DEFAULT_SHIPPING_FEE;
+  const returnDays =
+    options.returnWindowDays !== undefined && Number.isFinite(options.returnWindowDays)
+      ? Math.max(0, options.returnWindowDays)
+      : DEFAULT_RETURN_WINDOW_DAYS;
+
+  const priceValidUntil = `${new Date().getUTCFullYear() + 1}-12-31`;
+  const effectiveShippingValue = lowPrice >= freeThreshold ? 0 : standardFee;
+
+  const shippingDetails = {
+    "@type": "OfferShippingDetails",
+    shippingRate: {
+      "@type": "MonetaryAmount",
+      value: effectiveShippingValue,
+      currency,
+    },
+    shippingDestination: {
+      "@type": "DefinedRegion",
+      addressCountry: "IN",
+    },
+    deliveryTime: {
+      "@type": "ShippingDeliveryTime",
+      handlingTime: {
+        "@type": "QuantitativeValue",
+        minValue: 1,
+        maxValue: 2,
+        unitCode: "DAY",
+      },
+      transitTime: {
+        "@type": "QuantitativeValue",
+        minValue: 2,
+        maxValue: 6,
+        unitCode: "DAY",
+      },
+    },
+  };
+
+  const hasMerchantReturnPolicy = {
+    "@type": "MerchantReturnPolicy",
+    applicableCountry: "IN",
+    returnPolicyCategory: "https://schema.org/MerchantReturnFiniteReturnWindow",
+    merchantReturnDays: returnDays,
+    returnMethod: "https://schema.org/ReturnByMail",
+  };
 
   const offers =
     variantPrices.length > 1 && lowPrice !== highPrice
       ? {
           "@type": "AggregateOffer",
           url: productUrl,
-          priceCurrency: product.currency || "INR",
+          priceCurrency: currency,
           lowPrice,
           highPrice,
           offerCount: variantPrices.length,
-          availability: inStock
-            ? "https://schema.org/InStock"
-            : "https://schema.org/OutOfStock",
+          availability,
+          priceValidUntil,
+          itemCondition: "https://schema.org/NewCondition",
+          shippingDetails,
+          hasMerchantReturnPolicy,
         }
       : {
           "@type": "Offer",
           url: productUrl,
-          priceCurrency: product.currency || "INR",
+          priceCurrency: currency,
           price: product.price,
-          availability: inStock
-            ? "https://schema.org/InStock"
-            : "https://schema.org/OutOfStock",
+          availability,
+          priceValidUntil,
+          itemCondition: "https://schema.org/NewCondition",
+          shippingDetails,
+          hasMerchantReturnPolicy,
           seller: {
             "@id": `${SITE_URL}/#organization`,
           },
         };
+
+  const verifiedReviewCount =
+    typeof product.reviewCount === "number" && product.reviewCount > 0
+      ? product.reviewCount
+      : Array.isArray(product.reviews)
+        ? product.reviews.length
+        : 0;
 
   return {
     "@context": "https://schema.org",
@@ -175,12 +257,12 @@ export function buildProductSchema(
       name: SITE_NAME,
     },
     offers,
-    ...(product.rating && product.rating > 0
+    ...(verifiedReviewCount > 0 && product.rating && product.rating > 0
       ? {
           aggregateRating: {
             "@type": "AggregateRating",
             ratingValue: Number(product.rating).toFixed(1),
-            reviewCount: Math.max(1, product.reviews?.length || 1),
+            reviewCount: verifiedReviewCount,
           },
         }
       : {}),
@@ -267,10 +349,10 @@ export function buildClothingStoreSchema(
   const name = settings?.brand_name || SITE_NAME;
   const email = settings?.support_email || DEFAULT_CONTACT_EMAIL;
   const phone = settings?.support_phone || DEFAULT_PHONE;
-  const city = settings?.city || "Jaipur";
-  const state = settings?.state || "Rajasthan";
-  const streetAddress = settings?.address || "Plot No. 12, Textile & Apparel Hub, Mansarovar";
-  const postalCode = settings?.pincode || "302001";
+  const city = settings?.city || DEFAULT_CITY;
+  const state = settings?.state || DEFAULT_STATE;
+  const streetAddress = settings?.address || DEFAULT_STREET_ADDRESS;
+  const postalCode = settings?.pincode || DEFAULT_POSTAL_CODE;
   const sameAs = [
     settings?.instagram_url || "https://instagram.com/kalaqila",
     settings?.facebook_url || "https://facebook.com/kalaqila",

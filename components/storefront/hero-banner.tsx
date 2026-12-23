@@ -9,14 +9,13 @@ import type { StoreBanner } from "@/src/lib/store/banners";
 import heroBanner from "@/public/Majisavesh_Banner.webp";
 import { useSiteSettings } from "@/components/providers/site-settings-provider";
 
-const DEFAULT_BANNER_ALT =
-  "Kala Qila — Clothing, Fashion & B2B Apparel";
-
 function BannerImage({
   banner,
+  alt,
   preload,
 }: {
   banner: StoreBanner;
+  alt: string;
   preload: boolean;
 }) {
   if (
@@ -26,7 +25,7 @@ function BannerImage({
     return (
       <Image
         src={heroBanner}
-        alt={DEFAULT_BANNER_ALT}
+        alt={alt}
         fill
         preload={preload}
         fetchPriority={preload ? "high" : undefined}
@@ -40,7 +39,7 @@ function BannerImage({
   return (
     <BlogCoverImage
       src={banner.image}
-      alt={DEFAULT_BANNER_ALT}
+      alt={alt}
       preload={preload}
       sizes="(max-width: 1672px) 100vw, 1672px"
       className="object-cover"
@@ -69,6 +68,10 @@ export function HeroBanner({ banners }: { banners: StoreBanner[] }) {
   if (count === 0) return null;
 
   const current = banners[safeIndex];
+  const currentAlt =
+    safeIndex === 0
+      ? `${brand} — ${tagline}`
+      : `${brand} featured fashion & apparel banner ${safeIndex + 1}`;
 
   if (count === 1) {
     return (
@@ -76,14 +79,11 @@ export function HeroBanner({ banners }: { banners: StoreBanner[] }) {
         aria-label={`${brand} featured banner`}
         className="w-full bg-background"
       >
-        <p className="sr-only">
-          {brand} — {tagline} | Handloom Textiles &amp; Fashion
-        </p>
         <Link
           href="/collection"
           className="relative mx-auto block aspect-video max-h-[calc(100vh-36px)] w-full overflow-hidden bg-secondary"
         >
-          <BannerImage banner={current} preload />
+          <BannerImage banner={current} alt={currentAlt} preload />
         </Link>
       </section>
     );
@@ -97,13 +97,9 @@ export function HeroBanner({ banners }: { banners: StoreBanner[] }) {
       onMouseLeave={() => setPaused(false)}
       className="relative w-full bg-background"
     >
-      <p className="sr-only">
-        {brand} — {tagline} | Daily &amp; Festive Collections
-      </p>
-
       <div className="relative mx-auto aspect-video max-h-[calc(100vh-36px)] w-full overflow-hidden bg-secondary">
         <Link href="/collection" className="relative block size-full">
-          <BannerImage banner={current} preload={safeIndex === 0} />
+          <BannerImage banner={current} alt={currentAlt} preload={safeIndex === 0} />
         </Link>
 
         <button

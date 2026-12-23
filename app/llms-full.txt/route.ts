@@ -1,7 +1,10 @@
-import { KALA_QILA_AEO_FAQS } from "@/src/lib/seo/aeo-faqs";
+import { mergeAeoFaqs } from "@/src/lib/seo/aeo-faqs";
 import {
+  DEFAULT_CITY,
   DEFAULT_CONTACT_EMAIL,
   DEFAULT_PHONE,
+  DEFAULT_STATE,
+  DEFAULT_STREET_ADDRESS,
   SITE_DEFAULT_DESCRIPTION,
   SITE_NAME,
   SITE_TAGLINE,
@@ -26,11 +29,10 @@ export async function GET() {
   const brand = settings?.brand_name || SITE_NAME;
   const email = settings?.support_email || DEFAULT_CONTACT_EMAIL;
   const phone = settings?.support_phone || DEFAULT_PHONE;
-  const address = settings?.address || "Plot No. 12, Industrial & Craft Hub, Mansarovar";
-  const city = settings?.city || "Jaipur";
-  const state = settings?.state || "Rajasthan";
-  const faqs =
-    home.seo?.faqs && home.seo.faqs.length > 0 ? home.seo.faqs : KALA_QILA_AEO_FAQS;
+  const address = settings?.address || DEFAULT_STREET_ADDRESS;
+  const city = settings?.city || DEFAULT_CITY;
+  const state = settings?.state || DEFAULT_STATE;
+  const faqs = mergeAeoFaqs(home.seo?.faqs);
 
   const categoriesBlock =
     home.categories.length > 0

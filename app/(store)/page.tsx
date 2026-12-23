@@ -14,14 +14,13 @@ import {
   HomeStoryCtaSection,
 } from "@/components/storefront/home-editorial-sections";
 import { WhyChooseUsSection } from "@/components/storefront/why-choose-us-section";
-import { KALA_QILA_AEO_FAQS } from "@/src/lib/seo/aeo-faqs";
+import { mergeAeoFaqs } from "@/src/lib/seo/aeo-faqs";
 import { JsonLd } from "@/src/lib/seo/json-ld";
 import {
   buildBlogListSchema,
   buildClothingStoreSchema,
   buildCollectionSchema,
   buildFaqSchema,
-  buildOrganizationSchema,
 } from "@/src/lib/seo/schema-builders";
 import { createPageMetadata } from "@/src/lib/seo/site-metadata";
 import { fetchHomePayload } from "@/src/lib/seo/storefront-server";
@@ -46,10 +45,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function HomePage() {
   const home = await fetchHomePayload(60);
-  const faqs =
-    home.seo?.faqs && home.seo.faqs.length > 0
-      ? home.seo.faqs
-      : KALA_QILA_AEO_FAQS;
+  const faqs = mergeAeoFaqs(home.seo?.faqs);
 
   const blogListSchema = buildBlogListSchema(home.blogs);
 
@@ -58,7 +54,6 @@ export default async function HomePage() {
       <HomeSettingsHydrator settings={home.settings} />
       <JsonLd
         data={[
-          buildOrganizationSchema(home.settings),
           buildClothingStoreSchema(home.settings),
           buildFaqSchema(faqs),
           buildCollectionSchema({

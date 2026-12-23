@@ -135,6 +135,43 @@ export async function fetchAllProducts(
   return { items: [], total: 0 };
 }
 
+/** Fetches all active catalog products across pages for sitemap generation. */
+export async function fetchAllProductsPaginated(
+  pageSize = 200,
+  revalidateSeconds = 3600,
+  maxPages = 25,
+): Promise<StoreProduct[]> {
+  const allItems: StoreProduct[] = [];
+
+  try {
+    for (let page = 1; page <= maxPages; page++) {
+      const res = await fetch(
+        getServerApiUrl(`/api/products?page=${page}&limit=${pageSize}`),
+        {
+          next: { revalidate: revalidateSeconds, tags: ["products"] },
+        },
+      );
+      if (!res.ok) break;
+      const payload = await res.json().catch(() => null);
+      if (!payload?.success || !Array.isArray(payload.data) || payload.data.length === 0) {
+        break;
+      }
+
+      allItems.push(...(payload.data as StoreProduct[]));
+
+      const total =
+        typeof payload.meta?.total === "number" ? payload.meta.total : allItems.length;
+      if (allItems.length >= total || payload.data.length < pageSize) {
+        break;
+      }
+    }
+  } catch {
+    // Graceful fallback when backend is offline.
+  }
+
+  return allItems;
+}
+
 /** Fetches active categories for navigation, collection ISR, and sitemap generation. */
 export async function fetchAllCategories(
   revalidateSeconds = 120,

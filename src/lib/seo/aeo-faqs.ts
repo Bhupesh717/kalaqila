@@ -33,6 +33,29 @@ export const KALA_QILA_AEO_FAQS: readonly AeoFaqItem[] = [
   {
     question: "How can buyers track orders or request B2B clothing sourcing?",
     answer:
-      "Customers can track orders live on the Kala Qila Account page using their order ID or contact customer care via hello@kalaqila.com or the Contact page for B2B wholesale and bulk apparel inquiries.",
+      "Customers can track orders live on the Kala Qila Account page using their order ID or contact customer care via hello@kalaqila.in or the Contact page for B2B wholesale and bulk apparel inquiries.",
   },
 ];
+
+/** Merges backend-provided FAQs with shared baseline AEO FAQs without duplicate questions. */
+export function mergeAeoFaqs(
+  primary?: readonly AeoFaqItem[] | null,
+  fallback: readonly AeoFaqItem[] = KALA_QILA_AEO_FAQS,
+): AeoFaqItem[] {
+  const seen = new Set<string>();
+  const merged: AeoFaqItem[] = [];
+
+  for (const list of [primary ?? [], fallback]) {
+    for (const item of list) {
+      const question = item.question?.trim();
+      const answer = item.answer?.trim();
+      if (!question || !answer) continue;
+      const key = question.toLowerCase().replace(/\s+/g, " ");
+      if (seen.has(key)) continue;
+      seen.add(key);
+      merged.push({ question, answer });
+    }
+  }
+
+  return merged;
+}

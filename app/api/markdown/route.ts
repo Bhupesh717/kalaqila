@@ -1,8 +1,13 @@
 import type { NextRequest } from "next/server";
-import { KALA_QILA_AEO_FAQS } from "@/src/lib/seo/aeo-faqs";
+import { mergeAeoFaqs } from "@/src/lib/seo/aeo-faqs";
 import {
+  DEFAULT_CITY,
   DEFAULT_CONTACT_EMAIL,
+  DEFAULT_FREE_SHIPPING_THRESHOLD,
   DEFAULT_PHONE,
+  DEFAULT_SHIPPING_FEE,
+  DEFAULT_STATE,
+  DEFAULT_STREET_ADDRESS,
   SITE_DEFAULT_DESCRIPTION,
   SITE_NAME,
   SITE_TAGLINE,
@@ -33,13 +38,14 @@ export async function GET(request: NextRequest) {
   const description = settings?.meta_description || SITE_DEFAULT_DESCRIPTION;
   const email = settings?.support_email || DEFAULT_CONTACT_EMAIL;
   const phone = settings?.support_phone || DEFAULT_PHONE;
-  const city = settings?.city || "Jaipur";
-  const state = settings?.state || "Rajasthan";
-  const address = settings?.address || "Plot No. 12, Textile & Apparel Hub, Mansarovar";
-  const freeThreshold = Number(settings?.free_shipping_threshold ?? 1999);
-  const shippingFee = Number(settings?.default_shipping_fee ?? 99);
-  const faqs =
-    home.seo?.faqs && home.seo.faqs.length > 0 ? home.seo.faqs : KALA_QILA_AEO_FAQS;
+  const city = settings?.city || DEFAULT_CITY;
+  const state = settings?.state || DEFAULT_STATE;
+  const address = settings?.address || DEFAULT_STREET_ADDRESS;
+  const freeThreshold = Number(
+    settings?.free_shipping_threshold ?? DEFAULT_FREE_SHIPPING_THRESHOLD,
+  );
+  const shippingFee = Number(settings?.default_shipping_fee ?? DEFAULT_SHIPPING_FEE);
+  const faqs = mergeAeoFaqs(home.seo?.faqs);
 
   let markdown: string;
 

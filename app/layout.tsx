@@ -12,11 +12,6 @@ import {
   SITE_URL,
   absoluteUrl,
 } from "@/src/lib/seo/site-metadata";
-import { JsonLd } from "@/src/lib/seo/json-ld";
-import {
-  buildOrganizationSchema,
-  buildWebsiteSchema,
-} from "@/src/lib/seo/schema-builders";
 import "./globals.css";
 
 const cormorant = Cormorant_Garamond({
@@ -110,7 +105,6 @@ export default function RootLayout({
       className={`${cormorant.variable} ${jakarta.variable}`}
     >
       <body suppressHydrationWarning className="font-sans antialiased">
-        <JsonLd data={[buildOrganizationSchema(), buildWebsiteSchema()]} />
         <WebMcpProvider />
         <Suspense fallback={null}>
           <GlobalLoaderProvider>{children}</GlobalLoaderProvider>
