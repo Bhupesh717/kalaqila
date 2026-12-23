@@ -302,9 +302,28 @@ export function buildCollectionSchema({
   };
 }
 
+/** Normalizes date strings (e.g. YYYY-MM-DD) into ISO 8601 datetimes with timezone offset for Rich Results. */
+function toIsoDateTimeWithTimezone(raw?: string | null): string | undefined {
+  const value = raw?.trim();
+  if (!value) return undefined;
+  if (/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+    return `${value}T00:00:00+05:30`;
+  }
+  if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d+)?)?$/.test(value)) {
+    return `${value}+05:30`;
+  }
+  return value;
+}
+
 /** Builds a BlogPosting schema for editorial articles and trade guides. */
 export function buildArticleSchema(post: BlogPost): Record<string, unknown> {
   const articleUrl = absoluteUrl(`/blog/${post.slug}`);
+  const authorName = (post.author || `${SITE_NAME} Editorial`).trim();
+  const isOrganizationAuthor = /kala\s*qila|editorial|team|studio|desk/i.test(authorName);
+  const datePublished = toIsoDateTimeWithTimezone(post.publishedAt) || post.publishedAt;
+  const dateModified =
+    toIsoDateTimeWithTimezone(post.updatedAt || post.publishedAt) || datePublished;
+
   return {
     "@context": "https://schema.org",
     "@type": "BlogPosting",
@@ -312,12 +331,13 @@ export function buildArticleSchema(post: BlogPost): Record<string, unknown> {
     headline: post.title,
     description: post.excerpt,
     image: [absoluteUrl(post.coverImage)],
-    datePublished: post.publishedAt,
-    dateModified: post.updatedAt || post.publishedAt,
+    datePublished,
+    dateModified,
     mainEntityOfPage: articleUrl,
     author: {
-      "@type": "Organization",
-      name: post.author || `${SITE_NAME} Editorial`,
+      "@type": isOrganizationAuthor ? "Organization" : "Person",
+      name: authorName,
+      url: absoluteUrl("/about"),
     },
     publisher: {
       "@id": `${SITE_URL}/#organization`,
