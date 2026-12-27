@@ -78,17 +78,17 @@ export function BlogListing({ posts }: { posts: BlogPost[] }) {
       </div>
 
       {featuredPost && (
-        <article className="mb-12 grid overflow-hidden rounded-2xl border border-border bg-white shadow-xs lg:grid-cols-[1.15fr_1fr]">
+        <article className="mb-12 grid items-center overflow-hidden rounded-2xl border border-border bg-white shadow-xs lg:grid-cols-[1.35fr_1fr]">
           <Link
             href={`/blog/${featuredPost.slug}`}
-            className="group relative block aspect-[4/3] overflow-hidden bg-secondary lg:aspect-auto lg:min-h-[420px]"
+            className="group relative block aspect-video w-full overflow-hidden bg-secondary"
           >
             <BlogCoverImage
               src={featuredPost.coverImage}
               alt={featuredPost.coverImageAlt || featuredPost.title}
-              sizes="(max-width: 1024px) 100vw, 55vw"
+              sizes="(max-width: 1024px) 100vw, 58vw"
               preload
-              className="object-cover object-[center_25%] transition duration-500 group-hover:scale-[1.03]"
+              className="object-cover object-center transition duration-500 group-hover:scale-[1.03]"
             />
           </Link>
           <div className="flex flex-col justify-between p-6 sm:p-9 lg:p-11">
@@ -142,7 +142,7 @@ export function BlogListing({ posts }: { posts: BlogPost[] }) {
             <article key={post.id} className="group flex flex-col">
               <Link
                 href={`/blog/${post.slug}`}
-                className="relative aspect-[4/5] overflow-hidden rounded-xl border border-border bg-secondary"
+                className="relative aspect-video w-full overflow-hidden rounded-xl border border-border bg-secondary"
               >
                 <BlogCoverImage
                   src={post.coverImage}

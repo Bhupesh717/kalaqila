@@ -26,7 +26,7 @@ export const DEFAULT_STREET_ADDRESS =
 export const DEFAULT_CITY = "Jaipur";
 export const DEFAULT_STATE = "Rajasthan";
 export const DEFAULT_POSTAL_CODE = "302001";
-export const DEFAULT_FREE_SHIPPING_THRESHOLD = 1999;
+export const DEFAULT_FREE_SHIPPING_THRESHOLD = 999;
 export const DEFAULT_SHIPPING_FEE = 99;
 export const DEFAULT_RETURN_WINDOW_DAYS = 7;
 

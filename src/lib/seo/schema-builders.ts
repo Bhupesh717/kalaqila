@@ -39,7 +39,7 @@ export function buildOrganizationSchema(
   const postalCode = settings?.pincode || DEFAULT_POSTAL_CODE;
 
   const sameAs = [
-    settings?.instagram_url || "https://instagram.com/kalaqila",
+    settings?.instagram_url || "https://instagram.com/kalaqilafashion",
     settings?.facebook_url || "https://facebook.com/kalaqila",
     settings?.youtube_url || "",
     settings?.snapchat_url || "",
@@ -407,7 +407,7 @@ export function buildClothingStoreSchema(
   const streetAddress = settings?.address || DEFAULT_STREET_ADDRESS;
   const postalCode = settings?.pincode || DEFAULT_POSTAL_CODE;
   const sameAs = [
-    settings?.instagram_url || "https://instagram.com/kalaqila",
+    settings?.instagram_url || "https://instagram.com/kalaqilafashion",
     settings?.facebook_url || "https://facebook.com/kalaqila",
     settings?.youtube_url || "",
     settings?.snapchat_url || "",

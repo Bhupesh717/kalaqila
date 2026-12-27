@@ -59,13 +59,13 @@ export function BlogDetail({
 
       <div className="container mx-auto max-w-7xl px-4 pt-8 sm:px-6 sm:pt-10">
         <figure className="overflow-hidden rounded-2xl border border-border bg-secondary">
-          <div className="relative aspect-[16/10] w-full overflow-hidden">
+          <div className="relative aspect-video w-full overflow-hidden">
             <BlogCoverImage
               src={post.coverImage}
               alt={post.coverImageAlt || post.title}
               sizes="(max-width: 896px) 100vw, 896px"
               preload
-              className="object-cover object-[center_25%]"
+              className="object-cover object-center"
             />
           </div>
           {post.coverImageAlt && (
@@ -137,13 +137,13 @@ export function BlogDetail({
                 <article key={related.id} className="group flex flex-col">
                   <Link
                     href={`/blog/${related.slug}`}
-                    className="relative aspect-[4/3] overflow-hidden rounded-xl border border-border bg-secondary"
+                    className="relative aspect-video w-full overflow-hidden rounded-xl border border-border bg-secondary"
                   >
                     <BlogCoverImage
                       src={related.coverImage}
                       alt={related.coverImageAlt || related.title}
                       sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                      className="object-cover object-[center_25%] transition duration-500 group-hover:scale-[1.03]"
+                      className="object-cover object-center transition duration-500 group-hover:scale-[1.03]"
                     />
                   </Link>
                   <p className="mt-3 text-[10px] font-semibold uppercase tracking-[0.18em] text-accent">

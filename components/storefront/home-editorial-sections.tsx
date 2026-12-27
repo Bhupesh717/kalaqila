@@ -136,7 +136,7 @@ const SPOTLIGHTS = [
     title: "Tailored Kurtas & Festive Ensembles",
     copy: "Pure mulberry silks, Bagru block-print cottons, and artisanal silhouettes crafted for effortless everyday and occasion wear.",
     cta: "Explore Fashion",
-    href: "/categories/fashion",
+    href: "/categories/women-western-wear-dress",
   },
   {
     key: "b2b-wholesale",
@@ -146,7 +146,7 @@ const SPOTLIGHTS = [
     title: "B2B Wholesale & Boutique Supply",
     copy: "Size-graded garment assortments, low-MOQ wholesale lots, and private-label apparel tailored for fashion retailers.",
     cta: "Explore B2B Catalog",
-    href: "/categories/b2b-wholesale",
+    href: "/collection",
   },
 ] as const;
 

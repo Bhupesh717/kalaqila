@@ -13,7 +13,7 @@ export const KALA_QILA_AEO_FAQS: readonly AeoFaqItem[] = [
   {
     question: "What are the delivery timelines and shipping charges at Kala Qila?",
     answer:
-      "Kala Qila offers free standard shipping across India on orders of INR 1,999 or above, and a nominal flat shipping fee of INR 99 on smaller domestic orders. Metro deliveries typically arrive in 3 to 5 business days.",
+      "Kala Qila offers free standard shipping across India on orders of INR 999 or above, and a nominal flat shipping fee of INR 99 on smaller domestic orders. Metro deliveries typically arrive in 3 to 5 business days.",
   },
   {
     question: "Does Kala Qila support B2B wholesale and bulk clothing orders?",

@@ -48,7 +48,7 @@ export async function GET() {
 - [Home](${absoluteUrl("/")}): Featured collections, active showcases, and brand overview.
 - [Full Catalog](${absoluteUrl("/collection")}): Filterable catalog of all clothing, fabric, and B2B apparel offerings.
 - [Our Story](${absoluteUrl("/about")}): Brand ethos, weaver sourcing, tailoring process, and B2B wholesale architecture.
-- [FAQ](${absoluteUrl("/faq")}): Answers on orders, pan-India free shipping above INR 1,999, B2B bulk MOQs, and support.
+- [FAQ](${absoluteUrl("/faq")}): Answers on orders, pan-India free shipping above INR 999, B2B bulk MOQs, and support.
 - [Blog & Journal](${absoluteUrl("/blog")}): Textile notes, seasonal fashion guides, and B2B sourcing insights.
 - [Contact & Inquiries](${absoluteUrl("/contact")}): Reach our ${city} studio (${email}).
 
