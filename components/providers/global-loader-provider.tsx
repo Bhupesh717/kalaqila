@@ -1,6 +1,7 @@
 "use client";
 
 import React, {
+  Suspense,
   createContext,
   useCallback,
   useContext,
@@ -28,14 +29,33 @@ const LoaderContext = createContext<LoaderContextType>({
 
 export const useGlobalLoader = () => useContext(LoaderContext);
 
+function RouteTransitionWatcher({
+  onRouteChange,
+}: {
+  onRouteChange: () => void;
+}) {
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const previousPathRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    const currentUrl = `${pathname}?${searchParams?.toString() ?? ""}`;
+    if (previousPathRef.current && previousPathRef.current !== currentUrl) {
+      previousPathRef.current = currentUrl;
+      onRouteChange();
+      return;
+    }
+    previousPathRef.current = currentUrl;
+  }, [pathname, searchParams, onRouteChange]);
+
+  return null;
+}
+
 export function GlobalLoaderProvider({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  const pathname = usePathname();
-  const searchParams = useSearchParams();
-
   // Initial site visit preloader state
   const [initialLoading, setInitialLoading] = useState(true);
   const [fadeInitial, setFadeInitial] = useState(false);
@@ -48,7 +68,7 @@ export function GlobalLoaderProvider({
   const [routeTransitioning, setRouteTransitioning] = useState(false);
 
   const activeRequestsRef = useRef(0);
-  const previousPathRef = useRef<string | null>(null);
+  const routeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // 1. Initial Page Load Experience
   useEffect(() => {
@@ -67,18 +87,20 @@ export function GlobalLoaderProvider({
     };
   }, []);
 
-  // 2. Next.js Route Navigation Detection
+  // 2. Next.js Route Navigation Detection (isolated in Suspense so SSR renders {children})
+  const handleRouteChange = useCallback(() => {
+    setRouteTransitioning(true);
+    if (routeTimerRef.current) clearTimeout(routeTimerRef.current);
+    routeTimerRef.current = setTimeout(() => {
+      setRouteTransitioning(false);
+    }, 500);
+  }, []);
+
   useEffect(() => {
-    const currentUrl = `${pathname}?${searchParams?.toString() ?? ""}`;
-    if (previousPathRef.current && previousPathRef.current !== currentUrl) {
-      setRouteTransitioning(true);
-      const timer = setTimeout(() => {
-        setRouteTransitioning(false);
-      }, 500);
-      return () => clearTimeout(timer);
-    }
-    previousPathRef.current = currentUrl;
-  }, [pathname, searchParams]);
+    return () => {
+      if (routeTimerRef.current) clearTimeout(routeTimerRef.current);
+    };
+  }, []);
 
   // 3. Global window.fetch Auto-Interceptor for API calls
   useEffect(() => {
@@ -169,6 +191,9 @@ export function GlobalLoaderProvider({
 
   return (
     <LoaderContext.Provider value={contextValue}>
+      <Suspense fallback={null}>
+        <RouteTransitionWatcher onRouteChange={handleRouteChange} />
+      </Suspense>
       {/* Top route & API progress bar */}
       {routeTransitioning && (
         <div

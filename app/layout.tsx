@@ -1,5 +1,4 @@
 import type { Metadata, Viewport } from "next";
-import { Suspense } from "react";
 import { Cormorant_Garamond, Plus_Jakarta_Sans } from "next/font/google";
 import { GlobalLoaderProvider } from "@/components/providers/global-loader-provider";
 import { WebMcpProvider } from "@/components/providers/webmcp-provider";
@@ -107,9 +106,7 @@ export default function RootLayout({
     >
       <body suppressHydrationWarning className="font-sans antialiased">
         <WebMcpProvider />
-        <Suspense fallback={null}>
-          <GlobalLoaderProvider>{children}</GlobalLoaderProvider>
-        </Suspense>
+        <GlobalLoaderProvider>{children}</GlobalLoaderProvider>
       </body>
     </html>
   );
