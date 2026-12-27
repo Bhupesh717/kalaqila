@@ -20,13 +20,13 @@ export function HomeIntroSection() {
           <div className="lg:col-span-7">
             <span className="inline-flex items-center gap-2 rounded-full border border-accent/25 bg-accent/5 px-3.5 py-1 text-[10px] font-semibold uppercase tracking-[0.25em] text-accent">
               <Sparkles size={12} />
-              Welcome to {brand}
+              Official Brand Store · {brand}
             </span>
 
             <h1 className="mt-4 font-serif text-3xl sm:text-4xl lg:text-5xl leading-[1.15] text-primary">
-              Heritage Textiles. Modern Fashion.{" "}
+              {brand} — Heritage Textiles &amp; Modern Fashion.{" "}
               <span className="italic font-normal text-accent">
-                Built for Retail &amp; B2B.
+                Built for Retail &amp; B2B Apparel.
               </span>
             </h1>
 

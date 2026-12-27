@@ -1,9 +1,19 @@
 import type { Metadata } from "next";
 
 export const SITE_NAME = "Kala Qila";
+export const SITE_ALTERNATE_NAMES = [
+  "Kalaqila",
+  "Kala Qila Clothing",
+  "Kala Qila Fashion",
+  "Kala Qila Apparel",
+] as const;
 export const SITE_TAGLINE = "Clothing, Fashion & B2B Apparel";
+export const SITE_HOME_TITLE =
+  "Kala Qila — Official Handloom Fashion & B2B Apparel";
+export const SITE_DISAMBIGUATING_DESCRIPTION =
+  "Official Indian clothing, handloom textile, ethnic & contemporary fashion, and B2B wholesale apparel brand at kalaqila.in.";
 export const SITE_DEFAULT_DESCRIPTION =
-  "Kala Qila — Handloom textiles, ethnic & contemporary fashion, and reliable B2B wholesale apparel crafted in Jaipur.";
+  "Kala Qila — Official store for handloom textiles, ethnic & contemporary fashion, and reliable B2B wholesale apparel crafted in Rajasthan, India.";
 export const SITE_URL = (
   process.env.NEXT_PUBLIC_SITE_URL || "https://kalaqila.in"
 ).replace(/\/+$/, "");
@@ -22,6 +32,10 @@ export const DEFAULT_RETURN_WINDOW_DAYS = 7;
 
 export const DEFAULT_KEYWORDS = [
   "Kala Qila",
+  "Kalaqila",
+  "Kala Qila clothing",
+  "Kala Qila fashion",
+  "Kala Qila official store",
   "Indian handloom textiles",
   "Ethnic & contemporary fashion",
   "Bagru block print clothing",

@@ -230,6 +230,68 @@ export function sanitizeBlogHtml(input: string): string {
   );
 }
 
+/**
+ * Links the first plain-text brand mention in sanitized blog HTML back to the
+ * homepage so editorial articles consistently pass internal anchor equity.
+ */
+export function linkFirstBrandMention(
+  html: string,
+  brandName = "Kala Qila",
+  href = "/",
+): string {
+  if (!html.trim() || !brandName.trim()) return html;
+
+  const escapedBrand = brandName
+    .trim()
+    .replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
+    .replace(/\s+/g, "\\s+");
+  const brandRegex = new RegExp(`\\b${escapedBrand}\\b`, "i");
+
+  const existingHomeLinkPattern =
+    /<a\b[^>]*href=["'](?:\/|https?:\/\/(?:www\.)?kalaqila\.in\/?)["'][^>]*>([\s\S]*?)<\/a>/gi;
+  let existingMatch: RegExpExecArray | null;
+  while ((existingMatch = existingHomeLinkPattern.exec(html)) !== null) {
+    const plainAnchorText = existingMatch[1].replace(/<[^>]*>/g, " ");
+    if (brandRegex.test(plainAnchorText)) {
+      return html;
+    }
+  }
+
+  const skipTags = new Set(["a", "h1", "h2", "h3", "h4", "figcaption"]);
+  let skipDepth = 0;
+  let linked = false;
+
+  const tokens = html.split(/(<[^>]+>)/g);
+  return tokens
+    .map((token) => {
+      if (!token) return token;
+
+      if (token.startsWith("<") && token.endsWith(">")) {
+        const tagMatch = /^<\s*(\/?)\s*([a-zA-Z0-9]+)/.exec(token);
+        if (tagMatch) {
+          const isClosing = Boolean(tagMatch[1]);
+          const tagName = tagMatch[2].toLowerCase();
+          if (skipTags.has(tagName) && !token.endsWith("/>")) {
+            skipDepth = isClosing ? Math.max(0, skipDepth - 1) : skipDepth + 1;
+          }
+        }
+        return token;
+      }
+
+      if (linked || skipDepth > 0 || !brandRegex.test(token)) {
+        return token;
+      }
+
+      linked = true;
+      const safeHref = escapeAttribute(href);
+      return token.replace(
+        brandRegex,
+        (match) => `<a href="${safeHref}">${match}</a>`,
+      );
+    })
+    .join("");
+}
+
 export function normalizeRichContentInput(raw: string): string {
   const trimmed = raw.trim();
   if (!trimmed) return "<p></p>";

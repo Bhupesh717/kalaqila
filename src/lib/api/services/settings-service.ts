@@ -54,8 +54,9 @@ export const DEFAULT_WEBSITE_SETTINGS: WebsiteSettings = {
   youtube_url: "",
   snapchat_url: "",
   linkedin_url: "",
-  meta_title: "Kala Qila — Clothing, Fashion & B2B Apparel",
-  meta_description: "Handloom textiles, ethnic & contemporary fashion, and B2B wholesale apparel crafted in Jaipur.",
+  meta_title: "Kala Qila (Kalaqila) — Official Handloom Fashion & B2B Apparel",
+  meta_description:
+    "Kala Qila (Kalaqila) — Official store for handloom textiles, ethnic & contemporary fashion, and B2B wholesale apparel crafted in Rajasthan, India.",
 };
 
 const parseEnvelope = <T>(response: Response) =>

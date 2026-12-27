@@ -1,4 +1,4 @@
-import { sanitizeBlogHtml } from "@/src/lib/store/blog";
+import { linkFirstBrandMention, sanitizeBlogHtml } from "@/src/lib/store/blog";
 
 export function BlogRichContent({
   html,
@@ -7,7 +7,7 @@ export function BlogRichContent({
   html: string;
   className?: string;
 }) {
-  const sanitized = sanitizeBlogHtml(html);
+  const sanitized = linkFirstBrandMention(sanitizeBlogHtml(html));
 
   return (
     <div

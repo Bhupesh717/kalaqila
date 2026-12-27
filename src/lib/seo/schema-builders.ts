@@ -9,7 +9,9 @@ import {
   DEFAULT_SHIPPING_FEE,
   DEFAULT_STATE,
   DEFAULT_STREET_ADDRESS,
+  SITE_ALTERNATE_NAMES,
   SITE_DEFAULT_DESCRIPTION,
+  SITE_DISAMBIGUATING_DESCRIPTION,
   SITE_NAME,
   SITE_URL,
   absoluteUrl,
@@ -49,13 +51,18 @@ export function buildOrganizationSchema(
     "@type": "Organization",
     "@id": `${SITE_URL}/#organization`,
     name,
+    alternateName: [...SITE_ALTERNATE_NAMES],
     url: SITE_URL,
     logo: {
       "@type": "ImageObject",
       url: absoluteUrl("/logo.png"),
+      width: 2400,
+      height: 527,
+      caption: name,
     },
     image: absoluteUrl(DEFAULT_OG_IMAGE),
     description: settings?.meta_description || SITE_DEFAULT_DESCRIPTION,
+    disambiguatingDescription: SITE_DISAMBIGUATING_DESCRIPTION,
     email,
     telephone: phone,
     address: {
@@ -87,14 +94,19 @@ export function buildOrganizationSchema(
   };
 }
 
-/** Builds the WebSite schema with sitewide SearchAction for Sitelinks Searchbox. */
-export function buildWebsiteSchema(): Record<string, unknown> {
+/** Builds the WebSite schema with alternate brand names and sitewide SearchAction. */
+export function buildWebsiteSchema(
+  settings?: Partial<WebsiteSettings> | null,
+): Record<string, unknown> {
   return {
     "@context": "https://schema.org",
     "@type": "WebSite",
     "@id": `${SITE_URL}/#website`,
     url: SITE_URL,
-    name: SITE_NAME,
+    name: settings?.brand_name || SITE_NAME,
+    alternateName: [...SITE_ALTERNATE_NAMES],
+    description: settings?.meta_description || SITE_DEFAULT_DESCRIPTION,
+    inLanguage: "en-IN",
     publisher: {
       "@id": `${SITE_URL}/#organization`,
     },
@@ -106,6 +118,21 @@ export function buildWebsiteSchema(): Record<string, unknown> {
       },
       "query-input": "required name=search_term_string",
     },
+  };
+}
+
+/** Combines Organization and WebSite schemas into a single Schema.org @graph document. */
+export function buildBrandEntityGraph(
+  settings?: Partial<WebsiteSettings> | null,
+): Record<string, unknown> {
+  const { "@context": _orgCtx, ...organization } = buildOrganizationSchema(settings);
+  const { "@context": _siteCtx, ...website } = buildWebsiteSchema(settings);
+  void _orgCtx;
+  void _siteCtx;
+
+  return {
+    "@context": "https://schema.org",
+    "@graph": [website, organization],
   };
 }
 
@@ -289,6 +316,12 @@ export function buildCollectionSchema({
     name,
     description,
     url,
+    isPartOf: {
+      "@id": `${SITE_URL}/#website`,
+    },
+    about: {
+      "@id": `${SITE_URL}/#organization`,
+    },
     mainEntity: {
       "@type": "ItemList",
       numberOfItems: products.length,
@@ -386,12 +419,19 @@ export function buildClothingStoreSchema(
     "@type": "ClothingStore",
     "@id": `${SITE_URL}/#store`,
     name,
+    alternateName: [...SITE_ALTERNATE_NAMES],
     url: SITE_URL,
+    logo: absoluteUrl("/logo.png"),
     image: absoluteUrl(DEFAULT_OG_IMAGE),
     description: settings?.meta_description || SITE_DEFAULT_DESCRIPTION,
+    disambiguatingDescription: SITE_DISAMBIGUATING_DESCRIPTION,
+    parentOrganization: {
+      "@id": `${SITE_URL}/#organization`,
+    },
     email,
     telephone: phone,
     priceRange: "₹₹",
+    currenciesAccepted: "INR",
     address: {
       "@type": "PostalAddress",
       streetAddress,

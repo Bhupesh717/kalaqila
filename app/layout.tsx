@@ -7,6 +7,7 @@ import {
   DEFAULT_KEYWORDS,
   DEFAULT_OG_IMAGE,
   SITE_DEFAULT_DESCRIPTION,
+  SITE_HOME_TITLE,
   SITE_NAME,
   SITE_TAGLINE,
   SITE_URL,
@@ -38,7 +39,7 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: `${SITE_NAME} | ${SITE_TAGLINE}`,
+    default: SITE_HOME_TITLE,
     template: `%s | ${SITE_NAME}`,
   },
   description: SITE_DEFAULT_DESCRIPTION,
@@ -56,7 +57,7 @@ export const metadata: Metadata = {
     locale: "en_IN",
     url: SITE_URL,
     siteName: SITE_NAME,
-    title: `${SITE_NAME} | ${SITE_TAGLINE}`,
+    title: SITE_HOME_TITLE,
     description: SITE_DEFAULT_DESCRIPTION,
     images: [
       {
@@ -69,7 +70,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: `${SITE_NAME} | ${SITE_TAGLINE}`,
+    title: SITE_HOME_TITLE,
     description: SITE_DEFAULT_DESCRIPTION,
     images: [absoluteUrl(DEFAULT_OG_IMAGE)],
   },

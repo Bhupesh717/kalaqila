@@ -82,10 +82,14 @@ export function BlogDetail({
         <div className="mt-12 flex flex-col justify-between gap-5 rounded-2xl border border-border bg-secondary/60 p-6 sm:flex-row sm:items-center sm:p-8">
           <div>
             <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-accent">
-              Explore Kala Qila
+              Official Store
             </p>
             <h2 className="mt-2 font-serif text-2xl text-primary">
-              Explore Kala Qila catalog
+              Explore{" "}
+              <Link href="/" className="underline decoration-accent/40 underline-offset-4 hover:text-accent">
+                Kala Qila
+              </Link>{" "}
+              catalog
             </h2>
             <p className="mt-1 text-xs leading-6 text-muted-foreground">
               Discover handloom textiles, ethnic &amp; contemporary fashion, and B2B wholesale apparel inspired by this story.

@@ -22,7 +22,11 @@ import {
   buildCollectionSchema,
   buildFaqSchema,
 } from "@/src/lib/seo/schema-builders";
-import { createPageMetadata } from "@/src/lib/seo/site-metadata";
+import {
+  DEFAULT_KEYWORDS,
+  SITE_HOME_TITLE,
+  createPageMetadata,
+} from "@/src/lib/seo/site-metadata";
 import { fetchHomePayload } from "@/src/lib/seo/storefront-server";
 import { ArrowRight } from "lucide-react";
 
@@ -31,14 +35,16 @@ export const revalidate = 60;
 export async function generateMetadata(): Promise<Metadata> {
   const home = await fetchHomePayload(60);
   const seo = home.seo;
+  const mergedKeywords = Array.from(
+    new Set([...(seo?.keywords ?? []), ...DEFAULT_KEYWORDS]),
+  );
 
   return createPageMetadata({
-    title:
-      seo?.title || "Kala Qila | Clothing, Fashion & B2B Apparel",
+    title: seo?.title || SITE_HOME_TITLE,
     description: seo?.description,
     path: seo?.canonicalPath || "/",
     image: seo?.ogImage,
-    keywords: seo?.keywords,
+    keywords: mergedKeywords,
     absoluteTitle: true,
   });
 }
